@@ -482,6 +482,20 @@ Netlify, and both are now handled:
   warning; on Netlify (`REQUIRE_S3_STORAGE=true`) the build fails instead.
 - `/api/catalog` and `/api/delivery-cities` share a best-effort in-memory throttle; the
   free hosting plan has no platform rate limiting.
+- **The owner stays signed in for 30 days** (2026-11-19, owner decision). The admin session
+  was 8 hours, so on her iPad she signed in almost every day. With sign-in attempts limited
+  per network, 30 days on her own device is the better balance. Signing out ends it at once.
+- **The admin speaks English, Arabic and Sorani Kurdish** (2026-11-19, owner decision). The
+  owner picks the language in the menu (English / العربية / کوردی) or on her account page;
+  Payload keeps it in the `payload-lng` cookie, and a browser set to Arabic starts in Arabic.
+  Every word the owner reads is translated: Payload's own interface (Arabic ships with
+  Payload; Kurdish is ours, `src/i18n/admin/payload-ckb.ts`), every label and help text,
+  the home screen, the publishing checklist, the photo upload panel and every error the
+  server returns. Arabic and Kurdish are laid out right to left; English text inside them
+  (English names, e-mail, the Instagram address) stays left to right. Content languages are
+  unchanged: every product still has its three names on one form. When Payload is upgraded,
+  new built-in words show in English until added to `payload-ckb.ts` (`pnpm typecheck` lists
+  them).
 - **Sign-in is throttled per network, not per account** (2026-11-19). Payload's lockout
   counted failures per account, so anyone who knew the owner's email could keep her locked
   out. Now every sign-in attempt is counted per network: a keyed hash of the client IP

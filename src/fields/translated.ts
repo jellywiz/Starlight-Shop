@@ -1,5 +1,6 @@
 import type { Field, TextField, TextareaField } from 'payload'
 
+import { adminLabel } from '@/i18n/admin'
 import { LOCALES, LOCALE_META, type Locale } from '@/i18n/config'
 
 /**
@@ -10,19 +11,22 @@ import { LOCALES, LOCALE_META, type Locale } from '@/i18n/config'
  * inputs themselves are not marked required and drafts can be saved with gaps.
  */
 
-export const LANGUAGE_LABELS: Record<Locale, string> = {
-  ckb: 'کوردی (Sorani Kurdish)',
-  ar: 'العربية (Arabic)',
-  en: 'English',
-}
+/** Label of each language's input, in the admin's language (src/i18n/admin). */
+export const LANGUAGE_LABELS = {
+  ckb: adminLabel('input.ckb'),
+  ar: adminLabel('input.ar'),
+  en: adminLabel('input.en'),
+} satisfies Record<Locale, Record<string, string>>
+
+type StaticText = string | Record<string, string>
 
 export type TranslatedFieldOptions = {
   name: string
-  label: string
+  label: StaticText
   /** Single-line text (default) or a multi-line textarea. */
   type?: 'text' | 'textarea'
   maxLength: number
-  description?: string
+  description?: StaticText
   /** Textarea height. */
   rows?: number
   /** `row` puts the three inputs side by side; `stack` (default) lists them vertically. */

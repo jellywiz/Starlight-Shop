@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { AdminViewServerProps, Where } from 'payload'
 import React from 'react'
 
+import { type AdminKey, adminCount, adminText, requestLanguage } from '@/i18n/admin'
 import { siteUrl } from '@/lib/env'
 
 import {
@@ -22,8 +23,11 @@ import {
  * Server component: counts come straight from the database on each visit.
  */
 export async function Home(props: AdminViewServerProps) {
-  const { payload, user } = props.initPageResult.req
+  const { req } = props.initPageResult
+  const { payload, user } = req
   const admin = payload.config.routes.admin
+  const lang = requestLanguage(req)
+  const t = (key: AdminKey, vars?: Record<string, number | string>) => adminText(lang, key, vars)
 
   const count = (collection: 'categories' | 'cities' | 'media' | 'products', where?: Where) =>
     payload
@@ -43,7 +47,13 @@ export async function Home(props: AdminViewServerProps) {
   ])
 
   const n = (value: number | null) => (value === null ? '–' : value.toLocaleString('en-US'))
-  const plural = (value: number | null, one: string, many: string) => (value === 1 ? one : many)
+  /** Bold words in the tips are written <b>…</b> in every language. */
+  const rich = (text: string) =>
+    text
+      .split(/(<b>.*?<\/b>)/)
+      .map((part, i) =>
+        part.startsWith('<b>') ? <strong key={i}>{part.slice(3, -4)}</strong> : part,
+      )
 
   const name = user?.email?.split('@')[0] ?? ''
 
@@ -54,33 +64,35 @@ export async function Home(props: AdminViewServerProps) {
           <p className="sl-home__eyebrow">
             <StarIcon className="sl-home__eyebrow-icon" /> Starlight Jewellery
           </p>
-          <h1 className="sl-home__title">Hello{name ? `, ${name}` : ''}</h1>
+          <h1 className="sl-home__title">
+            {name ? t('home.helloName', { name }) : t('home.hello')}
+          </h1>
           <p className="sl-home__lead">
             {published === null
-              ? 'Your shop at a glance.'
-              : `${n(published)} ${plural(published, 'product is', 'products are')} on the website${
-                  drafts ? `, ${n(drafts)} ${plural(drafts, 'draft', 'drafts')} waiting` : ''
+              ? t('home.glance')
+              : `${adminCount(lang, 'home.onSite', published, { count: n(published) })}${
+                  drafts ? adminCount(lang, 'home.waiting', drafts, { count: n(drafts) }) : ''
                 }.`}
           </p>
         </div>
         <Link className="sl-home__cta" href={`${admin}/collections/products/create`}>
           <PlusIcon className="sl-home__cta-icon" />
-          Add a product
+          {t('home.addProduct')}
         </Link>
       </header>
 
       <div className="sl-home__grid">
         <Link className="sl-tile sl-tile--products" href={`${admin}/collections/products`}>
           <GemIcon className="sl-tile__icon" />
-          <span className="sl-tile__label">Products</span>
+          <span className="sl-tile__label">{t('products.plural')}</span>
           <span className="sl-tile__count">{n(published)}</span>
           <span className="sl-tile__note">
             {published === null
-              ? 'Open the list'
+              ? t('home.openList')
               : [
-                  `${n(published)} published`,
-                  drafts ? `${n(drafts)} ${plural(drafts, 'draft', 'drafts')}` : null,
-                  unavailable ? `${n(unavailable)} unavailable` : null,
+                  t('home.published', { count: n(published) }),
+                  drafts ? adminCount(lang, 'home.drafts', drafts, { count: n(drafts) }) : null,
+                  unavailable ? t('home.unavailable', { count: n(unavailable) }) : null,
                 ]
                   .filter(Boolean)
                   .join(' · ')}
@@ -89,59 +101,45 @@ export async function Home(props: AdminViewServerProps) {
         </Link>
         <Link className="sl-tile" href={`${admin}/collections/media`}>
           <PhotoIcon className="sl-tile__icon" />
-          <span className="sl-tile__label">Photos</span>
+          <span className="sl-tile__label">{t('media.plural')}</span>
           <span className="sl-tile__count">{n(photos)}</span>
-          <span className="sl-tile__note">Upload once, used in every language</span>
+          <span className="sl-tile__note">{t('home.photosNote')}</span>
           <ArrowIcon className="sl-tile__arrow" />
         </Link>
         <Link className="sl-tile" href={`${admin}/collections/categories`}>
           <TagIcon className="sl-tile__icon" />
-          <span className="sl-tile__label">Categories</span>
+          <span className="sl-tile__label">{t('categories.plural')}</span>
           <span className="sl-tile__count">{n(categories)}</span>
-          <span className="sl-tile__note">Active categories</span>
+          <span className="sl-tile__note">{t('home.categoriesNote')}</span>
           <ArrowIcon className="sl-tile__arrow" />
         </Link>
         <Link className="sl-tile" href={`${admin}/collections/cities`}>
           <PinIcon className="sl-tile__icon" />
-          <span className="sl-tile__label">Delivery cities</span>
+          <span className="sl-tile__label">{t('cities.plural')}</span>
           <span className="sl-tile__count">{n(cities)}</span>
-          <span className="sl-tile__note">Cities with a delivery fee shown</span>
+          <span className="sl-tile__note">{t('home.citiesNote')}</span>
           <ArrowIcon className="sl-tile__arrow" />
         </Link>
         <Link className="sl-tile" href={`${admin}/globals/shop-settings`}>
           <SettingsIcon className="sl-tile__icon" />
-          <span className="sl-tile__label">Shop settings</span>
-          <span className="sl-tile__note sl-tile__note--solo">
-            Name, logo, Instagram link and the introduction text
-          </span>
+          <span className="sl-tile__label">{t('settings.label')}</span>
+          <span className="sl-tile__note sl-tile__note--solo">{t('home.settingsNote')}</span>
           <ArrowIcon className="sl-tile__arrow" />
         </Link>
         <a className="sl-tile sl-tile--site" href={siteUrl()} target="_blank" rel="noreferrer">
           <GlobeIcon className="sl-tile__icon" />
-          <span className="sl-tile__label">View the website</span>
-          <span className="sl-tile__note sl-tile__note--solo">
-            Opens the public shop in a new tab
-          </span>
+          <span className="sl-tile__label">{t('home.viewSite')}</span>
+          <span className="sl-tile__note sl-tile__note--solo">{t('home.viewSiteNote')}</span>
           <ArrowIcon className="sl-tile__arrow" />
         </a>
       </div>
 
-      <section className="sl-home__tips" aria-label="How publishing works">
-        <h2 className="sl-home__tips-title">Good to know</h2>
+      <section className="sl-home__tips" aria-label={t('home.tipsAria')}>
+        <h2 className="sl-home__tips-title">{t('home.tipsTitle')}</h2>
         <ul className="sl-home__tips-list">
-          <li>
-            <strong>Save Draft</strong> keeps a product private; <strong>Publish</strong> puts it on
-            the website. Publishing needs the name and description in all three languages, at least
-            one photo and a price.
-          </li>
-          <li>
-            Each photo is uploaded once and shared by all languages. Photos are JPEG, PNG or WebP up
-            to 3 MB.
-          </li>
-          <li>
-            Mark a product <strong>Unavailable</strong> to keep it visible with a label; use
-            <strong> Unpublish</strong> to remove it from the website.
-          </li>
+          <li>{rich(t('home.tip1'))}</li>
+          <li>{rich(t('home.tip2'))}</li>
+          <li>{rich(t('home.tip3'))}</li>
         </ul>
       </section>
     </div>

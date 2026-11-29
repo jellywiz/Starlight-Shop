@@ -10,7 +10,7 @@ import {
   trimTranslations,
 } from '@/hooks/localized'
 import { revalidateAfterChange, revalidateAfterDelete } from '@/hooks/revalidate'
-import { LOCALE_LABELS } from '@/hooks/products'
+import { adminLabel, adminText, requestLanguage } from '@/i18n/admin'
 import { assertCategoryDeactivatable, assertCategoryDeletable } from '@/hooks/references'
 import { deriveSlug } from '@/hooks/slugs'
 import { SIMPLE_DOCUMENT_VIEW } from '@/lib/admin'
@@ -27,14 +27,14 @@ export const CATEGORY_NAME_MAX = 80
  */
 export const Categories: CollectionConfig = {
   slug: 'categories',
+  labels: { singular: adminLabel('categories.singular'), plural: adminLabel('categories.plural') },
   admin: {
     ...SIMPLE_DOCUMENT_VIEW,
-    group: 'Catalog',
+    group: adminLabel('group.catalog'),
     useAsTitle: 'adminTitle',
     defaultColumns: ['adminTitle', 'isActive', 'sortOrder'],
     listSearchableFields: ['adminTitle'],
-    description:
-      'Flat list of categories, e.g. Necklaces, Bracelets, Rings. A category needs all three names before it can be activated. Deactivate instead of deleting when products still use it.',
+    description: adminLabel('categories.help'),
   },
   access: {
     read: activeOrOwner,
@@ -85,8 +85,13 @@ export const Categories: CollectionConfig = {
           const missing = missingLocales(names, { maxLength: CATEGORY_NAME_MAX })
           if (missing.length > 0) {
             // A plain message (not a field error) so the admin toast shows the reason.
+            const lang = requestLanguage(req)
             throw new APIError(
-              `Cannot activate this category: the name is missing in ${missing.map((l) => LOCALE_LABELS[l]).join(', ')}. Fill in the missing name(s) above, or untick Active to save it inactive.`,
+              adminText(lang, 'categories.error.activate', {
+                languages: missing
+                  .map((l) => adminText(lang, `language.${l}`))
+                  .join(adminText(lang, 'common.listSeparator')),
+              }),
               400,
               undefined,
               true,
@@ -115,10 +120,9 @@ export const Categories: CollectionConfig = {
   fields: [
     translatedField({
       name: 'name',
-      label: 'Name',
+      label: adminLabel('common.name'),
       maxLength: CATEGORY_NAME_MAX,
-      description:
-        'The category name in each language (1 to 80 characters). All three are needed before the category can be activated.',
+      description: adminLabel('categories.name.help'),
     }),
     {
       // Generated from the English name, frozen at first activation (src/hooks/slugs.ts).
@@ -140,18 +144,20 @@ export const Categories: CollectionConfig = {
     {
       name: 'sortOrder',
       type: 'number',
+      label: adminLabel('common.sortOrder'),
       defaultValue: 0,
-      admin: { position: 'sidebar', description: 'Lower numbers appear first.' },
+      admin: { position: 'sidebar', description: adminLabel('common.lowerFirst') },
     },
     {
       name: 'isActive',
       type: 'checkbox',
+      label: adminLabel('common.active'),
       defaultValue: false,
       index: true,
       admin: {
         position: 'sidebar',
-        description:
-          'Inactive categories are hidden from the public site and cannot be chosen for products. Activation requires all three names.',
+        description: adminLabel('categories.active.help'),
+        components: { Cell: '@/components/admin/BadgeCells#ActiveCell' },
       },
     },
     {
@@ -165,7 +171,7 @@ export const Categories: CollectionConfig = {
       // List/picker title: "English name · Kurdish name" (see adminTitleFrom).
       name: 'adminTitle',
       type: 'text',
-      label: 'Title',
+      label: adminLabel('common.title'),
       index: true,
       access: { create: () => false, update: () => false },
       admin: { hidden: true },

@@ -1,3 +1,4 @@
+import { type AdminLanguage, adminText } from '@/i18n/admin'
 import { LOCALES, type Locale } from '@/i18n/config'
 import { isValidIqd } from '@/lib/catalog/dinar'
 
@@ -8,12 +9,6 @@ import { isValidIqd } from '@/lib/catalog/dinar'
  * same rules and, in addition, checks that the category is active and every photo still
  * exists — things only the database knows.
  */
-
-export const LOCALE_LABELS: Record<Locale, string> = {
-  ckb: 'Sorani Kurdish (ckb)',
-  ar: 'Arabic (ar)',
-  en: 'English (en)',
-}
 
 /** Field limits from the product data contract (spec section 5). */
 export const LIMITS = {
@@ -35,12 +30,10 @@ export type PublicationValues = {
 export type PublicationCheck = {
   key: 'name' | 'description' | 'category' | 'photos' | 'price' | 'availability'
   label: string
-  /** What is still missing, in the owner's words; empty when the item is complete. */
+  /** What is still missing, in the owner's words (admin language); empty when complete. */
   missing: string
   ok: boolean
 }
-
-const SHORT_LOCALE: Record<Locale, string> = { ckb: 'Kurdish', ar: 'Arabic', en: 'English' }
 
 function filled(value: unknown, maxLength: number): boolean {
   return typeof value === 'string' && value.trim().length > 0 && value.length <= maxLength
@@ -66,12 +59,15 @@ function countPhotos(value: unknown): number {
   return Array.isArray(value) ? value.filter(isChosen).length : 0
 }
 
-function languageList(locales: Locale[]): string {
-  return locales.map((l) => SHORT_LOCALE[l]).join(', ')
-}
-
 /** The checklist for the given (live) values, in the order the form shows the fields. */
-export function publicationChecklist(values: PublicationValues): PublicationCheck[] {
+export function publicationChecklist(
+  values: PublicationValues,
+  lang: AdminLanguage = 'en',
+): PublicationCheck[] {
+  const t = (key: Parameters<typeof adminText>[1], vars?: Record<string, number | string>) =>
+    adminText(lang, key, vars)
+  const languageList = (locales: Locale[]) =>
+    locales.map((l) => t(`languageShort.${l}`)).join(t('common.listSeparator'))
   const missingNames = missingLanguages(values.name, LIMITS.name)
   const missingDescriptions = missingLanguages(values.description, LIMITS.description)
   const photos = countPhotos(values.photos)
@@ -83,43 +79,47 @@ export function publicationChecklist(values: PublicationValues): PublicationChec
   return [
     {
       key: 'name',
-      label: 'Name in all three languages',
-      missing: missingNames.length ? `missing in ${languageList(missingNames)}` : '',
+      label: t('checklist.name'),
+      missing: missingNames.length
+        ? t('checklist.missingIn', { languages: languageList(missingNames) })
+        : '',
       ok: missingNames.length === 0,
     },
     {
       key: 'description',
-      label: 'Description in all three languages',
-      missing: missingDescriptions.length ? `missing in ${languageList(missingDescriptions)}` : '',
+      label: t('checklist.description'),
+      missing: missingDescriptions.length
+        ? t('checklist.missingIn', { languages: languageList(missingDescriptions) })
+        : '',
       ok: missingDescriptions.length === 0,
     },
     {
       key: 'category',
-      label: 'A category',
-      missing: isChosen(values.category) ? '' : 'choose one',
+      label: t('checklist.category'),
+      missing: isChosen(values.category) ? '' : t('checklist.chooseOne'),
       ok: isChosen(values.category),
     },
     {
       key: 'photos',
-      label: `${LIMITS.photosMin}–${LIMITS.photosMax} photos`,
+      label: t('checklist.photos', { min: LIMITS.photosMin, max: LIMITS.photosMax }),
       missing:
         photos < LIMITS.photosMin
-          ? 'add at least one photo'
+          ? t('checklist.addPhoto')
           : photos > LIMITS.photosMax
-            ? `remove ${photos - LIMITS.photosMax}`
+            ? t('checklist.removePhotos', { count: photos - LIMITS.photosMax })
             : '',
       ok: photos >= LIMITS.photosMin && photos <= LIMITS.photosMax,
     },
     {
       key: 'price',
-      label: 'A price in whole dinars',
-      missing: priceOk ? '' : 'enter a whole number from 1 to 999,999,999',
+      label: t('checklist.price'),
+      missing: priceOk ? '' : t('checklist.enterPrice'),
       ok: priceOk,
     },
     {
       key: 'availability',
-      label: 'Available or unavailable',
-      missing: typeof values.isAvailable === 'boolean' ? '' : 'tick or untick Available',
+      label: t('checklist.availability'),
+      missing: typeof values.isAvailable === 'boolean' ? '' : t('checklist.tickAvailable'),
       ok: typeof values.isAvailable === 'boolean',
     },
   ]

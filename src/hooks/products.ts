@@ -6,9 +6,10 @@ import type {
 } from 'payload'
 import { ValidationError } from 'payload'
 
+import { type AdminKey, adminText, requestLanguage } from '@/i18n/admin'
 import { LOCALES } from '@/i18n/config'
 import { isValidIqd } from '@/lib/catalog/dinar'
-import { LIMITS, LOCALE_LABELS } from '@/lib/catalog/publication'
+import { LIMITS } from '@/lib/catalog/publication'
 import { buildNormalizedName, buildSearchText } from '@/lib/catalog/normalize'
 import { isValidSlug } from '@/lib/slug'
 import { deriveSlug } from '@/hooks/slugs'
@@ -23,7 +24,7 @@ import {
 
 // The rules the admin's live checklist evaluates in the browser (src/lib/catalog/publication.ts)
 // are the same ones enforced here.
-export { LIMITS, LOCALE_LABELS } from '@/lib/catalog/publication'
+export { LIMITS } from '@/lib/catalog/publication'
 
 type AnyDoc = Record<string, unknown>
 
@@ -65,17 +66,19 @@ async function publicationErrors(args: {
 }): Promise<ValidationFieldError[]> {
   const { doc, name, description, req } = args
   const errors: ValidationFieldError[] = []
+  const lang = requestLanguage(req)
+  const t = (key: AdminKey, vars?: Record<string, number | string>) => adminText(lang, key, vars)
 
   for (const locale of missingLocales(name, { maxLength: LIMITS.name })) {
     errors.push({
       path: `name.${locale}`,
-      message: `Name is missing or too long in ${LOCALE_LABELS[locale]}.`,
+      message: t('products.error.name', { language: t(`language.${locale}`) }),
     })
   }
   for (const locale of missingLocales(description, { maxLength: LIMITS.description })) {
     errors.push({
       path: `description.${locale}`,
-      message: `Description is missing or too long in ${LOCALE_LABELS[locale]}.`,
+      message: t('products.error.description', { language: t(`language.${locale}`) }),
     })
   }
   if (!isValidSlug(doc.slug)) {
@@ -83,13 +86,13 @@ async function publicationErrors(args: {
     // fallback when the English name has no Latin letters.
     errors.push({
       path: 'slug',
-      message: 'The web address could not be generated. Save the product again.',
+      message: t('products.error.slug'),
     })
   }
 
   const categoryId = relationId(doc.category)
   if (categoryId === null) {
-    errors.push({ path: 'category', message: 'Choose exactly one active category.' })
+    errors.push({ path: 'category', message: t('products.error.category') })
   } else {
     const category = await req.payload.findByID({
       collection: 'categories',
@@ -99,11 +102,11 @@ async function publicationErrors(args: {
       disableErrors: true,
     })
     if (!category) {
-      errors.push({ path: 'category', message: 'The selected category no longer exists.' })
+      errors.push({ path: 'category', message: t('products.error.categoryGone') })
     } else if (!category.isActive) {
       errors.push({
         path: 'category',
-        message: 'The selected category is inactive. Activate it or choose another category.',
+        message: t('products.error.categoryInactive'),
       })
     }
   }
@@ -112,7 +115,7 @@ async function publicationErrors(args: {
   if (photoIds.length < LIMITS.photosMin || photoIds.length > LIMITS.photosMax) {
     errors.push({
       path: 'photos',
-      message: `Add between ${LIMITS.photosMin} and ${LIMITS.photosMax} photos. The first photo is the cover.`,
+      message: t('products.error.photos', { min: LIMITS.photosMin, max: LIMITS.photosMax }),
     })
   } else {
     // Every photo must still exist. Image descriptions are optional: the site falls back
@@ -127,7 +130,10 @@ async function publicationErrors(args: {
     const existing = new Set(media.docs.map((m) => String(m.id)))
     photoIds.forEach((photoId, index) => {
       if (!existing.has(String(photoId))) {
-        errors.push({ path: 'photos', message: `Photo ${index + 1} no longer exists.` })
+        errors.push({
+          path: 'photos',
+          message: t('products.error.photoGone', { number: index + 1 }),
+        })
       }
     })
   }
@@ -135,11 +141,11 @@ async function publicationErrors(args: {
   if (!isValidIqd(doc.priceIqd)) {
     errors.push({
       path: 'priceIqd',
-      message: 'Enter a positive whole Iraqi dinar price (1 to 999,999,999).',
+      message: t('products.error.price'),
     })
   }
   if (typeof doc.isAvailable !== 'boolean') {
-    errors.push({ path: 'isAvailable', message: 'Choose Available or Unavailable explicitly.' })
+    errors.push({ path: 'isAvailable', message: t('products.error.availability') })
   }
   return errors
 }
@@ -178,7 +184,7 @@ export const productBeforeValidate: CollectionBeforeValidateHook = async ({
       errors: [
         {
           path: 'priceIqd',
-          message: 'Enter a positive whole Iraqi dinar amount without decimals (1 to 999,999,999).',
+          message: adminText(requestLanguage(req), 'products.error.priceDraft'),
         },
       ],
       req,

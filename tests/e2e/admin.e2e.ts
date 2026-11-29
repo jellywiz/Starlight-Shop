@@ -139,7 +139,7 @@ test.describe('admin journeys (A02, A05, A15, A21)', () => {
     await page.locator('#field-name__ckb').fill('بڕۆشی تاقیکردنەوە')
     await page.locator('#field-name__ar').fill('دبابيس تجريبية')
     await page.locator('#field-name__en').fill('E2E brooches')
-    await page.getByLabel('Is Active').check()
+    await page.getByLabel('Active', { exact: true }).check()
     // No address (slug) field on the form: it is generated from the English name.
     await expect(page.locator('#field-slug')).toBeHidden()
     const created = page.waitForResponse(
@@ -331,6 +331,53 @@ test.describe('admin journeys (A02, A05, A15, A21)', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme-auto', '')
     expect((await lightDevice.cookies()).find((c) => c.name === 'payload-theme')).toBeUndefined()
     await lightDevice.close()
+  })
+
+  test('the admin switches to Kurdish and Arabic, right to left, and lists show readable badges (A1, A14)', async ({
+    page,
+  }) => {
+    await login(page)
+    await page.goto('/admin/collections/products?limit=10')
+    // Yes/no columns read as words, never true / false.
+    await expect(page.locator('.sl-badge', { hasText: /^Unavailable$/ }).first()).toBeVisible()
+    await expect(page.locator('.cell-isAvailable').getByText(/^(true|false)$/)).toHaveCount(0)
+
+    const chooseLanguage = async (name: string) => {
+      const option = page.getByRole('button', { name, exact: true })
+      // The menu is a drawer on phones and iPad portrait: open it first (its ☰ button is
+      // named in the current admin language, so find it by class).
+      const navOpen = await page
+        .locator('.nav')
+        .first()
+        .evaluate((nav) => nav.classList.contains('nav--nav-open'))
+      if (!navOpen) {
+        await page.locator('button.nav-toggler').locator('visible=true').first().click()
+      }
+      await option.click()
+      await expect(option).toHaveAttribute('aria-pressed', 'true')
+    }
+
+    await chooseLanguage('کوردی')
+    await expect(page.locator('html')).toHaveAttribute('dir', /rtl/i)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ckb')
+    await expect(page.getByRole('heading', { name: 'بەرهەمەکان' })).toBeVisible()
+    // The page never becomes wider than the screen (an iPad would zoom the admin out).
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true)
+    // The choice is kept: the server renders the next page in Kurdish, right to left.
+    await page.goto('/admin')
+    await expect(page.locator('html')).toHaveAttribute('dir', /rtl/i)
+    await expect(page.locator('.sl-home__cta')).toContainText('زیادکردنی بەرهەم')
+
+    await chooseLanguage('العربية')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ar')
+    await expect(page.locator('html')).toHaveAttribute('dir', /rtl/i)
+
+    await chooseLanguage('English')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(page.locator('html')).toHaveAttribute('dir', /ltr/i)
+    await expect(page.getByRole('link', { name: /Add a product/ })).toBeVisible()
   })
 })
 

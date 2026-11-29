@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, PayloadRequest } from 'payload'
 import { APIError, ValidationError } from 'payload'
 
 import { activeOrOwner, ownerOnly } from '@/access'
@@ -10,8 +10,8 @@ import {
   missingLocales,
   trimTranslations,
 } from '@/hooks/localized'
-import { LOCALE_LABELS } from '@/hooks/products'
 import { revalidateAfterChange, revalidateAfterDelete } from '@/hooks/revalidate'
+import { adminLabel, adminText, requestLanguage } from '@/i18n/admin'
 import { LOCALES } from '@/i18n/config'
 import { SIMPLE_DOCUMENT_VIEW } from '@/lib/admin'
 import { MAX_IQD, isValidIqd } from '@/lib/catalog/dinar'
@@ -28,15 +28,14 @@ export const CITY_NAME_MAX = 100
 export const DeliveryCities: CollectionConfig = {
   // REST slug "cities": the public fixed-projection endpoint is GET /api/delivery-cities.
   slug: 'cities',
-  labels: { singular: 'Delivery city', plural: 'Delivery cities' },
+  labels: { singular: adminLabel('cities.singular'), plural: adminLabel('cities.plural') },
   admin: {
     ...SIMPLE_DOCUMENT_VIEW,
-    group: 'Catalog',
+    group: adminLabel('group.catalog'),
     useAsTitle: 'adminTitle',
     defaultColumns: ['adminTitle', 'feeIqd', 'isActive', 'sortOrder'],
     listSearchableFields: ['adminTitle'],
-    description:
-      'Cities and their delivery fees in whole Iraqi dinars. Fees are information only; they are never added to product prices. Only active cities appear on the website.',
+    description: adminLabel('cities.help'),
   },
   access: {
     read: activeOrOwner,
@@ -58,6 +57,7 @@ export const DeliveryCities: CollectionConfig = {
     beforeChange: [
       async ({ data, originalDoc, req }) => {
         const id = originalDoc?.id
+        const lang = requestLanguage(req)
         const names = mergeTranslations(originalDoc?.name, data.name)
         data.adminTitle = adminTitleFrom(names, 'Untitled city')
 
@@ -94,7 +94,10 @@ export const DeliveryCities: CollectionConfig = {
               errors: [
                 {
                   path: `name.${locale}`,
-                  message: `A city named "${other}" already exists in ${LOCALE_LABELS[locale]}. Edit that city instead.`,
+                  message: adminText(lang, 'cities.error.duplicate', {
+                    name: String(other),
+                    language: adminText(lang, `language.${locale}`),
+                  }),
                 },
               ],
               req,
@@ -108,29 +111,31 @@ export const DeliveryCities: CollectionConfig = {
           const missing = missingLocales(names, { maxLength: CITY_NAME_MAX })
           if (missing.length > 0) {
             reasons.push(
-              `the name is missing in ${missing.map((l) => LOCALE_LABELS[l]).join(', ')} (fill it in above)`,
+              adminText(lang, 'cities.error.reasonName', {
+                languages: missing
+                  .map((l) => adminText(lang, `language.${l}`))
+                  .join(adminText(lang, 'common.listSeparator')),
+              }),
             )
           }
           const fee = data.feeIqd !== undefined ? data.feeIqd : originalDoc?.feeIqd
           if (!isValidIqd(fee, { allowZero: true })) {
-            reasons.push(
-              'the delivery fee is missing or invalid (whole Iraqi dinars, 0 to 999,999,999); a missing fee cannot be published',
-            )
+            reasons.push(adminText(lang, 'cities.error.reasonFee'))
           } else if (fee === 0) {
             const confirmed =
               data.freeDeliveryConfirmed !== undefined
                 ? data.freeDeliveryConfirmed
                 : originalDoc?.freeDeliveryConfirmed
             if (confirmed !== true) {
-              reasons.push(
-                'the fee is 0, so tick the checkbox confirming that delivery to this city is intentionally free (or enter the real fee)',
-              )
+              reasons.push(adminText(lang, 'cities.error.reasonFree'))
             }
           }
           if (reasons.length > 0) {
             // A plain message (not a field error) so the admin toast shows the reasons.
             throw new APIError(
-              `Cannot activate this city: ${reasons.join('; ')}. You can save it inactive in the meantime.`,
+              adminText(lang, 'cities.error.activate', {
+                reasons: reasons.join(adminText(lang, 'cities.error.reasonSeparator')),
+              }),
               400,
               undefined,
               true,
@@ -150,24 +155,22 @@ export const DeliveryCities: CollectionConfig = {
   fields: [
     translatedField({
       name: 'name',
-      label: 'Name',
+      label: adminLabel('common.name'),
       maxLength: CITY_NAME_MAX,
-      description:
-        'The city name in each language (1 to 100 characters). All three are needed before the city can be activated.',
+      description: adminLabel('cities.name.help'),
     }),
     {
       name: 'feeIqd',
       type: 'number',
-      label: 'Delivery fee (IQD)',
+      label: adminLabel('cities.fee.label'),
       min: 0,
       max: MAX_IQD,
-      validate: (value: unknown) =>
+      validate: (value: unknown, { req }: { req: PayloadRequest }) =>
         value === undefined || value === null || isValidIqd(value, { allowZero: true })
           ? true
-          : 'Enter a whole Iraqi dinar amount without decimals (0 to 999,999,999).',
+          : adminText(requestLanguage(req), 'cities.fee.invalid'),
       admin: {
-        description:
-          'Current delivery charge for this city in whole dinars, e.g. 5000. Enter 0 only for intentional free delivery.',
+        description: adminLabel('cities.fee.help'),
         components: {
           Field: '@/components/admin/FeeIqdField#FeeIqdField',
           Cell: '@/components/admin/FeeIqdCell#FeeIqdCell',
@@ -177,29 +180,30 @@ export const DeliveryCities: CollectionConfig = {
     {
       name: 'freeDeliveryConfirmed',
       type: 'checkbox',
-      label: 'Delivery to this city is free (fee 0) — confirmed',
+      label: adminLabel('cities.free.label'),
       defaultValue: false,
       admin: {
         condition: (data) => data?.feeIqd === 0,
-        description:
-          'Required when the fee is 0, so free delivery is never shown by accident. The website then displays "Free delivery".',
+        description: adminLabel('cities.free.help'),
       },
     },
     {
       name: 'sortOrder',
       type: 'number',
+      label: adminLabel('common.sortOrder'),
       defaultValue: 0,
-      admin: { position: 'sidebar', description: 'Lower numbers appear first in the city list.' },
+      admin: { position: 'sidebar', description: adminLabel('cities.sort.help') },
     },
     {
       name: 'isActive',
       type: 'checkbox',
+      label: adminLabel('common.active'),
       defaultValue: false,
       index: true,
       admin: {
         position: 'sidebar',
-        description:
-          'Only active cities are shown on the website. Activation requires all three names and a valid fee.',
+        description: adminLabel('cities.active.help'),
+        components: { Cell: '@/components/admin/BadgeCells#ActiveCell' },
       },
     },
     {
@@ -213,7 +217,7 @@ export const DeliveryCities: CollectionConfig = {
       // List/picker title: "English name · Kurdish name" (see adminTitleFrom).
       name: 'adminTitle',
       type: 'text',
-      label: 'Title',
+      label: adminLabel('common.title'),
       index: true,
       access: { create: () => false, update: () => false },
       admin: { hidden: true },

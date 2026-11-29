@@ -8,6 +8,7 @@ import { APIError } from 'payload'
 import sharp, { type Metadata as SharpMetadata } from 'sharp'
 
 import { anyone, ownerOnly } from '@/access'
+import { type AdminLanguage, adminLabel, adminText, requestLanguage } from '@/i18n/admin'
 import { SIMPLE_DOCUMENT_VIEW } from '@/lib/admin'
 import { mediaCacheHeaders } from '@/hooks/mediaCache'
 import { blurPreview } from '@/lib/media-preview'
@@ -57,6 +58,7 @@ async function sanitizeUpload(req: PayloadRequest): Promise<void> {
   if (!file || !file.data) {
     return
   }
+  const lang = requestLanguage(req)
   // The multipart parser stops reading at `upload.limits.fileSize` and flags the file as
   // truncated instead of rejecting it, so an oversized upload arrives here at exactly the
   // limit. Treat that as "too large" rather than letting it fail later as a broken image.
@@ -64,15 +66,16 @@ async function sanitizeUpload(req: PayloadRequest): Promise<void> {
   if (truncated || file.size > MAX_UPLOAD_BYTES || file.data.length > MAX_UPLOAD_BYTES) {
     const approx = truncated ? requestMegabytes(req) : (file.size / (1024 * 1024)).toFixed(1)
     throw uploadError(
-      `This image is larger than ${MAX_UPLOAD_MB} MB${approx ? ` (about ${approx} MB)` : ''}, so it was not saved. Photos chosen in the admin are normally reduced automatically before upload; if this one was not, use a smaller copy (export it as a JPEG or resize it) and upload again.`,
+      adminText(lang, 'media.error.tooLarge', {
+        limit: MAX_UPLOAD_MB,
+        approx: approx ? adminText(lang, 'media.error.tooLargeApprox', { size: approx }) : '',
+      }),
     )
   }
   const detected = await fileTypeFromBuffer(file.data)
   const allowed = detected ? ALLOWED[detected.mime] : undefined
   if (!detected || !allowed) {
-    throw uploadError(
-      'Only JPEG, PNG and WebP images are accepted. The file content did not match an allowed image type.',
-    )
+    throw uploadError(adminText(lang, 'media.error.type'))
   }
 
   // Read the header only, without sharp's pixel limit: the limit is checked explicitly
@@ -81,18 +84,20 @@ async function sanitizeUpload(req: PayloadRequest): Promise<void> {
   try {
     metadata = await sharp(file.data, { failOn: 'error', limitInputPixels: false }).metadata()
   } catch {
-    throw uploadError(
-      'The image could not be decoded. Please upload a valid JPEG, PNG or WebP file.',
-    )
+    throw uploadError(adminText(lang, 'media.error.decode'))
   }
   const width = metadata.width ?? 0
   const height = metadata.height ?? 0
   if (width === 0 || height === 0) {
-    throw uploadError('The image dimensions could not be read.')
+    throw uploadError(adminText(lang, 'media.error.dimensions'))
   }
   if (width * height > MAX_UPLOAD_PIXELS) {
     throw uploadError(
-      `This image is ${width} × ${height} pixels, more than ${MAX_UPLOAD_PIXELS / 1_000_000} megapixels, so it was not saved. Resize it (for example to 3000 pixels on the longer side) and upload again.`,
+      adminText(lang, 'media.error.pixels', {
+        width,
+        height,
+        limit: MAX_UPLOAD_PIXELS / 1_000_000,
+      }),
     )
   }
 
@@ -111,7 +116,7 @@ async function sanitizeUpload(req: PayloadRequest): Promise<void> {
         output = await image.webp({ quality: 90 }).toBuffer()
     }
   } catch {
-    throw uploadError('The image could not be processed. Please try a different file.')
+    throw uploadError(adminText(lang, 'media.error.process'))
   }
 
   file.data = output
@@ -123,7 +128,11 @@ async function sanitizeUpload(req: PayloadRequest): Promise<void> {
 type Reference = { collection: string; label: string }
 
 /** Returns every product (draft, published or version snapshot) and setting that still uses this file. */
-async function findReferences(req: PayloadRequest, mediaId: number | string): Promise<Reference[]> {
+async function findReferences(
+  req: PayloadRequest,
+  mediaId: number | string,
+  lang: AdminLanguage,
+): Promise<Reference[]> {
   const refs: Reference[] = []
   const { payload } = req
 
@@ -138,7 +147,10 @@ async function findReferences(req: PayloadRequest, mediaId: number | string): Pr
   })
   for (const doc of products.docs) {
     const label = doc.adminTitle || doc.slug || `id ${doc.id}`
-    refs.push({ collection: 'products', label: `product "${label}"` })
+    refs.push({
+      collection: 'products',
+      label: adminText(lang, 'media.ref.product', { name: label }),
+    })
   }
 
   const versions = await payload.findVersions({
@@ -149,7 +161,7 @@ async function findReferences(req: PayloadRequest, mediaId: number | string): Pr
     overrideAccess: true,
   })
   if (versions.totalDocs > 0 && refs.length === 0) {
-    refs.push({ collection: 'products', label: 'product version history' })
+    refs.push({ collection: 'products', label: adminText(lang, 'media.ref.versions') })
   }
 
   const settings = await payload.findGlobal({
@@ -160,20 +172,19 @@ async function findReferences(req: PayloadRequest, mediaId: number | string): Pr
   const logo = settings?.logo
   const logoId = typeof logo === 'object' && logo !== null ? logo.id : logo
   if (logoId !== undefined && logoId !== null && String(logoId) === String(mediaId)) {
-    refs.push({ collection: 'shop-settings', label: 'the shop logo' })
+    refs.push({ collection: 'shop-settings', label: adminText(lang, 'media.ref.logo') })
   }
   return refs
 }
 
 export const Media: CollectionConfig = {
   slug: 'media',
-  labels: { singular: 'Photo', plural: 'Photos' },
+  labels: { singular: adminLabel('media.singular'), plural: adminLabel('media.plural') },
   admin: {
     ...SIMPLE_DOCUMENT_VIEW,
-    group: 'Catalog',
+    group: adminLabel('group.catalog'),
     defaultColumns: ['filename', 'altText', 'updatedAt'],
-    description:
-      'Product photos and the shop logo. Upload each image once: the same file is used in all three languages. JPEG, PNG or WebP up to 3 MB and 20 megapixels.',
+    description: adminLabel('media.help'),
   },
   access: {
     read: anyone,
@@ -226,18 +237,14 @@ export const Media: CollectionConfig = {
     ],
     beforeDelete: [
       async ({ id, req }) => {
-        const refs = await findReferences(req, id)
+        const lang = requestLanguage(req)
+        const refs = await findReferences(req, id, lang)
         if (refs.length > 0) {
           const list = refs
             .slice(0, 3)
             .map((r) => r.label)
-            .join(', ')
-          throw new APIError(
-            `This image is still used by ${list}. Remove it from those records first, then delete it.`,
-            400,
-            undefined,
-            true,
-          )
+            .join(adminText(lang, 'common.listSeparator'))
+          throw new APIError(adminText(lang, 'media.error.inUse', { list }), 400, undefined, true)
         }
       },
     ],
@@ -266,12 +273,9 @@ export const Media: CollectionConfig = {
       // language, or the shop name for the logo.
       name: 'altText',
       type: 'text',
-      label: 'Image description (optional)',
+      label: adminLabel('media.alt.label'),
       maxLength: 200,
-      admin: {
-        description:
-          'Optional, one text for all languages: a short description for screen readers and search engines, e.g. "Silver star necklace on a white background". Leave it empty and the product name is used automatically.',
-      },
+      admin: { description: adminLabel('media.alt.help') },
     },
   ],
 }

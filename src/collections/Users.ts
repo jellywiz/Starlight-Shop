@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { Forbidden, APIError } from 'payload'
 
 import { isOwnerUser, ownerOnly } from '@/access'
+import { adminLabel, adminText, requestLanguage } from '@/i18n/admin'
 import { SIMPLE_DOCUMENT_VIEW } from '@/lib/admin'
 import { blockedMessage, clearLoginAttempts, registerLoginAttempt } from '@/lib/login-throttle'
 
@@ -20,10 +21,13 @@ import { blockedMessage, clearLoginAttempts, registerLoginAttempt } from '@/lib/
  */
 export const Users: CollectionConfig = {
   slug: 'users',
+  labels: { singular: adminLabel('users.singular'), plural: adminLabel('users.plural') },
   auth: {
     maxLoginAttempts: 100,
     lockTime: 15 * 60 * 1000,
-    tokenExpiration: 8 * 60 * 60,
+    // 30 days (owner decision 2026-11-19): the owner works from her own iPad and should not
+    // have to sign in every day. Sign-in attempts are throttled per network (above).
+    tokenExpiration: 30 * 24 * 60 * 60,
     cookies: {
       sameSite: 'Lax',
       secure: process.env.NODE_ENV === 'production',
@@ -33,8 +37,8 @@ export const Users: CollectionConfig = {
     ...SIMPLE_DOCUMENT_VIEW,
     useAsTitle: 'email',
     defaultColumns: ['email', 'role', 'updatedAt'],
-    group: 'Administration',
-    description: 'Administrator accounts. Only the owner can manage accounts.',
+    group: adminLabel('group.administration'),
+    description: adminLabel('users.help'),
   },
   access: {
     read: ownerOnly,
@@ -50,7 +54,12 @@ export const Users: CollectionConfig = {
         if (operation === 'login') {
           const retryAfterMs = await registerLoginAttempt(req)
           if (retryAfterMs !== null) {
-            throw new APIError(blockedMessage(retryAfterMs), 429, undefined, true)
+            throw new APIError(
+              blockedMessage(retryAfterMs, requestLanguage(req)),
+              429,
+              undefined,
+              true,
+            )
           }
         }
         if (operation === 'create' && !req.user && !req.context?.allowFirstUser) {
@@ -62,7 +71,7 @@ export const Users: CollectionConfig = {
           process.env.ENABLE_PASSWORD_RESET !== 'true'
         ) {
           throw new APIError(
-            'Password reset by email is not enabled. Contact the site maintainer.',
+            adminText(requestLanguage(req), 'users.error.reset'),
             403,
             undefined,
             true,
@@ -85,7 +94,12 @@ export const Users: CollectionConfig = {
         })
         const target = await req.payload.findByID({ collection: 'users', id, overrideAccess: true })
         if (target.role === 'owner' && owners.totalDocs <= 1) {
-          throw new APIError('The last owner account cannot be deleted.', 400, undefined, true)
+          throw new APIError(
+            adminText(requestLanguage(req), 'users.error.lastOwner'),
+            400,
+            undefined,
+            true,
+          )
         }
       },
     ],
@@ -94,13 +108,12 @@ export const Users: CollectionConfig = {
     {
       name: 'role',
       type: 'select',
+      label: adminLabel('users.role.label'),
       required: true,
       defaultValue: 'owner',
       saveToJWT: true,
-      options: [{ label: 'Owner', value: 'owner' }],
-      admin: {
-        description: 'Only the owner role exists in the first release.',
-      },
+      options: [{ label: adminLabel('users.role.owner'), value: 'owner' }],
+      admin: { description: adminLabel('users.role.help') },
     },
   ],
 }

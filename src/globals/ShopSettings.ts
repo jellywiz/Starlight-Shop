@@ -1,9 +1,10 @@
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig, PayloadRequest } from 'payload'
 
 import { anyone, ownerOnly } from '@/access'
 import { translatedField } from '@/fields/translated'
 import { trimTranslations } from '@/hooks/localized'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
+import { adminLabel, adminText, requestLanguage } from '@/i18n/admin'
 import { LOCALES, LOCALE_META } from '@/i18n/config'
 import { SIMPLE_DOCUMENT_VIEW } from '@/lib/admin'
 import { SHOP_DEFAULTS, isInstagramProfileUrl } from '@/lib/shop'
@@ -15,12 +16,11 @@ import { SHOP_DEFAULTS, isInstagramProfileUrl } from '@/lib/shop'
  */
 export const ShopSettings: GlobalConfig = {
   slug: 'shop-settings',
-  label: 'Shop settings',
+  label: adminLabel('settings.label'),
   admin: {
     ...SIMPLE_DOCUMENT_VIEW,
-    group: 'Administration',
-    description:
-      'Public shop name, logo, Instagram destination and the introduction text. Changes are live on the next page request.',
+    group: adminLabel('group.administration'),
+    description: adminLabel('settings.help'),
   },
   access: {
     read: anyone,
@@ -46,11 +46,12 @@ export const ShopSettings: GlobalConfig = {
       type: 'tabs',
       tabs: [
         {
-          label: 'Identity',
+          label: adminLabel('settings.tab.identity'),
           fields: [
             {
               name: 'publicName',
               type: 'text',
+              label: adminLabel('settings.publicName.label'),
               required: true,
               defaultValue: SHOP_DEFAULTS.publicName,
               maxLength: 80,
@@ -59,56 +60,53 @@ export const ShopSettings: GlobalConfig = {
               name: 'logo',
               type: 'upload',
               relationTo: 'media',
-              admin: {
-                description:
-                  'Optional replacement logo image. Leave empty to use the built-in Starlight logo files.',
-              },
+              label: adminLabel('settings.logo.label'),
+              admin: { description: adminLabel('settings.logo.help') },
             },
             {
               name: 'defaultLocale',
               type: 'select',
+              label: adminLabel('settings.defaultLocale.label'),
               required: true,
               defaultValue: 'ckb',
               options: LOCALES.map((code) => ({
                 label: `${LOCALE_META[code].label} (${code})`,
                 value: code,
               })),
-              admin: { description: 'Language shown when a visitor opens the site root.' },
+              admin: { description: adminLabel('settings.defaultLocale.help') },
             },
           ],
         },
         {
-          label: 'Instagram',
+          label: adminLabel('settings.tab.instagram'),
           fields: [
             {
               name: 'instagramUrl',
               type: 'text',
-              label: 'Instagram profile URL',
+              label: adminLabel('settings.instagram.label'),
               required: true,
               defaultValue: SHOP_DEFAULTS.instagramUrl,
-              validate: (value: unknown) =>
+              validate: (value: unknown, { req }: { req: PayloadRequest }) =>
                 isInstagramProfileUrl(value)
                   ? true
-                  : 'Enter the full HTTPS profile address on instagram.com, e.g. https://www.instagram.com/sl_.jewellery/',
+                  : adminText(requestLanguage(req), 'settings.instagram.invalid'),
               admin: {
                 rtl: false,
-                description:
-                  'The confirmed contact destination. Every "Enquire on Instagram" action opens this profile; the handle shown on the site is taken from it. Test the public link after saving.',
+                description: adminLabel('settings.instagram.help'),
               },
             },
           ],
         },
         {
-          label: 'Introduction',
+          label: adminLabel('settings.tab.introduction'),
           fields: [
             translatedField({
               name: 'aboutText',
-              label: 'Introduction',
+              label: adminLabel('settings.about.label'),
               type: 'textarea',
               maxLength: 3000,
               rows: 6,
-              description:
-                'Short factual introduction to the handmade jewellery shop, shown on the About page and the home page. A language left empty shows the built-in text.',
+              description: adminLabel('settings.about.help'),
             }),
           ],
         },

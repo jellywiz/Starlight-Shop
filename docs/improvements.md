@@ -247,6 +247,45 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
       page; shorter desktop search placeholder; bigger cards when there are few products.
       **Effort: S**
 
+## Admin on iPad (review of 19 November 2026)
+
+The owner works mostly on an iPad (portrait 820 × 1180 and landscape 1180 × 820 checked).
+The admin already works there; these make it feel built for a finger and for her language.
+
+- [x] **A1 Readable yes/no in lists.** _Done 2026-11-19:_ badges "Available / Unavailable",
+      "Active / Hidden" and "Featured" instead of `true` / `false`
+      (`src/components/admin/BadgeCells.tsx`).
+- [x] **A2 Lists fit the screen in portrait.** _Done 2026-11-19:_ below 1024 px the columns
+      share the width and wrap (Payload gave each a fixed 150 px, pushing the last column off
+      the edge), the bulk-selection checkboxes are hidden, Photos drops "Updated at", and the
+      page can never be wider than the screen (an iPad would zoom the admin out).
+- [x] **A3 Menu open in landscape.** _Done 2026-11-19:_ between 1025 and 1440 px the menu opens
+      beside the page on load and when the iPad turns to landscape
+      (`src/components/admin/NavOpener.tsx`); the arrow still closes it.
+- [x] **A4 Header and button polish.** _Done 2026-11-19:_ the menu button no longer covers the
+      breadcrumb logo; "Create New" has its label centred.
+- [x] **A5 Add to Home Screen.** _Done 2026-11-19:_ `public/admin.webmanifest`, the Apple
+      touch icon and `apple-mobile-web-app-*` tags: Safari → Share → Add to Home Screen opens
+      the admin full screen with the Starlight icon.
+- [ ] **A6 Photo grid in the product form** (big thumbnails, "Cover" label, big remove and
+      "Make cover" buttons). **Effort: M**
+- [ ] **A7 Photo library as a picture grid.** **Effort: M**
+- [ ] **A8 Thumbnail in the product list.** **Effort: S**
+- [ ] **A9 One-tap Available / Featured switches in the product list.** **Effort: M**
+- [ ] **A10 "Needs attention" on the admin home** (drafts, missing photos, unavailable,
+      recently edited). **Effort: M**
+- [ ] **A11 Drag to reorder categories and cities.** **Effort: S**
+- [ ] **A12 Two-column product form in landscape.** **Effort: M**
+- [x] **A13 Stay signed in for 30 days.** _Done 2026-11-19 (owner decision):_ was 8 hours.
+- [x] **A14 Admin in Arabic and Kurdish.** _Done 2026-11-19 (owner: "add Arabic and Kurdish as
+      well"):_ the whole admin (Payload's own words, every label and help text, the home
+      screen, checklist, photo upload and every server message) in English, العربية and
+      کوردی, right to left for both, switched in the menu or on the account page. Texts in
+      `src/i18n/admin/` (`en.ts`, `ar.ts`, `ckb.ts`; Payload's built-in Kurdish in
+      `payload-ckb.ts`).
+- [ ] **A15 Real-iPad check** of photo picking (HEIC from the Photos app, camera), dragging
+      photos with a finger and the keyboard covering the Save bar. Owner, about 10 minutes.
+
 ## Already done well (keep it this way)
 
 - RTL handled carefully (logical insets, mirrored swipes, LTR-isolated prices), and reduced
@@ -269,4 +308,5 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
 | 2026-11-19 | P1-1, P1-2, P1-4   | 4b9853d       | Per-network sign-in throttle + migration `login_throttle`; P1-2 verified not a bug (documented); Enquire buttons copy the product link with a translated confirmation. Also fixed the browser suite (failing in CI since 5848174): the pricing-block check now targets the pricing block only, not the inline delivery section. All 78 browser journeys pass locally on desktop, phone and iPad |
 | 2026-11-19 | P1-5 – P1-9        | 023de34       | Search Enter fix; price-range check in the browser; phone filter screen with "Show N products", flush on close, scroll lock; absolute home title; indexable category landing pages (title, h1, description, canonical, sitemap, robots); steadier home-slideshow browser test. 88 browser journeys pass on desktop, phone and iPad                                                              |
 | 2026-11-19 | U1, U2, U5         | 2b946ee       | Photos whole over a blurred copy of themselves in 4:5 frames (cards, gallery, slideshow); larger sticky desktop gallery; quieter buy area (icon copy button, one-line hint, currency note in the delivery card). U4 is a Netlify setting (owner action)                                                                                                                                         |
-| 2026-11-19 | U3, U10 (P2-1), U9 | (this commit) | Phone home: slideshow first, one button, swipeable categories; header globe language menu; delivery city remembered per browser and shown on every product page                                                                                                                                                                                                                                 |
+| 2026-11-19 | U3, U10 (P2-1), U9 | 872c040       | Phone home: slideshow first, one button, swipeable categories; header globe language menu; delivery city remembered per browser and shown on every product page                                                                                                                                                                                                                                 |
+| 2026-11-19 | A1–A5, A13, A14    | (this commit) | Admin on iPad: list badges, lists fit portrait, menu open in landscape, header fixes, Add to Home Screen; 30-day sign-in; the admin in English, Arabic and Sorani Kurdish (right to left), switched in the menu                                                                                                                                                                                 |

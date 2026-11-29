@@ -1,3 +1,4 @@
+import { type AdminLanguage, adminCount } from '@/i18n/admin'
 import { createHmac } from 'node:crypto'
 
 import type { Payload, PayloadRequest } from 'payload'
@@ -118,7 +119,7 @@ async function pruneExpired(payload: Payload, now: number): Promise<void> {
   })
 }
 
-export function blockedMessage(retryAfterMs: number): string {
+export function blockedMessage(retryAfterMs: number, lang: AdminLanguage = 'en'): string {
   const minutes = Math.max(1, Math.ceil(retryAfterMs / 60_000))
-  return `Too many sign-in attempts from this network. Please wait ${minutes} minute${minutes === 1 ? '' : 's'} and try again.`
+  return adminCount(lang, 'users.error.throttled', minutes)
 }

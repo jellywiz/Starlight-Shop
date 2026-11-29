@@ -1,7 +1,8 @@
-import type { CollectionConfig, FieldAccess } from 'payload'
+import type { CollectionConfig, FieldAccess, PayloadRequest } from 'payload'
 
 import { isOwnerUser, ownerOnly, publishedOrOwner } from '@/access'
 import { translatedField } from '@/fields/translated'
+import { adminLabel, adminText, requestLanguage } from '@/i18n/admin'
 import { DEFAULT_LOCALE } from '@/i18n/config'
 import { LIMITS, productBeforeChange, productBeforeValidate } from '@/hooks/products'
 import { revalidateAfterChange, revalidateAfterDelete } from '@/hooks/revalidate'
@@ -26,14 +27,14 @@ const ownerOnlyField: FieldAccess = ({ req }) => isOwnerUser(req.user)
  */
 export const Products: CollectionConfig = {
   slug: 'products',
+  labels: { singular: adminLabel('products.singular'), plural: adminLabel('products.plural') },
   admin: {
     ...SIMPLE_DOCUMENT_VIEW,
-    group: 'Catalog',
+    group: adminLabel('group.catalog'),
     useAsTitle: 'adminTitle',
     defaultColumns: ['adminTitle', 'priceIqd', '_status', 'isAvailable', 'category'],
     listSearchableFields: ['adminTitle'],
-    description:
-      'Save Draft keeps a product private. Publish puts it on the website; that needs the name and description in all three languages, at least one photo and a price.',
+    description: adminLabel('products.help'),
     preview: (doc) => {
       const slug = typeof doc?.slug === 'string' ? doc.slug : ''
       // A separate, never-cached route (src/app/(site)/[locale]/products/[slug]/preview).
@@ -74,73 +75,68 @@ export const Products: CollectionConfig = {
     // Three sections on one page (no tabs), so nothing is hidden on a phone.
     {
       type: 'collapsible',
-      label: 'Basic details',
+      label: adminLabel('products.section.basic'),
       admin: { initCollapsed: false },
       fields: [
         translatedField({
           name: 'name',
-          label: 'Name',
+          label: adminLabel('common.name'),
           maxLength: LIMITS.name,
           layout: 'row',
-          description: 'Product name in each language (1 to 160 characters).',
+          description: adminLabel('products.name.help'),
         }),
         {
           name: 'category',
           type: 'relationship',
           relationTo: 'categories',
+          label: adminLabel('products.category.label'),
           required: true,
           filterOptions: () => ({ isActive: { equals: true } }),
-          admin: { description: 'Exactly one active category.' },
+          admin: { description: adminLabel('products.category.help') },
         },
         translatedField({
           name: 'description',
-          label: 'Description',
+          label: adminLabel('products.description.label'),
           type: 'textarea',
           maxLength: LIMITS.description,
           rows: 5,
-          description:
-            'Plain text describing the actual handmade item, in each language (1 to 5000 characters).',
+          description: adminLabel('products.description.help'),
         }),
       ],
     },
     {
       type: 'collapsible',
-      label: 'Photos',
+      label: adminLabel('products.section.photos'),
       admin: { initCollapsed: false },
       fields: [
         {
           name: 'photos',
           type: 'upload',
           relationTo: 'media',
+          label: adminLabel('products.photos.label'),
           hasMany: true,
           minRows: LIMITS.photosMin,
           maxRows: LIMITS.photosMax,
-          admin: {
-            description:
-              'Drag to reorder. The first image is the cover. Photos are shared by all three languages, so each image is uploaded once.',
-          },
+          admin: { description: adminLabel('products.photos.help') },
         },
       ],
     },
     {
       type: 'collapsible',
-      label: 'Price and availability',
+      label: adminLabel('products.section.price'),
       admin: { initCollapsed: false },
       fields: [
         {
           name: 'priceIqd',
           type: 'number',
-          label: 'Price (IQD)',
+          label: adminLabel('products.price.label'),
           required: true,
           min: 1,
           max: MAX_IQD,
-          validate: (value: unknown) =>
-            isValidIqd(value)
-              ? true
-              : 'Enter a positive whole Iraqi dinar amount without decimals (maximum 999,999,999).',
+          validate: (value: unknown, { req }: { req: PayloadRequest }) =>
+            isValidIqd(value) ? true : adminText(requestLanguage(req), 'products.price.invalid'),
           admin: {
-            description:
-              'One shared price in whole Iraqi dinars for all languages, e.g. 25000. Stored exactly as entered.',
+            description: adminLabel('products.price.help'),
             components: {
               Field: '@/components/admin/PriceIqdField#PriceIqdField',
               Cell: '@/components/admin/PriceIqdCell#PriceIqdCell',
@@ -150,21 +146,22 @@ export const Products: CollectionConfig = {
         {
           name: 'isAvailable',
           type: 'checkbox',
-          label: 'Available',
+          label: adminLabel('products.available.label'),
           required: true,
           defaultValue: false,
           admin: {
-            description:
-              'Available or Unavailable is a public label. Unavailable products stay visible; use Unpublish to hide a product.',
+            description: adminLabel('products.available.help'),
+            components: { Cell: '@/components/admin/BadgeCells#AvailableCell' },
           },
         },
         {
           name: 'featured',
           type: 'checkbox',
+          label: adminLabel('products.featured.label'),
           defaultValue: false,
           admin: {
-            description:
-              'Show on the home page: in the slideshow at the top (needs a photo) and in the Featured pieces row. Up to eight, newest first.',
+            description: adminLabel('products.featured.help'),
+            components: { Cell: '@/components/admin/BadgeCells#FeaturedCell' },
           },
         },
       ],
@@ -199,7 +196,7 @@ export const Products: CollectionConfig = {
       // List/picker title: "English name · Kurdish name" (see adminTitleFrom).
       name: 'adminTitle',
       type: 'text',
-      label: 'Title',
+      label: adminLabel('common.title'),
       index: true,
       access: { create: () => false, update: () => false },
       admin: { hidden: true },

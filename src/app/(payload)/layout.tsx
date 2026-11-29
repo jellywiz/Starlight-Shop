@@ -7,6 +7,7 @@ import { handleServerFunctions, RootLayout } from '@payloadcms/next/layouts'
 import { cookies } from 'next/headers'
 import React from 'react'
 
+import { ADMIN_RTL, adminLanguage } from '@/i18n/admin'
 import { THEME_AUTO_ATTRIBUTE, THEME_COOKIE } from '@/lib/admin-theme'
 
 import { importMap } from './admin/importMap.js'
@@ -26,15 +27,25 @@ const serverFunction: ServerFunctionClient = async function (args) {
 }
 
 /**
- * Marks <html> with data-theme-auto while the owner has not chosen a theme, so the page
- * follows the device setting before Payload's JavaScript takes over (see custom.scss).
+ * Extra attributes for <html>:
+ *  - data-theme-auto while the owner has not chosen a theme, so the page follows the device
+ *    setting before Payload's JavaScript takes over (see custom.scss);
+ *  - dir="rtl" for Kurdish: Payload only knows Arabic, Persian and Hebrew as right-to-left
+ *    and would lay the Kurdish admin out left-to-right. (These props override Payload's.)
  */
 async function themeHtmlProps(): Promise<React.HtmlHTMLAttributes<HTMLHtmlElement>> {
-  const choice = (await cookies()).get(THEME_COOKIE)?.value
-  if (choice === 'dark' || choice === 'light') {
-    return {}
+  const jar = await cookies()
+  const props: Record<string, string> = {}
+  const choice = jar.get(THEME_COOKIE)?.value
+  if (choice !== 'dark' && choice !== 'light') {
+    props[THEME_AUTO_ATTRIBUTE] = ''
   }
-  return { [THEME_AUTO_ATTRIBUTE]: '' } as React.HtmlHTMLAttributes<HTMLHtmlElement>
+  // Payload's language cookie (no cookiePrefix is configured).
+  const lang = jar.get('payload-lng')?.value
+  if (lang && ADMIN_RTL.includes(adminLanguage(lang))) {
+    props.dir = 'RTL'
+  }
+  return props as React.HtmlHTMLAttributes<HTMLHtmlElement>
 }
 
 const Layout = async ({ children }: Args) => (

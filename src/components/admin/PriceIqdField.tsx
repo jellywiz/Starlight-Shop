@@ -7,5 +7,5 @@ import { DinarField } from './DinarField'
 
 /** Product price: a positive whole dinar amount (spec section 5). */
 export const PriceIqdField: NumberFieldClientComponent = (props) => (
-  <DinarField {...props} allowZero={false} defaultLabel="Price (IQD)" />
+  <DinarField {...props} allowZero={false} defaultLabel="products.price.label" />
 )

@@ -1,0 +1,273 @@
+/**
+ * The admin's own words (labels, help texts, messages and the custom screens), in
+ * English. Arabic and Kurdish live next to this file with exactly the same keys; Payload's
+ * built-in words (Save, Publish, Filters…) come from @payloadcms/translations and
+ * ./payload-ckb.ts. Placeholders are written {name}. Keys ending in _one / _other are the
+ * singular and plural of the same sentence (see `adminCount` in ./index.ts).
+ */
+export const en = {
+  // ----- Navigation groups and shared words
+  'group.catalog': 'Catalog',
+  'group.administration': 'Administration',
+  'common.title': 'Title',
+  'common.name': 'Name',
+  'common.sortOrder': 'Sort order',
+  'common.active': 'Active',
+  'common.hidden': 'Hidden',
+  'common.lowerFirst': 'Lower numbers appear first.',
+  'common.listSeparator': ', ',
+
+  // ----- Language names: inputs of translated fields, and messages naming a language
+  'input.ckb': 'Kurdish (کوردی)',
+  'input.ar': 'Arabic (العربية)',
+  'input.en': 'English',
+  'language.ckb': 'Sorani Kurdish (ckb)',
+  'language.ar': 'Arabic (ar)',
+  'language.en': 'English (en)',
+  'languageShort.ckb': 'Kurdish',
+  'languageShort.ar': 'Arabic',
+  'languageShort.en': 'English',
+
+  // ----- Products
+  'products.singular': 'Product',
+  'products.plural': 'Products',
+  'products.help':
+    'Save Draft keeps a product private. Publish puts it on the website; that needs the name and description in all three languages, at least one photo and a price.',
+  'products.section.basic': 'Basic details',
+  'products.section.photos': 'Photos',
+  'products.section.price': 'Price and availability',
+  'products.name.help': 'Product name in each language (1 to 160 characters).',
+  'products.category.label': 'Category',
+  'products.category.help': 'Exactly one active category.',
+  'products.description.label': 'Description',
+  'products.description.help':
+    'Plain text describing the actual handmade item, in each language (1 to 5000 characters).',
+  'products.photos.label': 'Photos',
+  'products.photos.help':
+    'Drag to reorder. The first image is the cover. Photos are shared by all three languages, so each image is uploaded once.',
+  'products.price.label': 'Price (IQD)',
+  'products.price.help':
+    'One shared price in whole Iraqi dinars for all languages, e.g. 25000. Stored exactly as entered.',
+  'products.price.invalid':
+    'Enter a positive whole Iraqi dinar amount without decimals (maximum 999,999,999).',
+  'products.available.label': 'Available',
+  'products.available.help':
+    'Available or Unavailable is a public label. Unavailable products stay visible; use Unpublish to hide a product.',
+  'products.featured.label': 'Featured',
+  'products.featured.help':
+    'Show on the home page: in the slideshow at the top (needs a photo) and in the Featured pieces row. Up to eight, newest first.',
+  'products.badge.available': 'Available',
+  'products.badge.unavailable': 'Unavailable',
+  'products.badge.featured': 'Featured',
+  'products.badge.notFeatured': '—',
+  // Server checks (src/hooks/products.ts)
+  'products.error.name': 'Name is missing or too long in {language}.',
+  'products.error.description': 'Description is missing or too long in {language}.',
+  'products.error.slug': 'The web address could not be generated. Save the product again.',
+  'products.error.category': 'Choose exactly one active category.',
+  'products.error.categoryGone': 'The selected category no longer exists.',
+  'products.error.categoryInactive':
+    'The selected category is inactive. Activate it or choose another category.',
+  'products.error.photos': 'Add between {min} and {max} photos. The first photo is the cover.',
+  'products.error.photoGone': 'Photo {number} no longer exists.',
+  'products.error.price': 'Enter a positive whole Iraqi dinar price (1 to 999,999,999).',
+  'products.error.priceDraft':
+    'Enter a positive whole Iraqi dinar amount without decimals (1 to 999,999,999).',
+  'products.error.availability': 'Choose Available or Unavailable explicitly.',
+
+  // ----- Publishing checklist (src/components/admin/PublishChecklist.tsx)
+  'checklist.aria': 'Publishing checklist',
+  'checklist.complete': 'Complete — publishing will update the website',
+  'checklist.ready': 'Ready to publish',
+  'checklist.todo_one': '{count} thing to fill in before publishing',
+  'checklist.todo_other': '{count} things to fill in before publishing',
+  'checklist.hint': 'You can Save Draft at any time; Publish needs every item above.',
+  'checklist.name': 'Name in all three languages',
+  'checklist.description': 'Description in all three languages',
+  'checklist.category': 'A category',
+  'checklist.photos': '{min}–{max} photos',
+  'checklist.price': 'A price in whole dinars',
+  'checklist.availability': 'Available or unavailable',
+  'checklist.missingIn': 'missing in {languages}',
+  'checklist.chooseOne': 'choose one',
+  'checklist.addPhoto': 'add at least one photo',
+  'checklist.removePhotos': 'remove {count}',
+  'checklist.enterPrice': 'enter a whole number from 1 to 999,999,999',
+  'checklist.tickAvailable': 'tick or untick Available',
+
+  // ----- Categories
+  'categories.singular': 'Category',
+  'categories.plural': 'Categories',
+  'categories.help':
+    'Flat list of categories, e.g. Necklaces, Bracelets, Rings. A category needs all three names before it can be activated. Deactivate instead of deleting when products still use it.',
+  'categories.name.help':
+    'The category name in each language (1 to 80 characters). All three are needed before the category can be activated.',
+  'categories.active.help':
+    'Inactive categories are hidden from the public site and cannot be chosen for products. Activation requires all three names.',
+  'categories.error.activate':
+    'Cannot activate this category: the name is missing in {languages}. Fill in the missing name(s) above, or untick Active to save it inactive.',
+  'categories.error.inUse_one':
+    'This category is used by {count} product including drafts (e.g. {examples}). Reassign those products to another category first, or deactivate the category instead of deleting it.',
+  'categories.error.inUse_other':
+    'This category is used by {count} products including drafts (e.g. {examples}). Reassign those products to another category first, or deactivate the category instead of deleting it.',
+  'categories.error.published_one':
+    'This category cannot be deactivated while {count} published product uses it (e.g. {examples}). Unpublish or reassign those products first.',
+  'categories.error.published_other':
+    'This category cannot be deactivated while {count} published products use it (e.g. {examples}). Unpublish or reassign those products first.',
+
+  // ----- Delivery cities
+  'cities.singular': 'Delivery city',
+  'cities.plural': 'Delivery cities',
+  'cities.help':
+    'Cities and their delivery fees in whole Iraqi dinars. Fees are information only; they are never added to product prices. Only active cities appear on the website.',
+  'cities.name.help':
+    'The city name in each language (1 to 100 characters). All three are needed before the city can be activated.',
+  'cities.fee.label': 'Delivery fee (IQD)',
+  'cities.fee.help':
+    'Current delivery charge for this city in whole dinars, e.g. 5000. Enter 0 only for intentional free delivery.',
+  'cities.fee.invalid': 'Enter a whole Iraqi dinar amount without decimals (0 to 999,999,999).',
+  'cities.fee.zeroHint': 'Fee 0: shown on the website as Free delivery once confirmed below.',
+  'cities.fee.free': 'Free delivery (IQD 0)',
+  'cities.fee.missing': '— (missing fee)',
+  'cities.free.label': 'Delivery to this city is free (fee 0) — confirmed',
+  'cities.free.help':
+    'Required when the fee is 0, so free delivery is never shown by accident. The website then displays "Free delivery".',
+  'cities.sort.help': 'Lower numbers appear first in the city list.',
+  'cities.active.help':
+    'Only active cities are shown on the website. Activation requires all three names and a valid fee.',
+  'cities.error.duplicate':
+    'A city named "{name}" already exists in {language}. Edit that city instead.',
+  'cities.error.activate':
+    'Cannot activate this city: {reasons}. You can save it inactive in the meantime.',
+  'cities.error.reasonName': 'the name is missing in {languages} (fill it in above)',
+  'cities.error.reasonFee':
+    'the delivery fee is missing or invalid (whole Iraqi dinars, 0 to 999,999,999); a missing fee cannot be published',
+  'cities.error.reasonFree':
+    'the fee is 0, so tick the checkbox confirming that delivery to this city is intentionally free (or enter the real fee)',
+  'cities.error.reasonSeparator': '; ',
+
+  // ----- Dinar inputs (src/components/admin/DinarField.tsx)
+  'dinar.negative': 'The amount cannot be negative.',
+  'dinar.fraction': 'Enter whole dinars only, without decimals.',
+  'dinar.tooLarge': 'The maximum amount is 999,999,999.',
+  'dinar.zero': 'The price must be greater than zero.',
+  'dinar.digits': 'Enter digits only, e.g. 25000.',
+  'dinar.shownAs': 'Shown on the website as {amount}',
+  'dinar.none': 'No amount stored yet',
+
+  // ----- Photos
+  'media.singular': 'Photo',
+  'media.plural': 'Photos',
+  'media.help':
+    'Product photos and the shop logo. Upload each image once: the same file is used in all three languages. JPEG, PNG or WebP up to 3 MB and 20 megapixels.',
+  'media.alt.label': 'Image description (optional)',
+  'media.alt.help':
+    'Optional, one text for all languages: a short description for screen readers and search engines, e.g. "Silver star necklace on a white background". Leave it empty and the product name is used automatically.',
+  'media.error.tooLarge':
+    'This image is larger than {limit} MB{approx}, so it was not saved. Photos chosen in the admin are normally reduced automatically before upload; if this one was not, use a smaller copy (export it as a JPEG or resize it) and upload again.',
+  'media.error.tooLargeApprox': ' (about {size} MB)',
+  'media.error.type':
+    'Only JPEG, PNG and WebP images are accepted. The file content did not match an allowed image type.',
+  'media.error.decode':
+    'The image could not be decoded. Please upload a valid JPEG, PNG or WebP file.',
+  'media.error.dimensions': 'The image dimensions could not be read.',
+  'media.error.pixels':
+    'This image is {width} × {height} pixels, more than {limit} megapixels, so it was not saved. Resize it (for example to 3000 pixels on the longer side) and upload again.',
+  'media.error.process': 'The image could not be processed. Please try a different file.',
+  'media.error.inUse':
+    'This image is still used by {list}. Remove it from those records first, then delete it.',
+  'media.ref.product': 'product "{name}"',
+  'media.ref.versions': 'product version history',
+  'media.ref.logo': 'the shop logo',
+
+  // ----- Photo preparation (src/components/admin/PhotoPrep.tsx)
+  'photo.uploading': 'Uploading',
+  'photo.uploadProgress': '{loaded} of {total}',
+  'photo.sending': 'Sending the photo…',
+  'photo.preparing': 'Preparing the photo…',
+  'photo.reducing': 'Reducing {size} for a quick upload.',
+  'photo.ready': 'Ready to upload — {size}',
+  'photo.reduced':
+    'Reduced from {fromWidth} × {fromHeight} ({fromSize}) to {width} × {height}. The website never shows photos larger than this.',
+  'photo.goodSize': 'This photo is already a good size.',
+  'photo.failedTitle': 'Could not reduce this photo here',
+  'photo.failed':
+    '{reason}. It will be uploaded as it is; if it is too large the server will say so.',
+  'photo.failedReason': 'The photo could not be prepared',
+
+  // ----- Shop settings
+  'settings.label': 'Shop settings',
+  'settings.help':
+    'Public shop name, logo, Instagram destination and the introduction text. Changes are live on the next page request.',
+  'settings.tab.identity': 'Identity',
+  'settings.tab.instagram': 'Instagram',
+  'settings.tab.introduction': 'Introduction',
+  'settings.publicName.label': 'Public name',
+  'settings.logo.label': 'Logo',
+  'settings.logo.help':
+    'Optional replacement logo image. Leave empty to use the built-in Starlight logo files.',
+  'settings.defaultLocale.label': 'Default language',
+  'settings.defaultLocale.help': 'Language shown when a visitor opens the site root.',
+  'settings.instagram.label': 'Instagram profile URL',
+  'settings.instagram.invalid':
+    'Enter the full HTTPS profile address on instagram.com, e.g. https://www.instagram.com/sl_.jewellery/',
+  'settings.instagram.help':
+    'The confirmed contact destination. Every "Enquire on Instagram" action opens this profile; the handle shown on the site is taken from it. Test the public link after saving.',
+  'settings.about.label': 'Introduction',
+  'settings.about.help':
+    'Short factual introduction to the handmade jewellery shop, shown on the About page and the home page. A language left empty shows the built-in text.',
+
+  // ----- Accounts
+  'users.singular': 'User',
+  'users.plural': 'Users',
+  'users.help': 'Administrator accounts. Only the owner can manage accounts.',
+  'users.role.label': 'Role',
+  'users.role.owner': 'Owner',
+  'users.role.help': 'Only the owner role exists in the first release.',
+  'users.error.reset': 'Password reset by email is not enabled. Contact the site maintainer.',
+  'users.error.lastOwner': 'The last owner account cannot be deleted.',
+  'users.error.throttled_one':
+    'Too many sign-in attempts from this network. Please wait {count} minute and try again.',
+  'users.error.throttled_other':
+    'Too many sign-in attempts from this network. Please wait {count} minutes and try again.',
+
+  // ----- Home (src/components/admin/Home.tsx)
+  'home.hello': 'Hello',
+  'home.helloName': 'Hello, {name}',
+  'home.glance': 'Your shop at a glance.',
+  'home.onSite_one': '{count} product is on the website',
+  'home.onSite_other': '{count} products are on the website',
+  'home.waiting_one': ', {count} draft waiting',
+  'home.waiting_other': ', {count} drafts waiting',
+  'home.addProduct': 'Add a product',
+  'home.openList': 'Open the list',
+  'home.published': '{count} published',
+  'home.drafts_one': '{count} draft',
+  'home.drafts_other': '{count} drafts',
+  'home.unavailable': '{count} unavailable',
+  'home.photosNote': 'Upload once, used in every language',
+  'home.categoriesNote': 'Active categories',
+  'home.citiesNote': 'Cities with a delivery fee shown',
+  'home.settingsNote': 'Name, logo, Instagram link and the introduction text',
+  'home.viewSite': 'View the website',
+  'home.viewSiteNote': 'Opens the public shop in a new tab',
+  'home.tipsAria': 'How publishing works',
+  'home.tipsTitle': 'Good to know',
+  'home.tip1':
+    '<b>Save Draft</b> keeps a product private; <b>Publish</b> puts it on the website. Publishing needs the name and description in all three languages, at least one photo and a price.',
+  'home.tip2':
+    'Each photo is uploaded once and shared by all languages. Photos are JPEG, PNG or WebP up to 3 MB.',
+  'home.tip3':
+    'Mark a product <b>Unavailable</b> to keep it visible with a label; use <b>Unpublish</b> to remove it from the website.',
+
+  // ----- Menu extras (src/components/admin/NavExtras.tsx)
+  'nav.viewSite': 'View the website',
+  'nav.appearance': 'Appearance',
+  'nav.light': 'Light',
+  'nav.dark': 'Dark',
+  'nav.auto': 'Auto',
+  'nav.language': 'Admin language',
+} as const
+
+export type AdminKey = keyof typeof en
+export type AdminDictionary = Record<AdminKey, string>

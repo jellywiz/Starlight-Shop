@@ -10,6 +10,8 @@ import {
   subscribeUploadProgress,
 } from '@/lib/upload-progress'
 
+import { useAdminText } from './useAdminText'
+
 const IDLE_PROGRESS = { active: false, loaded: 0, total: 0 }
 const idleProgress = () => IDLE_PROGRESS
 
@@ -26,6 +28,7 @@ type Outcome =
  * the server validates the result as it always did.
  */
 export function PhotoPrep() {
+  const { t } = useAdminText()
   const { value, setValue } = useField<File | null>({ path: 'file' })
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
@@ -100,7 +103,8 @@ export function PhotoPrep() {
           finish({
             source: file,
             kind: 'failed',
-            message: error instanceof Error ? error.message : 'The photo could not be prepared',
+            // Reasons from src/lib/photo-prep.ts are technical; the owner sees a plain one.
+            message: error instanceof Error ? error.message : '',
           })
         })
     }
@@ -132,12 +136,16 @@ export function PhotoPrep() {
         {upload.active ? (
           <>
             <p className="sl-photo-prep__title">
-              Uploading{uploadFraction !== null ? ` ${Math.round(uploadFraction * 100)}%` : '…'}
+              {t('photo.uploading')}
+              {uploadFraction !== null ? ` ${Math.round(uploadFraction * 100)}%` : '…'}
             </p>
             <p className="sl-photo-prep__detail">
               {uploadFraction !== null
-                ? `${formatBytes(upload.loaded)} of ${formatBytes(upload.total)}`
-                : 'Sending the photo…'}
+                ? t('photo.uploadProgress', {
+                    loaded: formatBytes(upload.loaded),
+                    total: formatBytes(upload.total),
+                  })
+                : t('photo.sending')}
             </p>
             <div className="sl-photo-prep__bar">
               <div
@@ -148,9 +156,9 @@ export function PhotoPrep() {
           </>
         ) : preparing ? (
           <>
-            <p className="sl-photo-prep__title">Preparing the photo…</p>
+            <p className="sl-photo-prep__title">{t('photo.preparing')}</p>
             <p className="sl-photo-prep__detail">
-              Reducing {formatBytes(outcome.source.size)} for a quick upload.
+              {t('photo.reducing', { size: formatBytes(outcome.source.size) })}
             </p>
             <div className="sl-photo-prep__bar">
               <div
@@ -162,25 +170,30 @@ export function PhotoPrep() {
         ) : outcome.kind === 'ready' ? (
           <>
             <p className="sl-photo-prep__title">
-              Ready to upload — {formatBytes(outcome.result.file.size)}
+              {t('photo.ready', { size: formatBytes(outcome.result.file.size) })}
             </p>
             <p className="sl-photo-prep__detail">
-              Reduced from {outcome.result.original.width} × {outcome.result.original.height} (
-              {formatBytes(outcome.result.original.bytes)}) to {outcome.result.width} ×{' '}
-              {outcome.result.height}. The website never shows photos larger than this.
+              {t('photo.reduced', {
+                fromWidth: outcome.result.original.width,
+                fromHeight: outcome.result.original.height,
+                fromSize: formatBytes(outcome.result.original.bytes),
+                width: outcome.result.width,
+                height: outcome.result.height,
+              })}
             </p>
           </>
         ) : outcome.kind === 'unchanged' ? (
           <>
-            <p className="sl-photo-prep__title">Ready to upload — {formatBytes(file.size)}</p>
-            <p className="sl-photo-prep__detail">This photo is already a good size.</p>
+            <p className="sl-photo-prep__title">
+              {t('photo.ready', { size: formatBytes(file.size) })}
+            </p>
+            <p className="sl-photo-prep__detail">{t('photo.goodSize')}</p>
           </>
         ) : (
           <>
-            <p className="sl-photo-prep__title">Could not reduce this photo here</p>
+            <p className="sl-photo-prep__title">{t('photo.failedTitle')}</p>
             <p className="sl-photo-prep__detail">
-              {outcome.message}. It will be uploaded as it is; if it is too large the server will
-              say so.
+              {t('photo.failed', { reason: t('photo.failedReason') })}
             </p>
           </>
         )}

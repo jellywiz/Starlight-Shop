@@ -456,6 +456,9 @@ test.describe('public catalogue journeys (A01, A07, A10, A11, A22, A24)', () => 
     const title = page.getByRole('heading', { level: 1 })
     if (width(page) < 768) {
       // The slideshow sits above the title, and the first products are a short scroll away.
+      // (Wait for both first: a box measured before the slideshow renders is null.)
+      await expect(show).toBeVisible()
+      await expect(title).toBeVisible()
       const showBox = (await show.boundingBox())!
       const titleBox = (await title.boundingBox())!
       expect(showBox.y).toBeLessThan(titleBox.y)

@@ -387,6 +387,45 @@ body {
   margin-top: calc(var(--base) * 0.5);
 }
 
+/* Language names are written in their own script; Kurdish and Arabic need a little more room. */
+.sl-language .sl-appearance__option {
+  font-size: 0.95rem;
+}
+
+/* ---------- Yes/no badges in lists (src/components/admin/BadgeCells.tsx) ---------- */
+.sl-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 0.7rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+/* A fixed green: the theme's "success" colour is the brand purple. */
+.sl-badge--good {
+  background: #e2f3e8;
+  color: #1c6b3a;
+}
+
+html[data-theme='dark'] .sl-badge--good {
+  background: rgba(96, 200, 132, 0.16);
+  color: #9be3b2;
+}
+
+.sl-badge--muted {
+  background: var(--sl-surface-3);
+  color: var(--sl-text-soft);
+}
+
+.sl-badge--accent {
+  background: color-mix(in srgb, var(--sl-primary) 18%, transparent);
+  color: var(--sl-heading);
+}
+
 .nav__log-out {
   color: var(--sl-text-muted);
   min-width: var(--sl-tap);
@@ -457,6 +496,10 @@ body {
   --hover-color: var(--sl-on-primary);
   align-self: center;
   min-height: 40px;
+  /* Centre the label: Payload's pill is a block, so a taller pill left the text at the top. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding-inline: calc(var(--base) * 0.8);
   font-size: 0.95rem;
   box-shadow: 0 6px 16px -8px rgba(72, 32, 68, 0.6);
@@ -1151,6 +1194,78 @@ body {
   border-color: color-mix(in srgb, var(--theme-warning-500) 50%, transparent);
 }
 
+/* ---------- Arabic and Kurdish admin (right to left) ---------- */
+/* English text, addresses and e-mails stay left to right inside a right-to-left page. */
+[dir='rtl'] .field-type input[name$='.en'],
+[dir='rtl'] .field-type textarea[name$='.en'],
+[dir='rtl'] .field-type input[type='email'],
+[dir='rtl'] .field-type input[name='instagramUrl'] {
+  direction: ltr;
+  text-align: left;
+}
+
+/* Nothing may widen the page sideways: on an iPad that zooms the whole admin out. (The
+   closed menu's header, for one, is a few pixels wider than the screen.) */
+.template-default {
+  overflow-x: clip;
+}
+
+/* ---------- Header with the menu closed (below 1440 px) ---------- */
+@media (max-width: 1440px) {
+  /* The 44 px menu button sat over the breadcrumb's logo; give it its own space. */
+  .template-default:not(.template-default--nav-open) .app-header__content {
+    padding-inline-start: calc(var(--sl-tap) + 12px);
+  }
+}
+
+/* ---------- Lists on iPad portrait and phones ---------- */
+@media (max-width: 1024px) {
+  /* Payload stretches list tables to both screen edges with a left offset that, in Arabic
+     and Kurdish, pushed the whole page 80 px sideways (iPad zoomed out). Mirror it. */
+  [dir='rtl'] .collection-list .table {
+    left: auto;
+    right: calc(var(--gutter-h) * -1);
+    padding-left: 0;
+    padding-right: var(--gutter-h);
+  }
+
+  /* Tables share the width between their columns (Payload gives each a fixed 150 px, which
+     pushed the last column off the right edge) and scroll sideways if still too wide. */
+  .table {
+    overflow-x: auto;
+  }
+
+  .table table {
+    width: 100%;
+  }
+
+  .table th,
+  .table td {
+    white-space: normal;
+    min-width: 0;
+    max-width: none;
+    width: auto;
+    padding-inline: calc(var(--base) * 0.5);
+  }
+
+  .table th {
+    font-size: 0.75rem;
+  }
+
+  /* Bulk selection is a desktop task: the checkbox column only costs space on an iPad. */
+  .table .cell-_select,
+  .table th:first-child:has(input[type='checkbox']),
+  .table td:first-child:has(input[type='checkbox']) {
+    display: none;
+  }
+
+  /* "Updated at" in the Photos list adds little on a narrow screen. */
+  .collection-list--media .table .cell-updatedAt,
+  .collection-list--media .table th#heading-updatedAt {
+    display: none;
+  }
+}
+
 /* ---------- Phone and iPad (portrait) ---------- */
 @media (max-width: 768px) {
   /* iOS zooms into inputs smaller than 16px; keep every text input at 16px. */
@@ -1169,13 +1284,6 @@ body {
 
   .list-header__title {
     font-size: 1.6rem;
-  }
-
-  /* Bulk selection is a desktop task: the checkbox column only costs space here. */
-  .table .cell-_select,
-  .table th:first-child:has(input[type='checkbox']),
-  .table td:first-child:has(input[type='checkbox']) {
-    display: none;
   }
 
   /* Three name inputs side by side do not fit: stack them. */

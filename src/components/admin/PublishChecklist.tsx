@@ -5,6 +5,8 @@ import React from 'react'
 
 import { publicationChecklist } from '@/lib/catalog/publication'
 
+import { useAdminText } from './useAdminText'
+
 const Tick = () => (
   <svg
     className="sl-checklist__icon"
@@ -39,6 +41,7 @@ const Dot = () => (
  * server applies the same rules again (plus the checks only the database can make).
  */
 export function PublishChecklist() {
+  const { lang, t, tc } = useAdminText()
   const values = useFormFields(([fields]) => ({
     name: {
       ckb: fields['name.ckb']?.value,
@@ -56,21 +59,21 @@ export function PublishChecklist() {
     isAvailable: fields.isAvailable?.value,
     status: fields._status?.value,
   }))
-  const checks = publicationChecklist(values)
+  const checks = publicationChecklist(values, lang)
   const missing = checks.filter((check) => !check.ok)
   const ready = missing.length === 0
   const published = values.status === 'published'
 
   const title = ready
     ? published
-      ? 'Complete — publishing will update the website'
-      : 'Ready to publish'
-    : `${missing.length} ${missing.length === 1 ? 'thing' : 'things'} to fill in before publishing`
+      ? t('checklist.complete')
+      : t('checklist.ready')
+    : tc('checklist.todo', missing.length)
 
   return (
     <section
       className={`sl-checklist ${ready ? 'sl-checklist--ready' : 'sl-checklist--missing'}`}
-      aria-label="Publishing checklist"
+      aria-label={t('checklist.aria')}
     >
       <p className="sl-checklist__title" role="status" aria-live="polite">
         {title}
@@ -91,11 +94,7 @@ export function PublishChecklist() {
           </li>
         ))}
       </ul>
-      {ready ? null : (
-        <p className="sl-checklist__hint">
-          You can Save Draft at any time; Publish needs every item above.
-        </p>
-      )}
+      {ready ? null : <p className="sl-checklist__hint">{t('checklist.hint')}</p>}
     </section>
   )
 }

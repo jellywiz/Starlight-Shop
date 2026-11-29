@@ -1,0 +1,267 @@
+import type { AdminDictionary } from './en'
+
+/** Sorani Kurdish admin texts; keys and placeholders match ./en.ts. */
+export const ckb: AdminDictionary = {
+  // ----- Navigation groups and shared words
+  'group.catalog': 'کاتالۆگ',
+  'group.administration': 'بەڕێوەبردن',
+  'common.title': 'سەردێڕ',
+  'common.name': 'ناو',
+  'common.sortOrder': 'ڕیزبەندی',
+  'common.active': 'چالاک',
+  'common.hidden': 'شاراوە',
+  'common.lowerFirst': 'ژمارەی بچووکتر یەکەم دێت.',
+  'common.listSeparator': '، ',
+
+  // ----- Language names: inputs of translated fields, and messages naming a language
+  'input.ckb': 'کوردی',
+  'input.ar': 'عەرەبی (العربية)',
+  'input.en': 'ئینگلیزی (English)',
+  'language.ckb': 'کوردیی سۆرانی',
+  'language.ar': 'عەرەبی',
+  'language.en': 'ئینگلیزی',
+  'languageShort.ckb': 'کوردی',
+  'languageShort.ar': 'عەرەبی',
+  'languageShort.en': 'ئینگلیزی',
+
+  // ----- Products
+  'products.singular': 'بەرهەم',
+  'products.plural': 'بەرهەمەکان',
+  'products.help':
+    'پاشەکەوتکردنی ڕەشنووس بەرهەمەکە تایبەت دەهێڵێتەوە. بڵاوکردنەوە دەیخاتە سەر ماڵپەڕ؛ بۆ ئەمە ناو و وەسف بە هەر سێ زمانەکە، لانیکەم یەک وێنە و نرخ پێویستە.',
+  'products.section.basic': 'زانیارییە سەرەکییەکان',
+  'products.section.photos': 'وێنەکان',
+  'products.section.price': 'نرخ و بەردەستبوون',
+  'products.name.help': 'ناوی بەرهەم بە هەر زمانێک (1 تا 160 پیت).',
+  'products.category.label': 'پۆل',
+  'products.category.help': 'تەنها یەک پۆلی چالاک.',
+  'products.description.label': 'وەسف',
+  'products.description.help':
+    'دەقێکی سادە کە پارچە دەستکردەکە وەسف دەکات، بە هەر زمانێک (1 تا 5000 پیت).',
+  'products.photos.label': 'وێنەکان',
+  'products.photos.help':
+    'بۆ گۆڕینی ڕیزبەندی ڕایانبکێشە. وێنەی یەکەم وێنەی بەرگە. وێنەکان بۆ هەر سێ زمانەکە هاوبەشن، بۆیە هەر وێنەیەک تەنها یەک جار بار دەکرێت.',
+  'products.price.label': 'نرخ (IQD)',
+  'products.price.help':
+    'یەک نرخی هاوبەش بە دیناری عێراقیی تەواو بۆ هەموو زمانەکان، بۆ نموونە 25000. وەک خۆی هەڵدەگیرێت.',
+  'products.price.invalid':
+    'بڕێکی پۆزەتیڤ بە دیناری عێراقیی تەواو بنووسە، بێ پاشفاریزە (زۆرترین 999,999,999).',
+  'products.available.label': 'بەردەستە',
+  'products.available.help':
+    '«بەردەستە» یان «بەردەست نییە» نیشانەیەکی گشتییە. بەرهەمی بەردەست نییە هەر دیار دەبێت؛ بۆ شاردنەوەی بەرهەم «لابردن لە بڵاوکردنەوە» بەکاربهێنە.',
+  'products.featured.label': 'دیار',
+  'products.featured.help':
+    'لە لاپەڕەی سەرەکی پیشان دەدرێت: لە پیشاندانی وێنەکانی سەرەوە (وێنەی پێویستە) و لە ڕیزی پارچە دیارەکان. تا هەشت دانە، نوێترین یەکەم.',
+  'products.badge.available': 'بەردەستە',
+  'products.badge.unavailable': 'بەردەست نییە',
+  'products.badge.featured': 'دیار',
+  'products.badge.notFeatured': '—',
+  // Server checks (src/hooks/products.ts)
+  'products.error.name': 'ناو بە {language} نییە یان زۆر درێژە.',
+  'products.error.description': 'وەسف بە {language} نییە یان زۆر درێژە.',
+  'products.error.slug': 'ناونیشانی وێب دروست نەکرا. بەرهەمەکە دووبارە پاشەکەوت بکەرەوە.',
+  'products.error.category': 'تەنها یەک پۆلی چالاک هەڵبژێرە.',
+  'products.error.categoryGone': 'پۆلە هەڵبژێردراوەکە چیتر بوونی نییە.',
+  'products.error.categoryInactive':
+    'پۆلە هەڵبژێردراوەکە ناچالاکە. چالاکی بکە یان پۆلێکی تر هەڵبژێرە.',
+  'products.error.photos': 'لە نێوان {min} و {max} وێنە زیاد بکە. وێنەی یەکەم وێنەی بەرگە.',
+  'products.error.photoGone': 'وێنەی {number} چیتر بوونی نییە.',
+  'products.error.price': 'نرخێکی پۆزەتیڤ بە دیناری عێراقیی تەواو بنووسە (1 تا 999,999,999).',
+  'products.error.priceDraft':
+    'بڕێکی پۆزەتیڤ بە دیناری عێراقیی تەواو بنووسە، بێ پاشفاریزە (1 تا 999,999,999).',
+  'products.error.availability': 'بە ڕوونی «بەردەستە» یان «بەردەست نییە» هەڵبژێرە.',
+
+  // ----- Publishing checklist (src/components/admin/PublishChecklist.tsx)
+  'checklist.aria': 'لیستی پشکنینی بڵاوکردنەوە',
+  'checklist.complete': 'تەواوە — بڵاوکردنەوە ماڵپەڕەکە نوێ دەکاتەوە',
+  'checklist.ready': 'ئامادەیە بۆ بڵاوکردنەوە',
+  'checklist.todo_one': '{count} شت ماوە پێش بڵاوکردنەوە پڕ بکرێتەوە',
+  'checklist.todo_other': '{count} شت ماون پێش بڵاوکردنەوە پڕ بکرێنەوە',
+  'checklist.hint':
+    'هەر کاتێک دەتوانیت ڕەشنووس پاشەکەوت بکەیت؛ بڵاوکردنەوە هەموو خاڵەکانی سەرەوەی پێویستە.',
+  'checklist.name': 'ناو بە هەر سێ زمانەکە',
+  'checklist.description': 'وەسف بە هەر سێ زمانەکە',
+  'checklist.category': 'پۆلێک',
+  'checklist.photos': '{min}–{max} وێنە',
+  'checklist.price': 'نرخێک بە دیناری تەواو',
+  'checklist.availability': 'بەردەستە یان بەردەست نییە',
+  'checklist.missingIn': 'بە {languages} نییە',
+  'checklist.chooseOne': 'یەکێک هەڵبژێرە',
+  'checklist.addPhoto': 'لانیکەم یەک وێنە زیاد بکە',
+  'checklist.removePhotos': '{count} لاببە',
+  'checklist.enterPrice': 'ژمارەیەکی تەواو لە 1 تا 999,999,999 بنووسە',
+  'checklist.tickAvailable': 'نیشانەی «بەردەستە» دابنێ یان لایببە',
+
+  // ----- Categories
+  'categories.singular': 'پۆل',
+  'categories.plural': 'پۆلەکان',
+  'categories.help':
+    'لیستێکی سادەی پۆلەکان، بۆ نموونە ملوانکە، بازن، ئەڵقە. پۆل پێش چالاککردن هەر سێ ناوەکەی پێویستە. ئەگەر هێشتا بەرهەم بەکاری دەهێنن، لەجیاتی سڕینەوە ناچالاکی بکە.',
+  'categories.name.help':
+    'ناوی پۆل بە هەر زمانێک (1 تا 80 پیت). پێش چالاککردنی پۆلەکە هەر سێ ناوەکە پێویستن.',
+  'categories.active.help':
+    'پۆلە ناچالاکەکان لە ماڵپەڕی گشتی شاراوەن و بۆ بەرهەم هەڵنابژێردرێن. چالاککردن هەر سێ ناوەکەی پێویستە.',
+  'categories.error.activate':
+    'ناتوانرێت ئەم پۆلە چالاک بکرێت: ناوەکە بە {languages} نییە. ناوە نەنووسراوەکان لە سەرەوە پڕ بکەرەوە، یان نیشانەی «چالاک» لاببە بۆ ئەوەی بە ناچالاکی پاشەکەوت بکرێت.',
+  'categories.error.inUse_one':
+    'ئەم پۆلە {count} بەرهەم بەکاری دەهێنێت، ڕەشنووسیش لەگەڵیدا (بۆ نموونە {examples}). سەرەتا ئەو بەرهەمانە بگوازەرەوە بۆ پۆلێکی تر، یان لەجیاتی سڕینەوە پۆلەکە ناچالاک بکە.',
+  'categories.error.inUse_other':
+    'ئەم پۆلە {count} بەرهەم بەکاری دەهێنن، ڕەشنووسەکانیش لەگەڵیاندا (بۆ نموونە {examples}). سەرەتا ئەو بەرهەمانە بگوازەرەوە بۆ پۆلێکی تر، یان لەجیاتی سڕینەوە پۆلەکە ناچالاک بکە.',
+  'categories.error.published_one':
+    'ئەم پۆلە ناچالاک ناکرێت تا {count} بەرهەمی بڵاوکراوە بەکاری بهێنێت (بۆ نموونە {examples}). سەرەتا ئەو بەرهەمانە لە بڵاوکردنەوە لاببە یان بیانگوازەرەوە بۆ پۆلێکی تر.',
+  'categories.error.published_other':
+    'ئەم پۆلە ناچالاک ناکرێت تا {count} بەرهەمی بڵاوکراوە بەکاری بهێنن (بۆ نموونە {examples}). سەرەتا ئەو بەرهەمانە لە بڵاوکردنەوە لاببە یان بیانگوازەرەوە بۆ پۆلێکی تر.',
+
+  // ----- Delivery cities
+  'cities.singular': 'شاری گەیاندن',
+  'cities.plural': 'شارەکانی گەیاندن',
+  'cities.help':
+    'شارەکان و کرێی گەیاندنیان بە دیناری عێراقیی تەواو. کرێیەکان تەنها بۆ زانیارین و هەرگیز لەسەر نرخی بەرهەمەکان زیاد ناکرێن. تەنها شارە چالاکەکان لە ماڵپەڕ دەردەکەون.',
+  'cities.name.help':
+    'ناوی شار بە هەر زمانێک (1 تا 100 پیت). پێش چالاککردنی شارەکە هەر سێ ناوەکە پێویستن.',
+  'cities.fee.label': 'کرێی گەیاندن (IQD)',
+  'cities.fee.help':
+    'کرێی گەیاندنی ئێستای ئەم شارە بە دیناری تەواو، بۆ نموونە 5000. تەنها کاتێک 0 بنووسە کە بە مەبەست گەیاندن بەخۆڕاییە.',
+  'cities.fee.invalid': 'بڕێک بە دیناری عێراقیی تەواو بنووسە، بێ پاشفاریزە (0 تا 999,999,999).',
+  'cities.fee.zeroHint':
+    'کرێی 0: دوای دڵنیاکردنەوە لە خوارەوە، لە ماڵپەڕ وەک «گەیاندنی بەخۆڕایی» پیشان دەدرێت.',
+  'cities.fee.free': 'گەیاندنی بەخۆڕایی (IQD 0)',
+  'cities.fee.missing': '— (کرێ نەنووسراوە)',
+  'cities.free.label': 'گەیاندن بۆ ئەم شارە بەخۆڕاییە (کرێی 0) — دڵنیاکراوەتەوە',
+  'cities.free.help':
+    'کاتێک کرێ 0 بێت پێویستە، تا گەیاندنی بەخۆڕایی بە هەڵە پیشان نەدرێت. ئینجا ماڵپەڕەکە «گەیاندنی بەخۆڕایی» پیشان دەدات.',
+  'cities.sort.help': 'ژمارەی بچووکتر لە لیستی شارەکاندا یەکەم دێت.',
+  'cities.active.help':
+    'تەنها شارە چالاکەکان لە ماڵپەڕ پیشان دەدرێن. چالاککردن هەر سێ ناوەکە و کرێیەکی دروستی پێویستە.',
+  'cities.error.duplicate':
+    'شارێک بە ناوی «{name}» بە {language} پێشتر هەیە. لەجیاتی ئەوە هەمان شار دەستکاری بکە.',
+  'cities.error.activate':
+    'ناتوانرێت ئەم شارە چالاک بکرێت: {reasons}. لەم نێوەندەدا دەتوانیت بە ناچالاکی پاشەکەوتی بکەیت.',
+  'cities.error.reasonName': 'ناوەکە بە {languages} نییە (لە سەرەوە پڕی بکەرەوە)',
+  'cities.error.reasonFee':
+    'کرێی گەیاندن نەنووسراوە یان هەڵەیە (دیناری عێراقیی تەواو، 0 تا 999,999,999)؛ بێ کرێ بڵاو ناکرێتەوە',
+  'cities.error.reasonFree':
+    'کرێکە 0 ـە، بۆیە نیشانەی ئەو خانەیە دابنێ کە دڵنیای دەکاتەوە گەیاندن بۆ ئەم شارە بە مەبەست بەخۆڕاییە (یان کرێی ڕاستەقینە بنووسە)',
+  'cities.error.reasonSeparator': '؛ ',
+
+  // ----- Dinar inputs (src/components/admin/DinarField.tsx)
+  'dinar.negative': 'بڕەکە نابێت سالب بێت.',
+  'dinar.fraction': 'تەنها دیناری تەواو بنووسە، بێ پاشفاریزە.',
+  'dinar.tooLarge': 'زۆرترین بڕ 999,999,999 ـە.',
+  'dinar.zero': 'نرخ دەبێت لە سفر زیاتر بێت.',
+  'dinar.digits': 'تەنها ژمارە بنووسە، بۆ نموونە 25000.',
+  'dinar.shownAs': 'لە ماڵپەڕ وا پیشان دەدرێت: {amount}',
+  'dinar.none': 'هێشتا هیچ بڕێک هەڵنەگیراوە',
+
+  // ----- Photos
+  'media.singular': 'وێنە',
+  'media.plural': 'وێنەکان',
+  'media.help':
+    'وێنەی بەرهەمەکان و لۆگۆی فرۆشگا. هەر وێنەیەک یەک جار بار بکە: هەمان فایل بۆ هەر سێ زمانەکە بەکاردێت. JPEG، PNG یان WebP تا 3 MB و 20 مێگاپیکسڵ.',
+  'media.alt.label': 'وەسفی وێنە (ئارەزوومەندانە)',
+  'media.alt.help':
+    'ئارەزوومەندانە، یەک دەق بۆ هەموو زمانەکان: وەسفێکی کورت بۆ خوێنەرەوەی شاشە و بزوێنەرەکانی گەڕان، بۆ نموونە «ملوانکەی ئەستێرەی زیو لەسەر باکگراوندی سپی». ئەگەر بە بەتاڵی بیهێڵیتەوە، ناوی بەرهەمەکە خۆکارانە بەکاردێت.',
+  'media.error.tooLarge':
+    'ئەم وێنەیە لە {limit} MB{approx} گەورەترە، بۆیە پاشەکەوت نەکرا. وێنەکانی ناو بەشی بەڕێوەبردن بە ئاسایی پێش بارکردن خۆکارانە بچووک دەکرێنەوە؛ ئەگەر ئەمەیان نەکرا، کۆپییەکی بچووکتر بەکاربهێنە (وەک JPEG هەناردەی بکە یان قەبارەکەی بچووک بکەرەوە) و دووبارە باری بکە.',
+  'media.error.tooLargeApprox': ' (نزیکەی {size} MB)',
+  'media.error.type':
+    'تەنها وێنەی JPEG، PNG و WebP وەردەگیرێن. ناوەڕۆکی فایلەکە لەگەڵ هیچ جۆرێکی ڕێگەپێدراوی وێنە ناگونجێت.',
+  'media.error.decode': 'وێنەکە نەخوێندرایەوە. تکایە فایلێکی دروستی JPEG، PNG یان WebP بار بکە.',
+  'media.error.dimensions': 'ئەندازەی وێنەکە نەخوێندرایەوە.',
+  'media.error.pixels':
+    'ئەم وێنەیە {width} × {height} پیکسڵە، لە {limit} مێگاپیکسڵ زیاترە، بۆیە پاشەکەوت نەکرا. قەبارەکەی بچووک بکەرەوە (بۆ نموونە بۆ 3000 پیکسڵ لە لا درێژەکەیەوە) و دووبارە باری بکە.',
+  'media.error.process': 'وێنەکە ئامادە نەکرا. تکایە فایلێکی تر تاقی بکەرەوە.',
+  'media.error.inUse': 'ئەم وێنەیە هێشتا لە {list} بەکاردێت. سەرەتا لەوێ لایببە، ئینجا بیسڕەوە.',
+  'media.ref.product': 'بەرهەمی «{name}»',
+  'media.ref.versions': 'مێژووی وەشانەکانی بەرهەم',
+  'media.ref.logo': 'لۆگۆی فرۆشگا',
+
+  // ----- Photo preparation (src/components/admin/PhotoPrep.tsx)
+  'photo.uploading': 'بارکردن',
+  'photo.uploadProgress': '{loaded} لە {total}',
+  'photo.sending': 'ناردنی وێنەکە…',
+  'photo.preparing': 'ئامادەکردنی وێنەکە…',
+  'photo.reducing': 'بچووککردنەوەی {size} بۆ بارکردنی خێرا.',
+  'photo.ready': 'ئامادەیە بۆ بارکردن — {size}',
+  'photo.reduced':
+    'لە {fromWidth} × {fromHeight} ({fromSize}) بچووک کرایەوە بۆ {width} × {height}. ماڵپەڕەکە هەرگیز وێنەی لەمە گەورەتر پیشان نادات.',
+  'photo.goodSize': 'قەبارەی ئەم وێنەیە پێشتر گونجاوە.',
+  'photo.failedTitle': 'ئەم وێنەیە لێرە بچووک نەکرایەوە',
+  'photo.failed': '{reason}. وەک خۆی بار دەکرێت؛ ئەگەر زۆر گەورە بێت، سێرڤەرەکە ئاگادارت دەکاتەوە.',
+  'photo.failedReason': 'وێنەکە ئامادە نەکرا',
+
+  // ----- Shop settings
+  'settings.label': 'ڕێکخستنەکانی فرۆشگا',
+  'settings.help':
+    'ناوی گشتیی فرۆشگا، لۆگۆ، پەڕەی Instagram و دەقی ناساندن. گۆڕانکارییەکان لە کردنەوەی داهاتووی لاپەڕەدا دەردەکەون.',
+  'settings.tab.identity': 'ناسنامە',
+  'settings.tab.instagram': 'Instagram',
+  'settings.tab.introduction': 'ناساندن',
+  'settings.publicName.label': 'ناوی گشتی',
+  'settings.logo.label': 'لۆگۆ',
+  'settings.logo.help':
+    'وێنەیەکی ئارەزوومەندانە بۆ گۆڕینی لۆگۆ. بە بەتاڵی بیهێڵەوە بۆ بەکارهێنانی لۆگۆی بنەڕەتیی Starlight.',
+  'settings.defaultLocale.label': 'زمانی بنەڕەتی',
+  'settings.defaultLocale.help':
+    'ئەو زمانەی کاتێک سەردانکەر ناونیشانی سەرەکیی ماڵپەڕ دەکاتەوە پیشان دەدرێت.',
+  'settings.instagram.label': 'لینکی پرۆفایلی Instagram',
+  'settings.instagram.invalid':
+    'ناونیشانی تەواوی HTTPS ی پرۆفایل لەسەر instagram.com بنووسە، بۆ نموونە https://www.instagram.com/sl_.jewellery/',
+  'settings.instagram.help':
+    'شوێنی پەیوەندیی دڵنیاکراوە. هەموو دوگمەکانی «لە ئینستاگرام پرسیار بکە» ئەم پرۆفایلە دەکەنەوە؛ ناوی هەژمارەکەی سەر ماڵپەڕ لێرەوە وەردەگیرێت. دوای پاشەکەوتکردن لینکە گشتییەکە تاقی بکەرەوە.',
+  'settings.about.label': 'ناساندن',
+  'settings.about.help':
+    'ناساندنێکی کورت و ڕاستەقینە بۆ فرۆشگای خشڵی دەستکرد، لە لاپەڕەی دەربارە و لاپەڕەی سەرەکی پیشان دەدرێت. ئەو زمانەی بە بەتاڵی بمێنێتەوە دەقی بنەڕەتی پیشان دەدات.',
+
+  // ----- Accounts
+  'users.singular': 'بەکارهێنەر',
+  'users.plural': 'بەکارهێنەران',
+  'users.help': 'هەژمارەکانی بەڕێوەبەر. تەنها خاوەن دەتوانێت هەژمارەکان بەڕێوە ببات.',
+  'users.role.label': 'ڕۆڵ',
+  'users.role.owner': 'خاوەن',
+  'users.role.help': 'لە وەشانی یەکەمدا تەنها ڕۆڵی خاوەن هەیە.',
+  'users.error.reset':
+    'گۆڕینی وشەی نهێنی لە ڕێگەی ئیمەیڵەوە چالاک نییە. پەیوەندی بە چاودێری ماڵپەڕەکەوە بکە.',
+  'users.error.lastOwner': 'دوایین هەژماری خاوەن ناسڕدرێتەوە.',
+  'users.error.throttled_one':
+    'هەوڵی چوونەژوورەوەی زۆر لەم تۆڕەوە کراوە. تکایە {count} خولەک چاوەڕێ بکە و دووبارە هەوڵ بدەرەوە.',
+  'users.error.throttled_other':
+    'هەوڵی چوونەژوورەوەی زۆر لەم تۆڕەوە کراوە. تکایە {count} خولەک چاوەڕێ بکە و دووبارە هەوڵ بدەرەوە.',
+
+  // ----- Home (src/components/admin/Home.tsx)
+  'home.hello': 'سڵاو',
+  'home.helloName': 'سڵاو، {name}',
+  'home.glance': 'فرۆشگاکەت بە کورتی.',
+  'home.onSite_one': '{count} بەرهەم لەسەر ماڵپەڕە',
+  'home.onSite_other': '{count} بەرهەم لەسەر ماڵپەڕن',
+  'home.waiting_one': '، {count} ڕەشنووس چاوەڕێیە',
+  'home.waiting_other': '، {count} ڕەشنووس چاوەڕێن',
+  'home.addProduct': 'زیادکردنی بەرهەم',
+  'home.openList': 'کردنەوەی لیست',
+  'home.published': '{count} بڵاوکراوە',
+  'home.drafts_one': '{count} ڕەشنووس',
+  'home.drafts_other': '{count} ڕەشنووس',
+  'home.unavailable': '{count} بەردەست نییە',
+  'home.photosNote': 'یەک جار بار بکە، بۆ هەموو زمانەکان بەکاردێت',
+  'home.categoriesNote': 'پۆلە چالاکەکان',
+  'home.citiesNote': 'ئەو شارانەی کرێی گەیاندنیان پیشان دەدرێت',
+  'home.settingsNote': 'ناو، لۆگۆ، لینکی Instagram و دەقی ناساندن',
+  'home.viewSite': 'بینینی ماڵپەڕ',
+  'home.viewSiteNote': 'فرۆشگا گشتییەکە لە تابێکی نوێ دەکاتەوە',
+  'home.tipsAria': 'بڵاوکردنەوە چۆن کار دەکات',
+  'home.tipsTitle': 'باشە بزانیت',
+  'home.tip1':
+    '<b>پاشەکەوتکردنی ڕەشنووس</b> بەرهەمەکە تایبەت دەهێڵێتەوە؛ <b>بڵاوکردنەوە</b> دەیخاتە سەر ماڵپەڕ. بڵاوکردنەوە ناو و وەسف بە هەر سێ زمانەکە، لانیکەم یەک وێنە و نرخی پێویستە.',
+  'home.tip2':
+    'هەر وێنەیەک یەک جار بار دەکرێت و بۆ هەموو زمانەکان هاوبەشە. وێنەکان JPEG، PNG یان WebP ن تا 3 MB.',
+  'home.tip3':
+    'بەرهەمێک بکە بە <b>بەردەست نییە</b> بۆ ئەوەی بە نیشانەیەکەوە دیار بمێنێت؛ بۆ لابردنی لە ماڵپەڕ <b>لابردن لە بڵاوکردنەوە</b> بەکاربهێنە.',
+
+  // ----- Menu extras (src/components/admin/NavExtras.tsx)
+  'nav.viewSite': 'بینینی ماڵپەڕ',
+  'nav.appearance': 'ڕووکار',
+  'nav.light': 'ڕووناک',
+  'nav.dark': 'تاریک',
+  'nav.auto': 'خۆکار',
+  'nav.language': 'زمانی بەڕێوەبردن',
+}

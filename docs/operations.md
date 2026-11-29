@@ -4,7 +4,20 @@
 
 The admin works on a phone, an iPad and a computer. After logging in, the home screen
 shows **Add a product**, the counts of products, photos, categories and delivery cities,
-and a link to the public website; the menu (☰) lists the same sections.
+and a link to the public website; the menu (☰) lists the same sections. On an iPad turned
+sideways the menu stays open beside the page.
+
+**Admin language.** In the menu, under **Admin language**, choose English, العربية or کوردی;
+the whole admin (buttons, labels, help texts and error messages) switches and is laid out
+right to left for Arabic and Kurdish. The choice is remembered on that device (it is also on
+the account page, under Language). Product content is unaffected: every product still has
+its Kurdish, Arabic and English name on the same form.
+
+**Staying signed in.** After signing in, the admin stays signed in for 30 days on that
+device. Use the sign-out button at the bottom of the menu on a shared or borrowed device.
+
+**Admin as an app on the iPad.** Open `/admin` in Safari → Share → **Add to Home Screen**.
+The Starlight icon then opens the admin full screen, without Safari's address bar.
 
 **Add a product.** Products → Create new (or Add a product on the home screen). Choose the category (create and activate it first
 under Categories if missing), then enter the name and description: each has three inputs on

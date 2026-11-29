@@ -5,6 +5,8 @@ import React from 'react'
 
 import { markThemeChoice, type ThemeChoice as Choice } from '@/lib/admin-theme'
 
+import { useAdminText } from './useAdminText'
+
 const Sun = () => (
   <svg
     className="sl-appearance__icon"
@@ -57,6 +59,7 @@ const Auto = () => (
  */
 export function AppearanceSwitch() {
   const { autoMode, setTheme, theme } = useTheme()
+  const { t } = useAdminText()
   const current: Choice = autoMode ? 'auto' : theme
 
   const choose = (choice: Choice) => {
@@ -66,14 +69,14 @@ export function AppearanceSwitch() {
   }
 
   const options: { value: Choice; label: string; icon: React.ReactNode }[] = [
-    { value: 'light', label: 'Light', icon: <Sun /> },
-    { value: 'dark', label: 'Dark', icon: <Moon /> },
-    { value: 'auto', label: 'Auto', icon: <Auto /> },
+    { value: 'light', label: t('nav.light'), icon: <Sun /> },
+    { value: 'dark', label: t('nav.dark'), icon: <Moon /> },
+    { value: 'auto', label: t('nav.auto'), icon: <Auto /> },
   ]
 
   return (
-    <div className="sl-appearance" role="group" aria-label="Appearance">
-      <span className="sl-appearance__label">Appearance</span>
+    <div className="sl-appearance" role="group" aria-label={t('nav.appearance')}>
+      <span className="sl-appearance__label">{t('nav.appearance')}</span>
       <div className="sl-appearance__options">
         {options.map((option) => (
           <button

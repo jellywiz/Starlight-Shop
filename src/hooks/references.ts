@@ -1,6 +1,8 @@
 import type { PayloadRequest } from 'payload'
 import { APIError } from 'payload'
 
+import { adminCount, adminText, requestLanguage } from '@/i18n/admin'
+
 /**
  * Integrity guards for categories (spec section 6):
  *  - a category referenced by ANY product (draft or published) cannot be deleted: the
@@ -36,8 +38,11 @@ export async function assertCategoryDeletable(
 ): Promise<void> {
   const { total, examples } = await countProductsReferencing(req, id, { publishedOnly: false })
   if (total > 0) {
+    const lang = requestLanguage(req)
     throw new APIError(
-      `This category is used by ${total} product${total === 1 ? '' : 's'} including drafts (e.g. ${examples.join(', ')}). Reassign those products to another category first, or deactivate the category instead of deleting it.`,
+      adminCount(lang, 'categories.error.inUse', total, {
+        examples: examples.join(adminText(lang, 'common.listSeparator')),
+      }),
       400,
       undefined,
       true,
@@ -51,8 +56,11 @@ export async function assertCategoryDeactivatable(
 ): Promise<void> {
   const { total, examples } = await countProductsReferencing(req, id, { publishedOnly: true })
   if (total > 0) {
+    const lang = requestLanguage(req)
     throw new APIError(
-      `This category cannot be deactivated while ${total} published product${total === 1 ? ' uses' : 's use'} it (e.g. ${examples.join(', ')}). Unpublish or reassign those products first.`,
+      adminCount(lang, 'categories.error.published', total, {
+        examples: examples.join(adminText(lang, 'common.listSeparator')),
+      }),
       400,
       undefined,
       true,

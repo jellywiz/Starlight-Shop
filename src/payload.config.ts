@@ -4,6 +4,9 @@ import { fileURLToPath } from 'node:url'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { uniqueIndex } from '@payloadcms/db-postgres/drizzle/pg-core'
 import { s3Storage } from '@payloadcms/storage-s3'
+import type { SupportedLanguages } from '@payloadcms/translations'
+import { ar } from '@payloadcms/translations/languages/ar'
+import { en } from '@payloadcms/translations/languages/en'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
 
@@ -17,6 +20,7 @@ import { Users } from '@/collections/Users'
 import { catalogEndpoint } from '@/endpoints/catalog'
 import { deliveryCitiesEndpoint } from '@/endpoints/deliveryCities'
 import { ShopSettings } from '@/globals/ShopSettings'
+import { payloadCkb } from '@/i18n/admin/payload-ckb'
 import { SCHEMA_NAME, withHandledConnectionFailure } from '@/lib/db'
 import { databaseUri, env, payloadSecret, s3Settings, siteUrl } from '@/lib/env'
 
@@ -36,7 +40,14 @@ export default buildConfig({
     },
     meta: {
       titleSuffix: ' · Starlight Jewellery admin',
-      icons: [{ rel: 'icon', type: 'image/png', url: '/brand/favicon-32.png' }],
+      icons: [
+        { rel: 'icon', type: 'image/png', url: '/brand/favicon-32.png' },
+        { rel: 'apple-touch-icon', sizes: '180x180', url: '/brand/apple-touch-icon.png' },
+      ],
+      // "Add to Home Screen" on the owner's iPad opens the admin full screen like an app
+      // (A5, docs/improvements.md); public/admin.webmanifest describes it.
+      manifest: '/admin.webmanifest',
+      appleWebApp: { capable: true, title: 'Starlight admin', statusBarStyle: 'default' },
     },
     // Light and dark Starlight themes (src/app/(payload)/custom.scss); the owner picks
     // Light / Dark / Auto in the menu (src/components/admin/AppearanceSwitch.tsx), and
@@ -61,9 +72,13 @@ export default buildConfig({
   globals: [ShopSettings],
   // Content translations are explicit per-language fields on one form (src/fields/translated.ts),
   // not Payload locales, so the admin has no locale switcher (docs/decisions.md).
-  // The admin interface starts in English; content locales are separate (spec section 4).
+  // The admin interface is in English, Arabic or Sorani Kurdish, chosen in the menu or on the
+  // account page and kept in the payload-lng cookie (docs/decisions.md); a browser set to
+  // Arabic starts in Arabic. Kurdish is not one of Payload's languages, so its built-in words
+  // come from src/i18n/admin/payload-ckb.ts and the layout marks it right-to-left.
   i18n: {
     fallbackLanguage: 'en',
+    supportedLanguages: { en, ar, ckb: payloadCkb } as SupportedLanguages,
   },
   endpoints: [catalogEndpoint, deliveryCitiesEndpoint],
   graphQL: {

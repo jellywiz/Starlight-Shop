@@ -1,10 +1,14 @@
 'use client'
 
 import type { NumberFieldClientProps } from 'payload'
-import { FieldDescription, FieldError, FieldLabel, useField } from '@payloadcms/ui'
+import { getTranslation } from '@payloadcms/translations'
+import { FieldDescription, FieldError, FieldLabel, useField, useTranslation } from '@payloadcms/ui'
 import React, { useCallback, useState } from 'react'
 
-import { formatIqdAmount, parseIqd } from '@/lib/catalog/dinar'
+import type { AdminKey } from '@/i18n/admin'
+import { formatIqd, parseIqd } from '@/lib/catalog/dinar'
+
+import { useAdminText } from './useAdminText'
 
 /**
  * Admin input for whole Iraqi dinar amounts. The owner types digits such as 25000 (or
@@ -14,16 +18,19 @@ import { formatIqdAmount, parseIqd } from '@/lib/catalog/dinar'
 export function DinarField(
   props: NumberFieldClientProps & {
     allowZero: boolean
-    defaultLabel: string
-    zeroHint?: string
+    defaultLabel: AdminKey
+    zeroHint?: AdminKey
   },
 ) {
   const { field, path: pathFromProps, readOnly, allowZero, defaultLabel, zeroHint } = props
+  const { t } = useAdminText()
+  const { i18n } = useTranslation()
   const { value, setValue, showError, errorMessage, path } = useField<number | null>({
     path: pathFromProps,
   })
   const [text, setText] = useState<string>(() => (typeof value === 'number' ? String(value) : ''))
-  const [localError, setLocalError] = useState<string | null>(null)
+  // A key rather than a sentence, so the message follows a language switch.
+  const [localError, setLocalError] = useState<AdminKey | null>(null)
   const [syncedValue, setSyncedValue] = useState<number | null | undefined>(value)
 
   // Keep the text in sync when the form value changes from outside (e.g. version restore).
@@ -56,14 +63,14 @@ export function DinarField(
       } else {
         setLocalError(
           parsed.reason === 'negative'
-            ? 'The amount cannot be negative.'
+            ? 'dinar.negative'
             : parsed.reason === 'fraction'
-              ? 'Enter whole dinars only, without decimals.'
+              ? 'dinar.fraction'
               : parsed.reason === 'too_large'
-                ? 'The maximum amount is 999,999,999.'
+                ? 'dinar.tooLarge'
                 : parsed.reason === 'zero'
-                  ? 'The price must be greater than zero.'
-                  : 'Enter digits only, e.g. 25000.',
+                  ? 'dinar.zero'
+                  : 'dinar.digits',
         )
         setValue(null)
       }
@@ -77,7 +84,7 @@ export function DinarField(
     <div className="field-type number dinar-field">
       <FieldLabel
         htmlFor={inputId}
-        label={field.label ?? defaultLabel}
+        label={field.label ?? t(defaultLabel)}
         required={field.required}
         path={path}
       />
@@ -102,7 +109,7 @@ export function DinarField(
       </div>
       {localError ? (
         <div className="field-error dinar-field__error" role="alert">
-          {localError}
+          {t(localError)}
         </div>
       ) : (
         <FieldError path={path} showError={showError} message={errorMessage} />
@@ -110,15 +117,18 @@ export function DinarField(
       <FieldDescription
         path={path}
         description={
-          typeof field.admin?.description === 'string' ? field.admin.description : undefined
+          typeof field.admin?.description === 'string' ||
+          (typeof field.admin?.description === 'object' && field.admin.description !== null)
+            ? getTranslation(field.admin.description, i18n)
+            : undefined
         }
       />
       <div id={`${inputId}-description`} className="dinar-field__stored">
         {typeof value === 'number'
           ? value === 0 && zeroHint
-            ? zeroHint
-            : `Shown on the website as IQD ${formatIqdAmount(value)}`
-          : 'No amount stored yet'}
+            ? t(zeroHint)
+            : t('dinar.shownAs', { amount: formatIqd(value) })
+          : t('dinar.none')}
       </div>
     </div>
   )
