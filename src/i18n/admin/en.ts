@@ -44,7 +44,7 @@ export const en = {
     'Plain text describing the actual handmade item, in each language (1 to 5000 characters).',
   'products.photos.label': 'Photos',
   'products.photos.help':
-    'Drag to reorder. The first image is the cover. Photos are shared by all three languages, so each image is uploaded once.',
+    'The first photo is the cover. Photos are shared by all three languages, so each image is uploaded once.',
   'products.price.label': 'Price (IQD)',
   'products.price.help':
     'One shared price in whole Iraqi dinars for all languages, e.g. 25000. Stored exactly as entered.',
@@ -60,6 +60,7 @@ export const en = {
   'products.badge.unavailable': 'Unavailable',
   'products.badge.featured': 'Featured',
   'products.badge.notFeatured': '—',
+  'products.untitled': 'Untitled product',
   // Server checks (src/hooks/products.ts)
   'products.error.name': 'Name is missing or too long in {language}.',
   'products.error.description': 'Description is missing or too long in {language}.',
@@ -179,6 +180,22 @@ export const en = {
   'media.ref.product': 'product "{name}"',
   'media.ref.versions': 'product version history',
   'media.ref.logo': 'the shop logo',
+  'media.card.noDescription': 'No description',
+  'media.preview.label': 'Photo',
+
+  // ----- Product photo grid (src/components/admin/PhotoGrid.tsx) and list thumbnails
+  'photos.none': 'No photo',
+  'photos.missing': 'Photo not found',
+  'photos.loading': 'Loading…',
+  'photos.hint': 'Use the buttons under each photo, or hold a photo and drag it.',
+  'photos.number': 'Photo {number}',
+  'photos.dragLabel': 'Photo {number}: hold and drag to move it',
+  'photos.cover': 'Cover',
+  'photos.makeCover': 'Make cover',
+  'photos.moveEarlier': 'Move photo {number} earlier',
+  'photos.moveLater': 'Move photo {number} later',
+  'photos.edit': 'Edit the description of photo {number}',
+  'photos.remove': 'Remove photo {number} from this product',
 
   // ----- Photo preparation (src/components/admin/PhotoPrep.tsx)
   'photo.uploading': 'Uploading',

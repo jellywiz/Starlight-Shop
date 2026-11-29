@@ -183,7 +183,9 @@ export const Media: CollectionConfig = {
   admin: {
     ...SIMPLE_DOCUMENT_VIEW,
     group: adminLabel('group.catalog'),
-    defaultColumns: ['filename', 'altText', 'updatedAt'],
+    // `preview` (the photo as a picture card, A7) leads; custom.scss shows the list as a grid.
+    defaultColumns: ['preview', 'altText', 'updatedAt'],
+    listSearchableFields: ['altText', 'filename'],
     description: adminLabel('media.help'),
   },
   access: {
@@ -250,6 +252,17 @@ export const Media: CollectionConfig = {
     ],
   },
   fields: [
+    {
+      // List column only: the photo as a picture card that opens it (or picks it in the
+      // product form's "Choose from existing" drawer). No database column, no form field.
+      name: 'preview',
+      type: 'ui',
+      label: adminLabel('media.preview.label'),
+      admin: {
+        components: { Cell: '@/components/admin/MediaCardCell#MediaCardCell' },
+        disableBulkEdit: true,
+      },
+    },
     {
       // Preview, browser-side reduction of large photos and upload progress
       // (src/components/admin/PhotoPrep.tsx).

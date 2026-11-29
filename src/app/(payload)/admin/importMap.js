@@ -1,11 +1,14 @@
 import { PublishChecklist as PublishChecklist_836f2d0338a8704d6c480eb5ebb465be } from '@/components/admin/PublishChecklist'
+import { PhotoGrid as PhotoGrid_41c42b7326d8fd3ca2e53dff9e0e0792 } from '@/components/admin/PhotoGrid'
 import { PriceIqdCell as PriceIqdCell_1aaec7e750ec8631e83fadcb37e798bf } from '@/components/admin/PriceIqdCell'
 import { PriceIqdField as PriceIqdField_41e41064ad91e5adf463da783a1e9727 } from '@/components/admin/PriceIqdField'
 import { AvailableCell as AvailableCell_bb0038e2acbf6841e70f210b21d59171 } from '@/components/admin/BadgeCells'
 import { FeaturedCell as FeaturedCell_bb0038e2acbf6841e70f210b21d59171 } from '@/components/admin/BadgeCells'
+import { ProductTitleCell as ProductTitleCell_62070cda0ca3ef86eebbe0bd47d8ba85 } from '@/components/admin/ProductTitleCell'
 import { ActiveCell as ActiveCell_bb0038e2acbf6841e70f210b21d59171 } from '@/components/admin/BadgeCells'
 import { FeeIqdCell as FeeIqdCell_78c60ecc295f8cc40552bc098790780c } from '@/components/admin/FeeIqdCell'
 import { FeeIqdField as FeeIqdField_1f7f35c84fb2b7ae9e60f7d42e8669bf } from '@/components/admin/FeeIqdField'
+import { MediaCardCell as MediaCardCell_cb741e5d62119e7ee8bb928f706faddf } from '@/components/admin/MediaCardCell'
 import { PhotoPrep as PhotoPrep_2d0c0a1616999fbc6c043d4785ef9490 } from '@/components/admin/PhotoPrep'
 import { Icon as Icon_a44df17d0fc3dcd873dae43dc3bf66bd } from '@/components/admin/Logo'
 import { Logo as Logo_a44df17d0fc3dcd873dae43dc3bf66bd } from '@/components/admin/Logo'
@@ -17,13 +20,16 @@ import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc056
 /** @type import('payload').ImportMap */
 export const importMap = {
   "@/components/admin/PublishChecklist#PublishChecklist": PublishChecklist_836f2d0338a8704d6c480eb5ebb465be,
+  "@/components/admin/PhotoGrid#PhotoGrid": PhotoGrid_41c42b7326d8fd3ca2e53dff9e0e0792,
   "@/components/admin/PriceIqdCell#PriceIqdCell": PriceIqdCell_1aaec7e750ec8631e83fadcb37e798bf,
   "@/components/admin/PriceIqdField#PriceIqdField": PriceIqdField_41e41064ad91e5adf463da783a1e9727,
   "@/components/admin/BadgeCells#AvailableCell": AvailableCell_bb0038e2acbf6841e70f210b21d59171,
   "@/components/admin/BadgeCells#FeaturedCell": FeaturedCell_bb0038e2acbf6841e70f210b21d59171,
+  "@/components/admin/ProductTitleCell#ProductTitleCell": ProductTitleCell_62070cda0ca3ef86eebbe0bd47d8ba85,
   "@/components/admin/BadgeCells#ActiveCell": ActiveCell_bb0038e2acbf6841e70f210b21d59171,
   "@/components/admin/FeeIqdCell#FeeIqdCell": FeeIqdCell_78c60ecc295f8cc40552bc098790780c,
   "@/components/admin/FeeIqdField#FeeIqdField": FeeIqdField_1f7f35c84fb2b7ae9e60f7d42e8669bf,
+  "@/components/admin/MediaCardCell#MediaCardCell": MediaCardCell_cb741e5d62119e7ee8bb928f706faddf,
   "@/components/admin/PhotoPrep#PhotoPrep": PhotoPrep_2d0c0a1616999fbc6c043d4785ef9490,
   "@/components/admin/Logo#Icon": Icon_a44df17d0fc3dcd873dae43dc3bf66bd,
   "@/components/admin/Logo#Logo": Logo_a44df17d0fc3dcd873dae43dc3bf66bd,

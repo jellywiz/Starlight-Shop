@@ -40,7 +40,7 @@ export const ckb: AdminDictionary = {
     'دەقێکی سادە کە پارچە دەستکردەکە وەسف دەکات، بە هەر زمانێک (1 تا 5000 پیت).',
   'products.photos.label': 'وێنەکان',
   'products.photos.help':
-    'بۆ گۆڕینی ڕیزبەندی ڕایانبکێشە. وێنەی یەکەم وێنەی بەرگە. وێنەکان بۆ هەر سێ زمانەکە هاوبەشن، بۆیە هەر وێنەیەک تەنها یەک جار بار دەکرێت.',
+    'وێنەی یەکەم وێنەی بەرگە. وێنەکان بۆ هەر سێ زمانەکە هاوبەشن، بۆیە هەر وێنەیەک تەنها یەک جار بار دەکرێت.',
   'products.price.label': 'نرخ (IQD)',
   'products.price.help':
     'یەک نرخی هاوبەش بە دیناری عێراقیی تەواو بۆ هەموو زمانەکان، بۆ نموونە 25000. وەک خۆی هەڵدەگیرێت.',
@@ -56,6 +56,7 @@ export const ckb: AdminDictionary = {
   'products.badge.unavailable': 'بەردەست نییە',
   'products.badge.featured': 'دیار',
   'products.badge.notFeatured': '—',
+  'products.untitled': 'بەرهەمی بێ ناو',
   // Server checks (src/hooks/products.ts)
   'products.error.name': 'ناو بە {language} نییە یان زۆر درێژە.',
   'products.error.description': 'وەسف بە {language} نییە یان زۆر درێژە.',
@@ -175,6 +176,22 @@ export const ckb: AdminDictionary = {
   'media.ref.product': 'بەرهەمی «{name}»',
   'media.ref.versions': 'مێژووی وەشانەکانی بەرهەم',
   'media.ref.logo': 'لۆگۆی فرۆشگا',
+  'media.card.noDescription': 'بێ وەسف',
+  'media.preview.label': 'وێنە',
+
+  // ----- Product photo grid (src/components/admin/PhotoGrid.tsx) and list thumbnails
+  'photos.none': 'وێنە نییە',
+  'photos.missing': 'وێنەکە نەدۆزرایەوە',
+  'photos.loading': 'بار دەکرێت…',
+  'photos.hint': 'دوگمەکانی ژێر هەر وێنەیەک بەکاربهێنە، یان پەنجە لەسەر وێنەیەک ڕابگرە و ڕایبکێشە.',
+  'photos.number': 'وێنەی {number}',
+  'photos.dragLabel': 'وێنەی {number}: ڕایبگرە و ڕایبکێشە بۆ گواستنەوەی',
+  'photos.cover': 'بەرگ',
+  'photos.makeCover': 'بیکە بە بەرگ',
+  'photos.moveEarlier': 'وێنەی {number} بەرەو پێشەوە ببە',
+  'photos.moveLater': 'وێنەی {number} بەرەو دواوە ببە',
+  'photos.edit': 'دەستکاریکردنی وەسفی وێنەی {number}',
+  'photos.remove': 'لابردنی وێنەی {number} لەم بەرهەمە',
 
   // ----- Photo preparation (src/components/admin/PhotoPrep.tsx)
   'photo.uploading': 'بارکردن',

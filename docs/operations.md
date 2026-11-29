@@ -24,7 +24,7 @@ under Categories if missing), then enter the name and description: each has thre
 the same page — Sorani (کوردی), Arabic (العربية) and English — so everything is written on one
 form and saved once. Further down, enter the price in whole Iraqi dinars (e.g. `25000`,
 no decimals), tick **Available** if the piece can be ordered, and under Photos add the
-pictures (JPEG/PNG/WebP; the first photo is the cover). Photos straight from a phone camera
+pictures (JPEG/PNG/WebP; the first photo is the cover). The photos show as large pictures: **Make cover** moves one to the front, the arrows under each picture move it earlier or later, the pencil edits its description and × removes it from the product (the photo stays in Photos); on an iPad you can also hold a picture and drag it. **Choose from existing** shows the photo library as pictures: tap one to add it, or tick several and add them together. Photos straight from a phone camera
 are fine: a large photo is reduced automatically in the browser before it is uploaded — the
 panel above the file shows a preview, "Preparing…", what it was reduced to, and a progress
 bar while it uploads. Photos that are already small (up to 3 MB and 20 megapixels) are sent

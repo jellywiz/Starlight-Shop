@@ -39,7 +39,7 @@ export const ar: AdminDictionary = {
   'products.description.help': 'نص عادي يصف القطعة اليدوية الفعلية، بكل لغة (من 1 إلى 5000 حرف).',
   'products.photos.label': 'الصور',
   'products.photos.help':
-    'اسحب لتغيير الترتيب. الصورة الأولى هي صورة الغلاف. الصور مشتركة بين اللغات الثلاث، لذا تُرفع كل صورة مرة واحدة.',
+    'الصورة الأولى هي صورة الغلاف. الصور مشتركة بين اللغات الثلاث، لذا تُرفع كل صورة مرة واحدة.',
   'products.price.label': 'السعر (IQD)',
   'products.price.help':
     'سعر واحد مشترك لكل اللغات بالدينار العراقي دون كسور، مثل 25000. يُحفظ كما أُدخل تمامًا.',
@@ -55,6 +55,7 @@ export const ar: AdminDictionary = {
   'products.badge.unavailable': 'غير متوفر',
   'products.badge.featured': 'مميز',
   'products.badge.notFeatured': '—',
+  'products.untitled': 'منتج بلا اسم',
   // Server checks (src/hooks/products.ts)
   'products.error.name': 'الاسم مفقود أو طويل جدًا باللغة {language}.',
   'products.error.description': 'الوصف مفقود أو طويل جدًا باللغة {language}.',
@@ -169,6 +170,22 @@ export const ar: AdminDictionary = {
   'media.ref.product': 'المنتج "{name}"',
   'media.ref.versions': 'سجل إصدارات المنتج',
   'media.ref.logo': 'شعار المتجر',
+  'media.card.noDescription': 'بلا وصف',
+  'media.preview.label': 'الصورة',
+
+  // ----- Product photo grid (src/components/admin/PhotoGrid.tsx) and list thumbnails
+  'photos.none': 'لا صورة',
+  'photos.missing': 'الصورة غير موجودة',
+  'photos.loading': 'جارٍ التحميل…',
+  'photos.hint': 'استخدم الأزرار تحت كل صورة، أو اضغط على الصورة مطولًا واسحبها.',
+  'photos.number': 'الصورة {number}',
+  'photos.dragLabel': 'الصورة {number}: اضغط مطولًا واسحب لنقلها',
+  'photos.cover': 'الغلاف',
+  'photos.makeCover': 'اجعلها الغلاف',
+  'photos.moveEarlier': 'انقل الصورة {number} إلى الأمام',
+  'photos.moveLater': 'انقل الصورة {number} إلى الخلف',
+  'photos.edit': 'تعديل وصف الصورة {number}',
+  'photos.remove': 'إزالة الصورة {number} من هذا المنتج',
 
   // ----- Photo preparation (src/components/admin/PhotoPrep.tsx)
   'photo.uploading': 'جارٍ الرفع',

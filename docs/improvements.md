@@ -267,10 +267,19 @@ The admin already works there; these make it feel built for a finger and for her
 - [x] **A5 Add to Home Screen.** _Done 2026-11-19:_ `public/admin.webmanifest`, the Apple
       touch icon and `apple-mobile-web-app-*` tags: Safari → Share → Add to Home Screen opens
       the admin full screen with the Starlight icon.
-- [ ] **A6 Photo grid in the product form** (big thumbnails, "Cover" label, big remove and
-      "Make cover" buttons). **Effort: M**
-- [ ] **A7 Photo library as a picture grid.** **Effort: M**
-- [ ] **A8 Thumbnail in the product list.** **Effort: S**
+- [x] **A6 Photo grid in the product form.** _Done 2026-11-29:_ the product's photos are
+      large 4:5 pictures (`src/components/admin/PhotoGrid.tsx`): the first is marked
+      "Cover", the others have **Make cover**, and each has 40 px buttons to move it
+      earlier / later (mirrored in Arabic and Kurdish), edit its description and remove it;
+      pictures can also be dragged (on an iPad: hold, then drag). Payload's own small list is
+      hidden; its Create New / Choose from existing buttons and the drop zone still add photos.
+- [x] **A7 Photo library as a picture grid.** _Done 2026-11-29:_ the Photos list and the
+      product form's "Choose from existing" drawer show picture cards with the description
+      (or "No description") instead of random file names (`MediaCardCell`, a list-only `ui`
+      field, so no database change); tick boxes on the cards pick several photos at once in
+      the drawer; search covers descriptions and file names.
+- [x] **A8 Thumbnail in the product list.** _Done 2026-11-29:_ each product shows its cover
+      photo before its title (`ProductTitleCell`).
 - [ ] **A9 One-tap Available / Featured switches in the product list.** **Effort: M**
 - [ ] **A10 "Needs attention" on the admin home** (drafts, missing photos, unavailable,
       recently edited). **Effort: M**
@@ -310,3 +319,4 @@ The admin already works there; these make it feel built for a finger and for her
 | 2026-11-19 | U1, U2, U5         | 2b946ee       | Photos whole over a blurred copy of themselves in 4:5 frames (cards, gallery, slideshow); larger sticky desktop gallery; quieter buy area (icon copy button, one-line hint, currency note in the delivery card). U4 is a Netlify setting (owner action)                                                                                                                                         |
 | 2026-11-19 | U3, U10 (P2-1), U9 | 872c040       | Phone home: slideshow first, one button, swipeable categories; header globe language menu; delivery city remembered per browser and shown on every product page                                                                                                                                                                                                                                 |
 | 2026-11-19 | A1–A5, A13, A14    | (this commit) | Admin on iPad: list badges, lists fit portrait, menu open in landscape, header fixes, Add to Home Screen; 30-day sign-in; the admin in English, Arabic and Sorani Kurdish (right to left), switched in the menu                                                                                                                                                                                 |
+| 2026-11-29 | A6, A7, A8         | (this commit) | Product photos as large pictures with Cover / Make cover / move / edit / remove and drag; photo library and Choose-from-existing as picture cards; cover thumbnail in the product list. No migration                                                                                                                                                                                            |

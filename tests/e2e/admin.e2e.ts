@@ -234,9 +234,10 @@ test.describe('admin journeys (A02, A05, A15, A21)', () => {
     expect(uploadResponse.ok()).toBe(true)
     const photo = (await uploadResponse.json()).doc
     await expect(drawer).toBeHidden()
-    await expect(
-      page.locator('#field-photos').getByRole('link', { name: photo.filename }),
-    ).toBeVisible()
+    // The photo appears as a large picture marked as the cover (A6).
+    const tile = page.locator(`.sl-photo-tile[data-photo-id="${photo.id}"]`)
+    await expect(tile.locator('img')).toBeVisible()
+    await expect(tile).toContainText('Cover')
 
     await page.getByLabel('Price (IQD)').fill('15000')
     await page.locator('#field-isAvailable').check()
@@ -331,6 +332,54 @@ test.describe('admin journeys (A02, A05, A15, A21)', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme-auto', '')
     expect((await lightDevice.cookies()).find((c) => c.name === 'payload-theme')).toBeUndefined()
     await lightDevice.close()
+  })
+
+  test('photos are large pictures with cover, move and remove; lists show pictures (A6, A7, A8)', async ({
+    page,
+  }) => {
+    await login(page)
+    // A8: products are listed with their cover photo.
+    await page.goto('/admin/collections/products?limit=10')
+    await expect(page.locator('.sl-thumb-cell--row img').first()).toBeVisible()
+
+    // A7: the photo library is a grid of pictures that open the photo, never wider than the
+    // screen.
+    await page.goto('/admin/collections/media?limit=10')
+    const cards = page.locator('.sl-thumb-cell--card')
+    await expect(cards.first().locator('img')).toBeVisible()
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true)
+    await cards.first().click()
+    await expect(page).toHaveURL(/\/admin\/collections\/media\/\d+/)
+
+    // A6 on a new product (nothing is saved): pick two photos from the library's picture
+    // grid, then make the second the cover, move it back and remove it.
+    await page.goto('/admin/collections/products/create')
+    const pick = async (index: number) => {
+      await page.getByRole('button', { name: 'Choose from existing' }).click()
+      const drawer = page.locator('dialog.drawer--is-open').last()
+      await drawer.locator('.sl-thumb-cell--card').nth(index).click()
+      await expect(drawer).toBeHidden()
+    }
+    const tiles = page.locator('.sl-photo-tile')
+    const order = () => tiles.evaluateAll((all) => all.map((t) => t.getAttribute('data-photo-id')))
+    await pick(0)
+    await expect(tiles).toHaveCount(1)
+    await pick(1)
+    await expect(tiles).toHaveCount(2)
+    const [first, second] = await order()
+    expect(first).not.toBe(second)
+    await expect(tiles.first()).toContainText('Cover')
+
+    await tiles.nth(1).getByRole('button', { name: 'Make cover' }).click()
+    await expect.poll(order).toEqual([second, first])
+    await expect(tiles.first().locator('.sl-photo-tile__cover')).toBeVisible()
+    await page.getByRole('button', { name: 'Move photo 1 later' }).click()
+    await expect.poll(order).toEqual([first, second])
+    await page.getByRole('button', { name: 'Remove photo 2 from this product' }).click()
+    await expect.poll(order).toEqual([first])
+    await expect(page.locator('.sl-checklist')).not.toContainText('add at least one photo')
   })
 
   test('the admin switches to Kurdish and Arabic, right to left, and lists show readable badges (A1, A14)', async ({

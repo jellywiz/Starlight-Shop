@@ -117,7 +117,12 @@ export const Products: CollectionConfig = {
           hasMany: true,
           minRows: LIMITS.photosMin,
           maxRows: LIMITS.photosMax,
-          admin: { description: adminLabel('products.photos.help') },
+          admin: {
+            description: adminLabel('products.photos.help'),
+            // Large pictures with Cover / Make cover / move / remove (A6); Payload's own
+            // small list is hidden in custom.scss, its add buttons stay.
+            components: { beforeInput: ['@/components/admin/PhotoGrid#PhotoGrid'] },
+          },
         },
       ],
     },
@@ -199,7 +204,11 @@ export const Products: CollectionConfig = {
       label: adminLabel('common.title'),
       index: true,
       access: { create: () => false, update: () => false },
-      admin: { hidden: true },
+      admin: {
+        hidden: true,
+        // The list shows the cover photo before the title (A8).
+        components: { Cell: '@/components/admin/ProductTitleCell#ProductTitleCell' },
+      },
     },
     {
       name: 'searchText',

@@ -160,7 +160,7 @@ export interface Product {
     en?: string | null;
   };
   /**
-   * Drag to reorder. The first image is the cover. Photos are shared by all three languages, so each image is uploaded once.
+   * The first photo is the cover. Photos are shared by all three languages, so each image is uploaded once.
    */
   photos?: (number | Media)[] | null;
   /**
