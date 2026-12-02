@@ -127,9 +127,10 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
       visitors land on Kurdish with no visible switch. Show a compact language button in the
       mobile header. **Effort: S**
 - [ ] **P2-2 Bare paths 404.** `src/proxy.ts:15-18`: `/about`, `/products/x` without a locale show 404. Redirect known routes to `/{default}/…` with a 308. **Effort: S**
-- [ ] **P2-3 `/` waits on the database just to redirect.** `src/app/(root)/page.tsx:5-10`
+- [x] **P2-3 `/` waits on the database just to redirect.** `src/app/(root)/page.tsx:5-10`
       (`force-dynamic`). This is the Instagram-bio entry URL. Redirect in the proxy or cache
       the default locale. **Effort: S–M**
+      _Done 2026-12-02 (F1):_ "/" is a cached redirect (`/start/home` via `src/proxy.ts`), refreshed on any admin save; it took 3.7 s on the live site.
 - [x] **P2-4 Delivery fee check leaves the product page.** `ProductView.tsx:128-132`. Show the
       city fee selector (or a disclosure) on the product page. **Effort: M** — _Done 2026-11-18:
       `ProductView` embeds `DeliveryFees` (`syncUrl={false}`, `compact`) in a separate card
@@ -138,8 +139,9 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
 - [ ] **P2-5 Product JSON-LD has no `offers`/breadcrumb.** `ProductView.tsx:19-30`. Add price,
       `IQD`, availability and a `BreadcrumbList` so Google shows the price (needs owner
       sign-off; the spec said no offers). **Effort: S**
-- [ ] **P2-6 Wrong images are loaded first.** - Home grid gives 2 below-the-fold cards `fetchpriority=high` (`(home)/page.tsx:195`). - The hidden zoom-dialog photo loads eagerly at high priority on every product page
+- [x] **P2-6 Wrong images are loaded first.** - Home grid gives 2 below-the-fold cards `fetchpriority=high` (`(home)/page.tsx:195`). - The hidden zoom-dialog photo loads eagerly at high priority on every product page
       (`ProductGallery.tsx:434-439`).
+      _Done 2026-12-02 (F4):_ no eager card on the home page; the closed dialog's photo loads when opened.
 
       Drop both so the hero and main photo load first. **Effort: S**
 
@@ -229,7 +231,8 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
       Enquire (same accessible name); the enquiry hint is one short line that says Enquire
       copies the link.
 - [ ] **U6 Share button on phones** (native share sheet). **Effort: S**
-- [ ] **U7 "How ordering works" strip** (pick → message → delivery). **Effort: S**
+- [x] **U7 "How ordering works" strip** (pick → message → delivery). **Effort: S**
+      _Done 2026-12-02:_ three steps on the home page (`HowToOrder.tsx`), in all three languages.
 - [ ] **U8 Product details fields** (material, length, colour, made to order). Needs a
       migration. **Effort: M**
 - [x] **U9 Remember the chosen delivery city.** _Done 2026-11-19:_ the last city picked (home
@@ -243,8 +246,9 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
       Also closes P2-1.
 - [ ] **U11 Category tiles with a photo; plural category names** (names are owner content).
       **Effort: S**
-- [ ] **U12 "New" badge, sold-out last and faded, stock badge only when unavailable.**
+- [x] **U12 "New" badge, sold-out last and faded, stock badge only when unavailable.**
       **Effort: S**
+      _Done 2026-12-02:_ "New" for 21 days, unavailable faded and last in every list except search results (decisions.md).
 - [ ] **U13 Second photo on hover** for desktop cards. **Effort: S**
 - [ ] **U14 Favourites list** with "send my list on Instagram". **Effort: M**
 - [ ] **U15 Polish:** one closing block instead of About + Enquire + footer repeats on the home
@@ -347,3 +351,4 @@ The admin already works there; these make it feel built for a finger and for her
 | 2026-11-29 | A12                | 596bc9e       | Product form in two columns when wide enough (iPad landscape, computers): details left, price and photos right. Also: no more server error on a photo's edit page (Payload rendered the photo-library card there without a photo). No migration                                                                                                                                                 |
 | 2026-12-02 | A8, A10 fix        | a24e142       | Thumbnails in the product list and Needs attention were broken on the live site (a narrowed photo read lost the storage folder); they now read the whole photo record. No migration                                                                                                                                                                                                             |
 | 2026-12-02 | P1-3               | b5dbfcc       | Nightly backup job removed (owner decision: not needed); manual `pnpm backup:live` unchanged. iPad check list `docs/ipad-check.md` kept                                                                                                                                                                                                                                                         |
+| 2026-12-02 | F1, F2, F4, U7, U12 | (this commit) | "/" and the home page served from the cache (3.7 s and ~1 s on the live site before); images in the order they are seen; "How ordering works"; "New" badge, unavailable pieces faded and last. No migration |

@@ -13,8 +13,10 @@ import { ResponsiveImage } from './ResponsiveImage'
 
 /**
  * Catalogue card: an upright 4:5 photo frame, the photo shown whole (contain) over a soft
- * blurred copy of itself, then category, name, dinar price and the availability label. No
- * delivery fee or total is ever shown inside a card (spec section 2).
+ * blurred copy of itself, then category, name and dinar price. Pieces published in the last
+ * three weeks carry "New" on the photo; an unavailable piece is faded and labelled
+ * "Unavailable" (available is the normal case, so it needs no label; U12). No delivery fee
+ * or total is ever shown inside a card (spec section 2).
  */
 export function ProductCard({
   item,
@@ -31,7 +33,11 @@ export function ProductCard({
 }) {
   const href = `/${locale}/products/${item.slug}`
   return (
-    <article className="product-card card card-hover group flex h-full flex-col overflow-hidden">
+    <article
+      className={`product-card card card-hover group flex h-full flex-col overflow-hidden${
+        item.isAvailable ? '' : ' product-card--unavailable'
+      }`}
+    >
       {/* The photo's link is an overlay rather than a wrapper, so the "try again" button
           shown when a photo fails is never nested inside a link. */}
       <div className="relative bg-white">
@@ -59,6 +65,11 @@ export function ProductCard({
             )}
           </div>
         </ViewTransition>
+        {item.isNew && item.isAvailable ? (
+          <span className="badge-new pointer-events-none absolute start-2 top-2">
+            {dict.common.newPiece}
+          </span>
+        ) : null}
         <Link href={href} className="absolute inset-0" tabIndex={-1} aria-hidden="true">
           <LinkSpinner />
         </Link>
@@ -74,7 +85,7 @@ export function ProductCard({
         </h3>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3">
           <Price amount={item.priceIqd} dict={dict} className="text-lg text-heading" />
-          <AvailabilityBadge available={item.isAvailable} dict={dict} />
+          {item.isAvailable ? null : <AvailabilityBadge available={false} dict={dict} />}
         </div>
       </div>
     </article>

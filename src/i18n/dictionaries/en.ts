@@ -40,6 +40,7 @@ export const en = {
   common: {
     available: 'Available',
     unavailable: 'Unavailable',
+    newPiece: 'New',
     price: 'Price',
     category: 'Category',
     /** Currency template: {amount} is always ASCII digits with comma grouping. */
@@ -69,6 +70,14 @@ export const en = {
     playSlideshow: 'Resume the slideshow',
     aboutHeading: 'About Starlight Jewellery',
     contactHeading: 'Enquire on Instagram',
+    howToHeading: 'How ordering works',
+    howTo1Title: 'Choose a piece',
+    howTo1Text: 'Open the piece you like to see its photos, price and delivery fee.',
+    howTo2Title: 'Message us on Instagram',
+    howTo2Text:
+      'Tap “Enquire on Instagram”: the piece’s link is copied, so just paste it into your message.',
+    howTo3Title: 'We deliver to you',
+    howTo3Text: 'We confirm the piece and the delivery fee with you, then deliver it to your city.',
   },
   delivery: {
     heading: 'Delivery fees',

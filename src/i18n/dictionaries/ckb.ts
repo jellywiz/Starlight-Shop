@@ -43,6 +43,7 @@ export const ckb: Dictionary = {
   common: {
     available: 'بەردەستە',
     unavailable: 'بەردەست نییە',
+    newPiece: 'نوێ',
     price: 'نرخ',
     category: 'پۆل',
     currencyFormat: '{amount} دینار',
@@ -70,6 +71,14 @@ export const ckb: Dictionary = {
     playSlideshow: 'پیشاندانەکە دەستپێبکەرەوە',
     aboutHeading: 'دەربارەی ستارلایت جوێلەری',
     contactHeading: 'لە ئینستاگرام پرسیار بکە',
+    howToHeading: 'چۆن داوا دەکەیت',
+    howTo1Title: 'پارچەیەک هەڵبژێرە',
+    howTo1Text: 'ئەو پارچەیەی بەدڵتە بکەرەوە بۆ بینینی وێنەکان، نرخ و کرێی گەیاندنەکەی.',
+    howTo2Title: 'لە ئینستاگرام نامەمان بۆ بنێرە',
+    howTo2Text:
+      'دوگمەی «لە ئینستاگرام پرسیار بکە» دابگرە: لینکی پارچەکە کۆپی دەکرێت، تەنها لە نامەکەتدا دایبنێ.',
+    howTo3Title: 'بۆت دەگەیەنین',
+    howTo3Text: 'پارچەکە و کرێی گەیاندن لەگەڵت پشتڕاست دەکەینەوە، پاشان دەیگەیەنینە شارەکەت.',
   },
   delivery: {
     heading: 'کرێی گەیاندن',

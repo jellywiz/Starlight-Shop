@@ -26,6 +26,9 @@ const SITE_LAYOUT = '/(site)/[locale]'
 export function revalidatePublicPages(): void {
   try {
     revalidatePath(SITE_LAYOUT, 'layout')
+    // "/" (served by /start/home) lives outside the site layout and redirects to the
+    // default language, which is a setting.
+    revalidatePath('/start/home')
   } catch (error) {
     // Outside a Next.js request (seed script, integration tests) there is no cache to
     // invalidate; the Local API keeps working.

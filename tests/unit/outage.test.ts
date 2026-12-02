@@ -12,11 +12,18 @@ describe('isDroppablePath', () => {
     expect(isDroppablePath('/ckb/contact')).toBe(true)
     expect(isDroppablePath('/ar/products/pink-heart-necklace')).toBe(true)
     expect(isDroppablePath('/ar/products/item-a1b2c3')).toBe(true)
+    expect(isDroppablePath('/start/home')).toBe(true)
+    expect(isDroppablePath('/en')).toBe(true)
+    expect(isDroppablePath('/ckb/city/12')).toBe(true)
   })
 
   it('rejects everything else', () => {
     for (const path of [
-      '/en',
+      '/',
+      '/en/',
+      '/start/other',
+      '/en/city/0',
+      '/en/city/x',
       '/en/products',
       '/en/products/',
       '/en/products/x/preview',

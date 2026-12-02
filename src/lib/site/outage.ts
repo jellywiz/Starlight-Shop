@@ -9,7 +9,7 @@ import { payloadSecret, siteUrl } from '@/lib/env'
 /**
  * Keeping outage renders out of the cache.
  *
- * The product, About and Contact pages are cached (ISR). A cached route cannot opt out
+ * The home, product, About and Contact pages are cached (ISR). A cached route cannot opt out
  * per request: every API that would do so — `connection()`, `revalidatePath()`, even
  * from `after()` — is rejected during such a render ("Dynamic server usage"), and a
  * thrown error ends in a bare "Internal Server Error". So a render made while the
@@ -23,8 +23,10 @@ import { payloadSecret, siteUrl } from '@/lib/env'
 
 export const DROP_ROUTE = '/site-cache/drop'
 
-/** Only the cached public routes can be dropped. */
-const DROPPABLE = /^\/(ckb|ar|en)\/(about|contact|products\/[a-z0-9]+(?:-[a-z0-9]+)*)$/
+/** Only the cached public routes can be dropped: the "/" redirect (/start/home), the home
+ * pages (also per delivery city), About, Contact and product pages. */
+const DROPPABLE =
+  /^\/start\/home$|^\/(ckb|ar|en)(\/(about|contact|city\/[1-9]\d{0,8}|products\/[a-z0-9]+(?:-[a-z0-9]+)*))?$/
 
 export function isDroppablePath(path: string): boolean {
   return DROPPABLE.test(path)

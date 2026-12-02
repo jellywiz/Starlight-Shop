@@ -352,10 +352,27 @@ false` skips Payload's count query), and the pages load their independent parts 
   still allowing on-demand caching), and invalidated by `src/hooks/revalidate.ts` on any
   product, category, photo or settings change — one `revalidatePath` on the site layout,
   coarse on purpose — so nothing is ever stale. A database failure is never frozen into
-  the cache either, see "Outages on the serverless host" below. The home page (`?city=`
-  served without JavaScript) and the catalogue listing (filters) stay per-request. The owner's preview
+  the cache either, see "Outages on the serverless host" below. Since 2026-12-02 the home
+  page and the "/" redirect are cached too (below); the catalogue listing (filters) stays
+  per-request. The owner's preview
   moved to its own always-fresh route (`/products/<slug>/preview`) so the public page no
   longer reads request headers.
+- **The home page and "/" from the cache** (2026-12-02). Measured on the live site: "/"
+  took 3.7 s to answer (a database read just to redirect to the default language, from
+  Ohio to Frankfurt) and the home page about 1 s on every visit, while cached product
+  pages took 0.5 s. Both are now cached like the product pages and refreshed by the same
+  hook. The home page only read the URL for `?city=` (the delivery form without
+  JavaScript, a shared link); `src/proxy.ts` now sends `/<locale>?city=<id>` to a cached
+  per-city copy (`/<locale>/city/<id>`, not indexed), so the plain home page reads no
+  URL parameters. "/" goes to a parameter route (`/start/home`) for the same reason
+  product pages have an empty `generateStaticParams`: a plain "/" page would be rendered
+  at build time, when there is no database. Outage renders are dropped from the cache as
+  for the other pages. With JavaScript the city remembered in the browser is shown as
+  before. Locally both answer in about 2 ms from the cache.
+- **Images in the order they are seen** (2026-12-02). The featured cards on the home page
+  sit below the slideshow, so none is loaded eagerly any more; the enlarged-view photo in
+  the product page's closed dialog loads when the dialog opens (usually from the browser
+  cache, being the same file as the main photo) instead of competing with the main photo.
 - **Every first visit was made twice.** `withPayload` sends `Critical-CH` on every route,
   and Chrome then restarts the navigation with the colour-scheme hint attached. The public
   site never uses the hint (its theme is set in the page), so `next.config.ts` cancels the
@@ -508,6 +525,17 @@ Netlify, and both are now handled:
   by hand with `pnpm backup:live`, and `pnpm migrate:live` always takes one first. The free
   Supabase plan keeps no backups of its own, so data deleted by mistake can only be
   recovered from the last manual backup.
+- **Cards: "New", and unavailable pieces last and faded** (2026-12-02). A piece is "New"
+  for 21 days after its first publication (`NEW_FOR_DAYS`); the label sits on the photo
+  and is never shown on an unavailable piece. Available is the normal case, so cards no
+  longer label it; an unavailable piece is labelled, its photo faded, and every list
+  (catalogue in any sort, featured, "more from this category") shows it after the
+  available ones. Search results keep pure relevance: someone typing a piece's exact name
+  wants that piece. The product page still states availability either way.
+- **"How ordering works" on the home page** (2026-12-02). Three steps (choose a piece,
+  message us on Instagram, we deliver), written to match the real buttons, so a first
+  visit knows the order happens in an Instagram message and that the link is copied for
+  them. No payment terms are promised.
 - **Admin thumbnails read the whole photo record** (2026-12-02). With Supabase storage the
   photo addresses are built when the record is read, from its file name and folder; a read
   narrowed to `url` and `sizes` returned the small copies without their `products/` folder

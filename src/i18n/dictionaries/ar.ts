@@ -43,6 +43,7 @@ export const ar: Dictionary = {
   common: {
     available: 'متوفر',
     unavailable: 'غير متوفر',
+    newPiece: 'جديد',
     price: 'السعر',
     category: 'الفئة',
     currencyFormat: '{amount} د.ع',
@@ -70,6 +71,13 @@ export const ar: Dictionary = {
     playSlideshow: 'استئناف العرض',
     aboutHeading: 'عن ستارلايت جوليري',
     contactHeading: 'استفسر عبر إنستغرام',
+    howToHeading: 'كيف تطلب',
+    howTo1Title: 'اختر قطعة',
+    howTo1Text: 'افتح القطعة التي تعجبك لترى صورها وسعرها وأجرة التوصيل.',
+    howTo2Title: 'راسلنا عبر إنستغرام',
+    howTo2Text: 'اضغط «استفسر عبر إنستغرام»: يُنسخ رابط القطعة، فقط ألصقه في رسالتك.',
+    howTo3Title: 'نوصلها إليك',
+    howTo3Text: 'نؤكد معك القطعة وأجرة التوصيل، ثم نوصلها إلى مدينتك.',
   },
   delivery: {
     heading: 'أجور التوصيل',

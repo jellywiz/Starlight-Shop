@@ -7,10 +7,11 @@ const request = (path: string) => new NextRequest(new URL(path, 'https://starlig
 const rewriteOf = (path: string) => proxy(request(path)).headers.get('x-middleware-rewrite')
 
 describe('proxy', () => {
-  it('leaves language paths, the root and files alone', () => {
+  it('leaves language paths and files alone', () => {
     for (const path of [
-      '/',
       '/en',
+      '/en?city=abc',
+      '/en?city=0',
       '/ckb/products',
       '/ar/products/x',
       '/favicon.ico',
@@ -18,6 +19,14 @@ describe('proxy', () => {
     ]) {
       expect(rewriteOf(path), path).toBeNull()
     }
+  })
+
+  it('sends "/" to the cached redirect and a chosen city to the cached per-city home', () => {
+    expect(rewriteOf('/')).toBe('https://starlight.example/start/home')
+    expect(rewriteOf('/ckb?city=3')).toBe('https://starlight.example/ckb/city/3')
+    expect(rewriteOf('/en?city=12&utm_source=ig')).toBe('https://starlight.example/en/city/12')
+    // Only the home page reads ?city=.
+    expect(rewriteOf('/en/products?city=3')).toBeNull()
   })
 
   it('sends anything else to the default language catch-all, which answers 404', () => {

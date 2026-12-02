@@ -169,12 +169,13 @@ describe('catalog layer: search, filters, sorting and pagination (A07, A08, A09)
     expect(result.page).toBe(1)
     expect(result.pageSize).toBe(24)
     expect(result.totalPages).toBe(1)
+    // Newest first, with the unavailable moon necklace moved to the end (U12).
     expect(result.items.map((i) => i.slug)).toEqual([
       slugs.cheap,
       slugs.ring,
       slugs.starMoon,
-      slugs.moon,
       slugs.star,
+      slugs.moon,
     ])
     expect(result.items[0]).toMatchObject({
       currency: 'IQD',
@@ -270,9 +271,10 @@ describe('catalog layer: search, filters, sorting and pagination (A07, A08, A09)
 
   it('sorts by price with id tie-breaks and paginates without duplicates (A09)', async () => {
     const asc = await listProducts(query('en', 'sort=price-asc'))
-    expect(asc.items.map((i) => i.priceIqd)).toEqual([9000, 12000, 25000, 32000, 40000])
+    // Available pieces by price, then the unavailable one (32,000) last (U12).
+    expect(asc.items.map((i) => i.priceIqd)).toEqual([9000, 12000, 25000, 40000, 32000])
     const desc = await listProducts(query('en', 'sort=price-desc'))
-    expect(desc.items.map((i) => i.priceIqd)).toEqual([40000, 32000, 25000, 12000, 9000])
+    expect(desc.items.map((i) => i.priceIqd)).toEqual([40000, 25000, 12000, 9000, 32000])
 
     const page1 = await listProducts(query('en', 'limit=2&page=1'))
     const page2 = await listProducts(query('en', 'limit=2&page=2'))

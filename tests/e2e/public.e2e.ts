@@ -228,14 +228,62 @@ test.describe('public catalogue journeys (A01, A07, A10, A11, A22, A24)', () => 
     const second = await page.request.get(`/en/products/${SAMPLE_SLUG}`)
     expect(second.headers()['x-nextjs-cache']).toBe('HIT')
     expect(second.headers()['cache-control']).toMatch(/s-maxage=/)
-    // The home page and the catalogue depend on the URL and are never cached.
+    // The home page is cached the same way (F2); the catalogue depends on the URL and is
+    // never cached.
+    await page.request.get('/en')
     const home = await page.request.get('/en')
-    expect(home.headers()['cache-control']).toMatch(/no-store/)
+    expect(home.headers()['x-nextjs-cache']).toBe('HIT')
+    expect(home.headers()['cache-control']).toMatch(/s-maxage=/)
+    const catalogue = await page.request.get('/en/products')
+    expect(catalogue.headers()['cache-control']).toMatch(/no-store/)
+    // "/" is a cached redirect to the default language (F1).
+    await page.request.get('/', { maxRedirects: 0 })
+    const root = await page.request.get('/', { maxRedirects: 0 })
+    expect(root.status()).toBe(307)
+    expect(root.headers()['location']).toMatch(/\/ckb$/)
+    expect(root.headers()['x-nextjs-cache']).toBe('HIT')
 
     // A visitor who is not the owner is sent to the public page.
     await page.goto(`/en/products/${SAMPLE_SLUG}/preview`)
     await expect(page).toHaveURL(new RegExp(`/en/products/${SAMPLE_SLUG}$`))
     await expect(page.getByRole('status')).toHaveCount(0)
+  })
+
+  test('cards mark new pieces, unavailable ones come last and faded; the home explains ordering (U12, U7)', async ({
+    page,
+  }) => {
+    await page.goto('/en/products')
+    const cards = page.locator('article.product-card')
+    await expect(cards.first()).toBeVisible()
+    const states = await cards.evaluateAll((all) =>
+      all.map((card) => card.classList.contains('product-card--unavailable')),
+    )
+    // Every unavailable card comes after every available one.
+    expect(states.indexOf(true)).toBeGreaterThan(-1)
+    expect(states.slice(states.indexOf(true)).every(Boolean)).toBe(true)
+    const unavailable = cards
+      .locator('xpath=self::*[contains(@class,"product-card--unavailable")]')
+      .first()
+    await expect(unavailable.getByText('Unavailable')).toBeVisible()
+    expect(
+      Number(
+        await unavailable
+          .locator('img')
+          .last()
+          .evaluate((img) => getComputedStyle(img).opacity),
+      ),
+    ).toBeLessThan(1)
+    // Available is the normal case: no label. Recently published sample pieces are "New".
+    await expect(
+      page.locator('article.product-card:not(.product-card--unavailable) .badge-available'),
+    ).toHaveCount(0)
+    await expect(page.locator('article.product-card .badge-new').first()).toHaveText('New')
+    await expect(page.locator('.product-card--unavailable .badge-new')).toHaveCount(0)
+
+    await page.goto('/en')
+    const howTo = page.getByRole('region', { name: 'How ordering works' })
+    await expect(howTo.getByRole('listitem')).toHaveCount(3)
+    await expect(howTo).toContainText('Message us on Instagram')
   })
 
   test('every tap answers at once: placeholders, a busy dot and bar, a spinner on the card', async ({
@@ -264,12 +312,15 @@ test.describe('public catalogue journeys (A01, A07, A10, A11, A22, A24)', () => 
       }
     }
 
-    // Product → home: the home placeholder appears immediately, then the real page.
+    // Product → home: the home page is cached, so it is prefetched whole and appears
+    // without a placeholder (F2); if it ever is not, the placeholder shows instead.
     // (networkidle: the page must be hydrated, or the link is a plain browser navigation.)
     await page.goto(`/en/products/${SAMPLE_SLUG}`, { waitUntil: 'networkidle' })
     await openMenu()
     await header.getByRole('link', { name: 'Home', exact: true }).click()
-    await expect(page.getByTestId('home-skeleton')).toBeVisible()
+    await expect(
+      page.getByTestId('hero-slideshow').or(page.getByTestId('home-skeleton')).first(),
+    ).toBeVisible()
     await expect(page.getByTestId('hero-slideshow')).toBeVisible({ timeout: 10000 })
     await expect(page.getByTestId('home-skeleton')).toHaveCount(0)
 
@@ -546,7 +597,8 @@ test.describe('public catalogue journeys (A01, A07, A10, A11, A22, A24)', () => 
     )
 
     // Every photo carries its blurred stand-in, which has faded once the photo arrived.
-    const placeholders = page.locator('img[data-placeholder]')
+    // (The enlarged view's photo, in the closed dialog, loads only when it is opened.)
+    const placeholders = page.locator('xpath=//img[@data-placeholder][not(ancestor::dialog)]')
     expect(await placeholders.count()).toBeGreaterThan(0)
     await expect(placeholders.first()).toHaveAttribute('data-placeholder', 'done')
     const src = await placeholders.first().getAttribute('src')

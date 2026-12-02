@@ -68,6 +68,10 @@ in its draft). Edits saved as a draft but not yet published stay private.
 (with what each still needs), published products with unpublished changes, pieces shown as
 Unavailable (with an Available switch beside each) and the latest edits.
 
+**"New" and "Unavailable" on the site.** A product shows **New** on its photo for three
+weeks after it is first published; nothing to do. An unavailable product stays on the
+site, faded and labelled "Unavailable", after all available pieces in every list.
+
 **Hide a product.** Use the ⋮ menu → Unpublish. Unavailable products stay visible with an
 "Unavailable" label; only Unpublish removes a product from the site. Deleting is possible
 but keeps the images; prefer Unpublish.

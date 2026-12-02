@@ -349,6 +349,11 @@
   .product-card {
     background: linear-gradient(var(--color-surface), var(--color-surface-2));
   }
+  /* An unavailable piece stays visible but steps back (U12). */
+  .product-card--unavailable img {
+    opacity: 0.55;
+    filter: grayscale(0.4);
+  }
   .card-hover {
     @apply transition-shadow hover:shadow-card-hover;
   }
@@ -363,6 +368,10 @@
   }
   .badge-unavailable {
     @apply inline-flex items-center gap-1 rounded-full bg-danger-100 px-2.5 py-1 text-xs font-semibold text-danger-700;
+  }
+  /* "New" on a card's photo (U12): solid, so it reads over any photo. */
+  .badge-new {
+    @apply inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-surface shadow-sm;
   }
   .section-title {
     @apply text-xl font-semibold text-heading sm:text-2xl;

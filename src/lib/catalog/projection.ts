@@ -77,6 +77,17 @@ export function toPublicCategory(value: unknown, locale: Locale): PublicCategory
 }
 
 /** Converts a populated, published product document to a card item in the page language. */
+/** How long a product counts as new after its first publication ("New" badge, U12). */
+export const NEW_FOR_DAYS = 21
+
+export function isNewProduct(publishedAt: string | null | undefined, now = Date.now()): boolean {
+  if (!publishedAt) {
+    return false
+  }
+  const published = Date.parse(publishedAt)
+  return Number.isFinite(published) && now - published < NEW_FOR_DAYS * 24 * 60 * 60 * 1000
+}
+
 export function toCatalogItem(doc: Product, locale: Locale): CatalogItem | null {
   const category = toPublicCategory(doc.category, locale)
   const name = pickTranslation(doc.name, locale)
@@ -93,6 +104,7 @@ export function toCatalogItem(doc: Product, locale: Locale): CatalogItem | null 
     priceIqd: doc.priceIqd,
     currency: 'IQD',
     isAvailable: Boolean(doc.isAvailable),
+    isNew: isNewProduct(doc.publishedAt),
     cover,
   }
 }

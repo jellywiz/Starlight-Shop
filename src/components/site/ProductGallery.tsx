@@ -110,6 +110,9 @@ export function ProductGallery({
   const [index, setIndex] = useState(0)
   const [zoom, setZoom] = useState<Zoom>(NO_ZOOM)
   const [dragging, setDragging] = useState(false)
+  // The enlarged view's photo exists only once the dialog has been opened, so it never
+  // competes with the main photo while the page loads (F4).
+  const [enlargedOnce, setEnlargedOnce] = useState(false)
   const dialogRef = useRef<HTMLDialogElement>(null)
   const enlargeRef = useRef<HTMLButtonElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
@@ -344,7 +347,10 @@ export function ProductGallery({
           ref={enlargeRef}
           type="button"
           className="btn-secondary absolute end-3 bottom-3 px-3 py-1.5 text-xs"
-          onClick={() => dialogRef.current?.showModal()}
+          onClick={() => {
+            setEnlargedOnce(true)
+            dialogRef.current?.showModal()
+          }}
         >
           <svg
             aria-hidden="true"
@@ -434,13 +440,17 @@ export function ProductGallery({
                 transition: dragging ? 'none' : 'transform 120ms ease-out',
               }}
             >
-              <ResponsiveImage
-                image={current}
-                sizes="96vw"
-                labels={labels}
-                priority
-                className="pointer-events-none max-h-full w-auto max-w-full object-contain"
-              />
+              {/* Created when the dialog first opens (usually straight from the browser
+                  cache: the same file as the main photo). */}
+              {enlargedOnce ? (
+                <ResponsiveImage
+                  image={current}
+                  sizes="96vw"
+                  labels={labels}
+                  priority
+                  className="pointer-events-none max-h-full w-auto max-w-full object-contain"
+                />
+              ) : null}
             </div>
           </div>
           {total > 1 ? (

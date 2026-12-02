@@ -12,6 +12,19 @@ import { DEFAULT_LOCALE, isLocale } from '@/i18n/config'
 export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname
   const first = pathname.split('/')[1] ?? ''
+  // "/" goes to the cached redirect to the default language (src/app/(root)/start).
+  if (pathname === '/') {
+    return NextResponse.rewrite(new URL('/start/home', request.url))
+  }
+  // The home page is cached and reads no URL parameters; a chosen delivery city (the
+  // no-JavaScript form, a shared link) is served by the cached per-city page instead.
+  // The visitor's address keeps its `?city=`.
+  if (isLocale(first) && pathname === `/${first}`) {
+    const city = request.nextUrl.searchParams.get('city')
+    if (city && /^[1-9]\d{0,8}$/.test(city)) {
+      return NextResponse.rewrite(new URL(`/${first}/city/${city}`, request.url))
+    }
+  }
   if (first === '' || isLocale(first) || first.includes('.')) {
     return NextResponse.next()
   }

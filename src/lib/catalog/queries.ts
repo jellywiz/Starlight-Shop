@@ -64,16 +64,23 @@ async function guard<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
+/**
+ * Every list shows the pieces a visitor can order first: unavailable ones go to the end,
+ * in the same order among themselves (U12).
+ */
+const AVAILABLE_FIRST = '-isAvailable'
+const NEWEST = [AVAILABLE_FIRST, '-publishedAt', '-id']
+
 function sortFor(query: CatalogQuery): string[] {
   switch (query.sort) {
     case 'price-asc':
-      return ['priceIqd', 'id']
+      return [AVAILABLE_FIRST, 'priceIqd', 'id']
     case 'price-desc':
-      return ['-priceIqd', '-id']
+      return [AVAILABLE_FIRST, '-priceIqd', '-id']
     case 'newest':
     case 'relevance':
     default:
-      return ['-publishedAt', '-id']
+      return NEWEST
   }
 }
 
@@ -147,6 +154,8 @@ export async function listProducts(query: CatalogQuery): Promise<CatalogResult> 
         sort: ['-publishedAt', '-id'],
         ...args,
       })
+      // Search keeps pure relevance: someone typing a piece's exact name wants that piece,
+      // available or not (unavailable-last applies to browsing and the price sorts).
       const ranked = sortByRelevance(all.docs, query.normalizedQ)
       const total = ranked.length
       const totalPages = Math.ceil(total / query.limit)
@@ -246,7 +255,7 @@ export const getRelatedProducts = cache(async function getRelatedProducts(
       depth: 1,
       limit: 4,
       pagination: false,
-      sort: ['-publishedAt', '-id'],
+      sort: NEWEST,
       ...CATALOG_READ_ARGS,
     })
     return result.docs
@@ -267,7 +276,7 @@ export const getFeaturedProducts = cache(async function getFeaturedProducts(
       depth: 1,
       limit: 8,
       pagination: false,
-      sort: ['-publishedAt', '-id'],
+      sort: NEWEST,
       ...CATALOG_READ_ARGS,
     })
     return result.docs

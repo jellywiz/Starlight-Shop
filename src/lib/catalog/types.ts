@@ -27,6 +27,8 @@ export type CatalogItem = {
   priceIqd: number
   currency: 'IQD'
   isAvailable: boolean
+  /** Published within the last NEW_FOR_DAYS days (the "New" badge on cards). */
+  isNew: boolean
   cover: PublicImage | null
 }
 
