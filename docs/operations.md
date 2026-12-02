@@ -78,16 +78,19 @@ on, so links already shared keep working even if the product is renamed. The sam
 to category addresses from the first activation. Use the preview button or the public
 page's "Copy product link" to get the address.
 
-**Categories.** Categories → Create new: enter the three names (one form), choose the
-position (sort order) and tick Active. Only active categories with at least one published
+**Categories.** Categories → Create new: enter the three names (one form) and tick
+Active; a new category goes to the end of the list. To change the order, tap **Change
+order** above the Categories list, hold a row and drag it (or use the arrows), then **Save
+order**; the site follows at once. Only active categories with at least one published
 product appear in the website's navigation and filters; empty categories can be kept for
 later. Renaming updates the public label on the next request. A category used by published
 products cannot be deactivated, and one used by any product (including drafts) cannot be
 deleted — the error shows the product count; reassign those products first.
 
 **Delivery fees.** Delivery cities → Create new: enter the city name in Sorani, Arabic and
-English, the delivery fee in whole dinars (e.g. `5000`) and the position, then tick Active
-and Save. The city appears in the home page selector on the next request — no
+English, the delivery fee in whole dinars (e.g. `5000`), then tick Active and Save. A new city
+goes to the end of the list; **Change order** above the list arranges them, as for
+categories. The city appears in the home page selector on the next request — no
 redeployment. To change a fee, edit the city and Save. To stop showing a city, untick
 Active (or delete it after confirming). A fee of `0` must be confirmed with the "free
 delivery" checkbox before the city can be activated; the site then shows "Free delivery".

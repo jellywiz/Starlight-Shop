@@ -503,6 +503,13 @@ Netlify, and both are now handled:
   unpublished draft, Payload would publish that draft together with the switch; instead the
   live version is saved again with only the switch changed, then the draft is saved on top
   with the switch too, in one transaction, so pending edits stay private and are not lost.
+- **Categories and cities are arranged, not numbered** (2026-11-29). The owner orders them
+  with **Change order** above each list instead of typing sort-order numbers. The order is
+  still stored in the existing `sortOrder` column (10, 20, 30…, so no migration and the
+  public queries are unchanged); Payload's own `orderable` option was not used because it
+  adds a new column and needs a migration. Saving names every entry once; if the list
+  changed meanwhile (another tab added one) the save is refused and the list reloads. New
+  entries go to the end.
 - **"Needs attention" on the admin home** (2026-11-29). Lists the products whose latest save
   is not published (new pieces with what they still need, and live pieces with unpublished
   changes), the pieces shown as Unavailable (each with the Available switch) and the latest

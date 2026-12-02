@@ -15,6 +15,8 @@ import { assertCategoryDeactivatable, assertCategoryDeletable } from '@/hooks/re
 import { deriveSlug } from '@/hooks/slugs'
 import { SIMPLE_DOCUMENT_VIEW } from '@/lib/admin'
 import { validateSlug } from '@/lib/slug'
+import { reorderEndpoint } from '@/endpoints/reorder'
+import { placeLastOnCreate } from '@/lib/reorder'
 
 export const CATEGORY_NAME_MAX = 80
 
@@ -32,7 +34,16 @@ export const Categories: CollectionConfig = {
     ...SIMPLE_DOCUMENT_VIEW,
     group: adminLabel('group.catalog'),
     useAsTitle: 'adminTitle',
-    defaultColumns: ['adminTitle', 'isActive', 'sortOrder'],
+    defaultColumns: ['adminTitle', 'isActive'],
+    // Arranged with "Change order" above the list (A11) instead of typing numbers.
+    components: {
+      beforeListTable: [
+        {
+          path: '@/components/admin/ReorderList#ReorderList',
+          clientProps: { collection: 'categories' },
+        },
+      ],
+    },
     listSearchableFields: ['adminTitle'],
     description: adminLabel('categories.help'),
   },
@@ -43,6 +54,7 @@ export const Categories: CollectionConfig = {
     delete: ownerOnly,
   },
   defaultSort: 'sortOrder',
+  endpoints: [reorderEndpoint('categories')],
   hooks: {
     afterChange: [revalidateAfterChange],
     afterDelete: [revalidateAfterDelete],
@@ -72,6 +84,7 @@ export const Categories: CollectionConfig = {
       },
     ],
     beforeChange: [
+      placeLastOnCreate('categories'),
       async ({ data, originalDoc, req }) => {
         const id = originalDoc?.id
         const names = mergeTranslations(originalDoc?.name, data.name)
@@ -146,7 +159,8 @@ export const Categories: CollectionConfig = {
       type: 'number',
       label: adminLabel('common.sortOrder'),
       defaultValue: 0,
-      admin: { position: 'sidebar', description: adminLabel('common.lowerFirst') },
+      // Set by "Change order" in the list (src/lib/reorder.ts); new entries go last.
+      admin: { hidden: true },
     },
     {
       name: 'isActive',

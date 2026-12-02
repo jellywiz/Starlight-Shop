@@ -173,6 +173,21 @@ export const ar: AdminDictionary = {
   'media.card.noDescription': 'بلا وصف',
   'media.preview.label': 'الصورة',
 
+  // ----- Change order of categories and cities (src/components/admin/ReorderList.tsx)
+  'reorder.open': 'تغيير الترتيب',
+  'reorder.title': 'تغيير الترتيب',
+  'reorder.hint':
+    'يعرضها الموقع بهذا الترتيب. اضغط مطولًا على صف واسحبه، أو استخدم الأسهم، ثم احفظ.',
+  'reorder.dragLabel': '{name}: اضغط مطولًا واسحب لنقله',
+  'reorder.moveUp': 'انقل {name} إلى الأعلى',
+  'reorder.moveDown': 'انقل {name} إلى الأسفل',
+  'reorder.save': 'حفظ الترتيب',
+  'reorder.cancel': 'إلغاء',
+  'reorder.saved': 'حُفظ الترتيب. يعرض الموقع الترتيب الجديد.',
+  'reorder.failed': 'لم يُحفظ. تحقق من الاتصال وحاول مرة أخرى.',
+  'reorder.changed': 'تغيّرت القائمة في هذه الأثناء وأُعيد تحميلها. رتّبها من جديد ثم احفظ.',
+  'reorder.loadFailed': 'تعذّر تحميل القائمة. تحقق من الاتصال وحاول مرة أخرى.',
+
   // ----- One-tap switches in the products list (src/components/admin/QuickSwitchCell.tsx)
   'quick.availableLabel': 'متوفر على الموقع: {name}',
   'quick.featuredLabel': 'مميز في الصفحة الرئيسية: {name}',

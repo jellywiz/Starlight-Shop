@@ -457,6 +457,57 @@ test.describe('admin journeys (A02, A05, A15, A21)', () => {
     await removeDocuments(page, 'products', `where[name.en][equals]=${encodeURIComponent(name)}`)
   })
 
+  test('categories are arranged with Change order instead of numbers (A11)', async ({
+    page,
+  }, testInfo) => {
+    // One project only: the order is shared by every test running at the same time.
+    test.skip(testInfo.project.name !== 'ipad', 'runs once, on the iPad')
+    await login(page)
+    const headers = { Origin: new URL(page.url()).origin }
+    const order = async () =>
+      (
+        (await (
+          await page.request.get(
+            '/api/categories?limit=0&pagination=false&depth=0&sort=sortOrder,id',
+            {
+              headers,
+            },
+          )
+        ).json()) as { docs: { id: number }[] }
+      ).docs.map((d) => d.id)
+    const before = await order()
+    expect(before.length).toBeGreaterThan(1)
+
+    try {
+      await page.goto('/admin/collections/categories')
+      // The number is no longer on the form or in the list.
+      await expect(page.locator('#heading-sortOrder')).toHaveCount(0)
+      await page.getByRole('button', { name: 'Change order' }).click()
+      const rows = page.locator('.sl-reorder__row')
+      await expect(rows).toHaveCount(before.length)
+      const firstName = (await rows.first().locator('.sl-reorder__name').innerText()).trim()
+      await page.getByRole('button', { name: `Move ${firstName} down` }).click()
+      await expect(rows.nth(1)).toContainText(firstName)
+
+      const saved = page.waitForResponse(
+        (r) => r.request().method() === 'POST' && r.url().includes('/api/categories/reorder'),
+      )
+      await page.getByRole('button', { name: 'Save order' }).click()
+      expect((await saved).ok()).toBe(true)
+      await expect(page.locator('.sl-reorder__row')).toHaveCount(0)
+      const expected = [before[1], before[0], ...before.slice(2)]
+      expect(await order()).toEqual(expected)
+      // The list below follows the new order.
+      await expect(page.locator('tbody tr').nth(1)).toContainText(firstName)
+    } finally {
+      const restored = await page.request.post('/api/categories/reorder', {
+        headers,
+        data: { ids: before },
+      })
+      expect(restored.ok()).toBe(true)
+    }
+  })
+
   test('the admin switches to Kurdish and Arabic, right to left, and lists show readable badges (A1, A14)', async ({
     page,
   }) => {

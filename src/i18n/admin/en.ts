@@ -183,6 +183,22 @@ export const en = {
   'media.card.noDescription': 'No description',
   'media.preview.label': 'Photo',
 
+  // ----- Change order of categories and cities (src/components/admin/ReorderList.tsx)
+  'reorder.open': 'Change order',
+  'reorder.title': 'Change the order',
+  'reorder.hint':
+    'The site shows them in this order. Hold a row and drag it, or use the arrows, then save.',
+  'reorder.dragLabel': '{name}: hold and drag to move it',
+  'reorder.moveUp': 'Move {name} up',
+  'reorder.moveDown': 'Move {name} down',
+  'reorder.save': 'Save order',
+  'reorder.cancel': 'Cancel',
+  'reorder.saved': 'Order saved. The site shows the new order.',
+  'reorder.failed': 'Not saved. Check the connection and try again.',
+  'reorder.changed':
+    'The list changed meanwhile and has been reloaded. Arrange it again, then save.',
+  'reorder.loadFailed': 'The list could not be loaded. Check the connection and try again.',
+
   // ----- One-tap switches in the products list (src/components/admin/QuickSwitchCell.tsx)
   'quick.availableLabel': 'Available on the site: {name}',
   'quick.featuredLabel': 'Featured on the home page: {name}',

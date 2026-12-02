@@ -203,9 +203,6 @@ export interface Category {
   };
   slug?: string | null;
   activatedAt?: string | null;
-  /**
-   * Lower numbers appear first.
-   */
   sortOrder?: number | null;
   /**
    * Inactive categories are hidden from the public site and cannot be chosen for products. Activation requires all three names.
@@ -325,9 +322,6 @@ export interface City {
    * Required when the fee is 0, so free delivery is never shown by accident. The website then displays "Free delivery".
    */
   freeDeliveryConfirmed?: boolean | null;
-  /**
-   * Lower numbers appear first in the city list.
-   */
   sortOrder?: number | null;
   /**
    * Only active cities are shown on the website. Activation requires all three names and a valid fee.

@@ -179,6 +179,22 @@ export const ckb: AdminDictionary = {
   'media.card.noDescription': 'بێ وەسف',
   'media.preview.label': 'وێنە',
 
+  // ----- Change order of categories and cities (src/components/admin/ReorderList.tsx)
+  'reorder.open': 'گۆڕینی ڕیزبەندی',
+  'reorder.title': 'گۆڕینی ڕیزبەندی',
+  'reorder.hint':
+    'ماڵپەڕەکە بەم ڕیزبەندییە پیشانیان دەدات. پەنجە لەسەر ڕیزێک ڕابگرە و ڕایبکێشە، یان تیرەکان بەکاربهێنە، پاشان پاشەکەوتی بکە.',
+  'reorder.dragLabel': '{name}: ڕایبگرە و ڕایبکێشە بۆ گواستنەوەی',
+  'reorder.moveUp': '{name} بەرەو سەرەوە ببە',
+  'reorder.moveDown': '{name} بەرەو خوارەوە ببە',
+  'reorder.save': 'پاشەکەوتکردنی ڕیزبەندی',
+  'reorder.cancel': 'هەڵوەشاندنەوە',
+  'reorder.saved': 'ڕیزبەندییەکە پاشەکەوت کرا. ماڵپەڕەکە ڕیزبەندییە نوێیەکە پیشان دەدات.',
+  'reorder.failed': 'پاشەکەوت نەکرا. پەیوەندییەکە بپشکنە و دووبارە هەوڵ بدەرەوە.',
+  'reorder.changed':
+    'لیستەکە لەم ماوەیەدا گۆڕا و دووبارە بار کرایەوە. دووبارە ڕیزی بکە، پاشان پاشەکەوتی بکە.',
+  'reorder.loadFailed': 'لیستەکە بار نەکرا. پەیوەندییەکە بپشکنە و دووبارە هەوڵ بدەرەوە.',
+
   // ----- One-tap switches in the products list (src/components/admin/QuickSwitchCell.tsx)
   'quick.availableLabel': 'بەردەستە لە ماڵپەڕەکە: {name}',
   'quick.featuredLabel': 'دیارکراوە لە پەڕەی سەرەکی: {name}',

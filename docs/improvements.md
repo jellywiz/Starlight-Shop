@@ -290,7 +290,12 @@ The admin already works there; these make it feel built for a finger and for her
       marked), shown as Unavailable (with the Available switch beside each) and recently
       edited, with cover photos and "See all" links (`NeedsAttention.tsx`). When nothing is
       waiting it says so.
-- [ ] **A11 Drag to reorder categories and cities.** **Effort: S**
+- [x] **A11 Drag to reorder categories and cities.** _Done 2026-11-29:_ **Change order** above
+      the Categories and Delivery cities lists opens the whole list as large rows to drag
+      (hold, then drag on an iPad) or move with arrows, saved in one go
+      (`ReorderList.tsx`, `POST /api/<categories|cities>/reorder`, one transaction, refuses a
+      list that changed meanwhile). The sort-order number left the form and the list; new
+      entries go last. Same `sortOrder` column, so no migration.
 - [ ] **A12 Two-column product form in landscape.** **Effort: M**
 - [x] **A13 Stay signed in for 30 days.** _Done 2026-11-19 (owner decision):_ was 8 hours.
 - [x] **A14 Admin in Arabic and Kurdish.** _Done 2026-11-19 (owner: "add Arabic and Kurdish as
@@ -328,3 +333,4 @@ The admin already works there; these make it feel built for a finger and for her
 | 2026-11-19 | A1–A5, A13, A14    | (this commit) | Admin on iPad: list badges, lists fit portrait, menu open in landscape, header fixes, Add to Home Screen; 30-day sign-in; the admin in English, Arabic and Sorani Kurdish (right to left), switched in the menu                                                                                                                                                                                 |
 | 2026-11-29 | A6, A7, A8         | 1c86275       | Product photos as large pictures with Cover / Make cover / move / edit / remove and drag; photo library and Choose-from-existing as picture cards; cover thumbnail in the product list. No migration                                                                                                                                                                                            |
 | 2026-11-29 | A9, A10            | 6dccf64       | One-tap Available / Featured switches in the products list and on the home (pending drafts stay private); "Needs attention" on the admin home. No migration                                                                                                                                                                                                                                     |
+| 2026-11-29 | A11                | (this commit) | Change order for categories and delivery cities: drag or arrows, saved in one go; the sort-order number left the form; new entries go last. No migration                                                                                                                                                                                                                                        |

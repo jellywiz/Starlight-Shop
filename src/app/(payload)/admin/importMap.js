@@ -6,6 +6,7 @@ import { AvailableSwitchCell as AvailableSwitchCell_d988edceb8550dd724012d8d3c31
 import { FeaturedSwitchCell as FeaturedSwitchCell_d988edceb8550dd724012d8d3c31d75b } from '@/components/admin/QuickSwitchCell'
 import { ProductTitleCell as ProductTitleCell_62070cda0ca3ef86eebbe0bd47d8ba85 } from '@/components/admin/ProductTitleCell'
 import { ActiveCell as ActiveCell_bb0038e2acbf6841e70f210b21d59171 } from '@/components/admin/BadgeCells'
+import { ReorderList as ReorderList_948b7e5aa732cfc1b93fd8e35f143427 } from '@/components/admin/ReorderList'
 import { FeeIqdCell as FeeIqdCell_78c60ecc295f8cc40552bc098790780c } from '@/components/admin/FeeIqdCell'
 import { FeeIqdField as FeeIqdField_1f7f35c84fb2b7ae9e60f7d42e8669bf } from '@/components/admin/FeeIqdField'
 import { MediaCardCell as MediaCardCell_cb741e5d62119e7ee8bb928f706faddf } from '@/components/admin/MediaCardCell'
@@ -27,6 +28,7 @@ export const importMap = {
   "@/components/admin/QuickSwitchCell#FeaturedSwitchCell": FeaturedSwitchCell_d988edceb8550dd724012d8d3c31d75b,
   "@/components/admin/ProductTitleCell#ProductTitleCell": ProductTitleCell_62070cda0ca3ef86eebbe0bd47d8ba85,
   "@/components/admin/BadgeCells#ActiveCell": ActiveCell_bb0038e2acbf6841e70f210b21d59171,
+  "@/components/admin/ReorderList#ReorderList": ReorderList_948b7e5aa732cfc1b93fd8e35f143427,
   "@/components/admin/FeeIqdCell#FeeIqdCell": FeeIqdCell_78c60ecc295f8cc40552bc098790780c,
   "@/components/admin/FeeIqdField#FeeIqdField": FeeIqdField_1f7f35c84fb2b7ae9e60f7d42e8669bf,
   "@/components/admin/MediaCardCell#MediaCardCell": MediaCardCell_cb741e5d62119e7ee8bb928f706faddf,

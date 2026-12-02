@@ -16,6 +16,8 @@ import { LOCALES } from '@/i18n/config'
 import { SIMPLE_DOCUMENT_VIEW } from '@/lib/admin'
 import { MAX_IQD, isValidIqd } from '@/lib/catalog/dinar'
 import { normalizeForSearch } from '@/lib/catalog/normalize'
+import { reorderEndpoint } from '@/endpoints/reorder'
+import { placeLastOnCreate } from '@/lib/reorder'
 
 export const CITY_NAME_MAX = 100
 
@@ -33,7 +35,16 @@ export const DeliveryCities: CollectionConfig = {
     ...SIMPLE_DOCUMENT_VIEW,
     group: adminLabel('group.catalog'),
     useAsTitle: 'adminTitle',
-    defaultColumns: ['adminTitle', 'feeIqd', 'isActive', 'sortOrder'],
+    defaultColumns: ['adminTitle', 'feeIqd', 'isActive'],
+    // Arranged with "Change order" above the list (A11) instead of typing numbers.
+    components: {
+      beforeListTable: [
+        {
+          path: '@/components/admin/ReorderList#ReorderList',
+          clientProps: { collection: 'cities' },
+        },
+      ],
+    },
     listSearchableFields: ['adminTitle'],
     description: adminLabel('cities.help'),
   },
@@ -44,6 +55,7 @@ export const DeliveryCities: CollectionConfig = {
     delete: ownerOnly,
   },
   defaultSort: 'sortOrder',
+  endpoints: [reorderEndpoint('cities')],
   hooks: {
     beforeValidate: [
       ({ data }) => {
@@ -55,6 +67,7 @@ export const DeliveryCities: CollectionConfig = {
       },
     ],
     beforeChange: [
+      placeLastOnCreate('cities'),
       async ({ data, originalDoc, req }) => {
         const id = originalDoc?.id
         const lang = requestLanguage(req)
@@ -192,7 +205,8 @@ export const DeliveryCities: CollectionConfig = {
       type: 'number',
       label: adminLabel('common.sortOrder'),
       defaultValue: 0,
-      admin: { position: 'sidebar', description: adminLabel('cities.sort.help') },
+      // Set by "Change order" in the list (src/lib/reorder.ts); new entries go last.
+      admin: { hidden: true },
     },
     {
       name: 'isActive',

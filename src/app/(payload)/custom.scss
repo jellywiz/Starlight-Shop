@@ -834,6 +834,163 @@ html[data-theme='dark'] .sl-badge--good {
   transform: translateX(-12px);
 }
 
+/* ---------- Change order of categories and cities (src/components/admin/ReorderList.tsx, A11) ---------- */
+.sl-reorder {
+  margin: 0 0 calc(var(--base) * 0.8);
+}
+
+.sl-reorder:not(.sl-reorder--closed) {
+  padding: 0.9rem 1rem 1rem;
+  border-radius: 18px;
+  border: 1px solid var(--sl-line);
+  background: var(--sl-surface);
+}
+
+.sl-reorder__open,
+.sl-reorder__save,
+.sl-reorder__cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: var(--sl-tap);
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  border: 1px solid var(--sl-line-strong);
+  background: var(--sl-surface);
+  color: var(--sl-heading);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sl-reorder__open:hover,
+.sl-reorder__cancel:hover {
+  border-color: var(--sl-line-hover);
+  background: var(--sl-surface-2);
+}
+
+.sl-reorder__save {
+  border-color: var(--sl-primary);
+  background: var(--sl-primary);
+  color: var(--sl-on-primary);
+}
+
+.sl-reorder__save:disabled,
+.sl-reorder__open:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.sl-reorder__title {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--sl-heading);
+}
+
+.sl-reorder__hint {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  color: var(--sl-text-muted);
+}
+
+.sl-reorder__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sl-reorder__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid var(--sl-line);
+  background: var(--sl-surface);
+}
+
+.sl-reorder__row--dragging {
+  z-index: 2;
+  box-shadow: 0 16px 32px -12px rgba(40, 16, 38, 0.45);
+}
+
+.sl-reorder__handle {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  min-height: var(--sl-tap);
+  padding: 0 0.5rem;
+  border-radius: 10px;
+  cursor: grab;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.sl-reorder__grip {
+  flex: none;
+  color: var(--sl-text-muted);
+}
+
+.sl-reorder__number {
+  flex: none;
+  min-width: 1.6em;
+  font-weight: 700;
+  color: var(--sl-text-muted);
+}
+
+.sl-reorder__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  color: var(--sl-heading);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sl-reorder__arrow {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--sl-tap);
+  height: var(--sl-tap);
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid var(--sl-line-strong);
+  background: var(--sl-surface);
+  color: var(--sl-heading);
+  cursor: pointer;
+}
+
+.sl-reorder__arrow:not(:disabled):hover {
+  border-color: var(--sl-line-hover);
+  background: var(--sl-surface-2);
+}
+
+.sl-reorder__arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.sl-reorder__arrow--down svg {
+  transform: rotate(180deg);
+}
+
+.sl-reorder__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+
 /* ---------- Needs attention on the admin home (src/components/admin/NeedsAttention.tsx, A10) ---------- */
 .sl-attention {
   margin-top: calc(var(--base) * 1.2);
