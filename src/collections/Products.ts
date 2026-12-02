@@ -107,6 +107,46 @@ export const Products: CollectionConfig = {
           rows: 5,
           description: adminLabel('products.description.help'),
         }),
+        {
+          // Optional details shown as a short list on the product page (U8). Closed by
+          // default: most pieces are fully described by the name, photos and description.
+          // Filling one language is enough; the site shows it in every language until the
+          // others are filled.
+          type: 'collapsible',
+          label: adminLabel('products.section.details'),
+          admin: {
+            initCollapsed: true,
+            description: adminLabel('products.details.help'),
+          },
+          fields: [
+            translatedField({
+              name: 'material',
+              label: adminLabel('products.material.label'),
+              maxLength: LIMITS.detail,
+              layout: 'row',
+            }),
+            translatedField({
+              name: 'colour',
+              label: adminLabel('products.colour.label'),
+              maxLength: LIMITS.detail,
+              layout: 'row',
+            }),
+            translatedField({
+              name: 'size',
+              label: adminLabel('products.size.label'),
+              maxLength: LIMITS.detail,
+              layout: 'row',
+              description: adminLabel('products.size.help'),
+            }),
+            {
+              name: 'madeToOrder',
+              type: 'checkbox',
+              label: adminLabel('products.madeToOrder.label'),
+              defaultValue: false,
+              admin: { description: adminLabel('products.madeToOrder.help') },
+            },
+          ],
+        },
       ],
     },
     {

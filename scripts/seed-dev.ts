@@ -31,6 +31,8 @@ type SampleProduct = {
   name: L
   description: L
   color: string
+  /** Optional details (U8), on the star necklace only so pages without them are covered too. */
+  details?: { material: L; size: L; madeToOrder: boolean }
 }
 
 const PRODUCTS: SampleProduct[] = [
@@ -46,6 +48,11 @@ const PRODUCTS: SampleProduct[] = [
       ckb: 'ئەمە داتای نموونەیە بۆ گەشەپێدان. ملوانکەیەکی دەستکرد لەگەڵ ئاوێزانێکی ئەستێرەیی.',
       ar: 'هذه بيانات تجريبية للتطوير. قلادة مصنوعة يدويًا مع دلاية على شكل نجمة.',
       en: 'SAMPLE DATA for development. Handmade necklace with a small star pendant.',
+    },
+    details: {
+      material: { ckb: 'زیوی 925', ar: 'فضة 925', en: '925 silver' },
+      size: { ckb: 'زنجیری 45 سم', ar: 'سلسلة 45 سم', en: '45 cm chain' },
+      madeToOrder: true,
     },
   },
   {
@@ -236,6 +243,13 @@ async function main() {
         priceIqd: product.priceIqd,
         isAvailable: product.available,
         featured: product.featured,
+        ...(product.details
+          ? {
+              material: product.details.material,
+              size: product.details.size,
+              madeToOrder: product.details.madeToOrder,
+            }
+          : {}),
         _status: 'draft',
       },
       draft: true,

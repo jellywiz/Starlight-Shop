@@ -532,6 +532,15 @@ Netlify, and both are now handled:
   (catalogue in any sort, featured, "more from this category") shows it after the
   available ones. Search results keep pure relevance: someone typing a piece's exact name
   wants that piece. The product page still states availability either way.
+- **Optional product details** (2026-12-02, U8). Material, colour and length or size are
+  free text per language (like the name), not fixed lists: the shop's pieces vary too
+  much for a list chosen now, and free text never forces a wrong choice. One language
+  is enough; the site shows it in the others until they are filled. "Made to order" is
+  a tick box with a fixed sentence in each language. Only filled details are listed on
+  the product page; material and colour are searchable. Closed by default in the form
+  ("More details (optional)"), so adding a piece is no slower. Migration
+  `20261202_113532_product_details` only adds empty columns (safe before and after it
+  runs).
 - **Saved pieces (favourites)** (2026-12-02, U14). A heart on every card and product
   page saves the piece in this browser only (localStorage `sl-favourites`, up to 50
   slugs, newest first): no account, no cookie, nothing about the visitor on the server.

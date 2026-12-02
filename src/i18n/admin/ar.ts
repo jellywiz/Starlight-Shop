@@ -37,6 +37,15 @@ export const ar: AdminDictionary = {
   'products.category.help': 'فئة واحدة مفعّلة فقط.',
   'products.description.label': 'الوصف',
   'products.description.help': 'نص عادي يصف القطعة اليدوية الفعلية، بكل لغة (من 1 إلى 5000 حرف).',
+  'products.section.details': 'تفاصيل إضافية (اختياري)',
+  'products.details.help':
+    'المادة واللون والطول أو المقاس والصنع حسب الطلب. تظهر كقائمة قصيرة في صفحة المنتج؛ اترك فارغًا ما لا ينطبق. لغة واحدة تكفي للبدء.',
+  'products.material.label': 'المادة',
+  'products.colour.label': 'اللون',
+  'products.size.label': 'الطول أو المقاس',
+  'products.size.help': 'مثال: سلسلة 45 سم، خاتم قابل للتعديل، قرط طوله 2 سم.',
+  'products.madeToOrder.label': 'يُصنع حسب الطلب',
+  'products.madeToOrder.help': 'ضع علامة إذا كنتِ تصنعين هذه القطعة بعد أن يطلبها أحد.',
   'products.photos.label': 'الصور',
   'products.photos.help':
     'الصورة الأولى هي صورة الغلاف. الصور مشتركة بين اللغات الثلاث، لذا تُرفع كل صورة مرة واحدة.',

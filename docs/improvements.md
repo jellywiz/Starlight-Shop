@@ -234,8 +234,9 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
       _Done 2026-12-02:_ the icon beside Enquire opens the share sheet on phones and iPads; computers still copy.
 - [x] **U7 "How ordering works" strip** (pick → message → delivery). **Effort: S**
       _Done 2026-12-02:_ three steps on the home page (`HowToOrder.tsx`), in all three languages.
-- [ ] **U8 Product details fields** (material, length, colour, made to order). Needs a
+- [x] **U8 Product details fields** (material, length, colour, made to order). Needs a
       migration. **Effort: M**
+      _Done 2026-12-02:_ "More details (optional)" in the product form; listed on the product page when filled. Migration `20261202_113532_product_details`.
 - [x] **U9 Remember the chosen delivery city.** _Done 2026-11-19:_ the last city picked (home
       or any product page) is kept in this browser (`localStorage` key `sl-city`, id only,
       `src/lib/site/city-preference.ts`) and preselected on every page in every language,
@@ -358,3 +359,4 @@ The admin already works there; these make it feel built for a finger and for her
 | 2026-12-02 | P1-3               | b5dbfcc       | Nightly backup job removed (owner decision: not needed); manual `pnpm backup:live` unchanged. iPad check list `docs/ipad-check.md` kept                                                                                                                                                                                                                                                         |
 | 2026-12-02 | F1, F2, F4, U7, U12 | `5985700` | "/" and the home page served from the cache (3.7 s and ~1 s on the live site before); images in the order they are seen; "How ordering works"; "New" badge, unavailable pieces faded and last. No migration |
 | 2026-12-02 | U6, U11, U13, U14, U15 | `7d85d99` | Share sheet on phones; category tiles with a photo; second photo on hover; Saved pieces with "Send my list on Instagram"; one closing block, shorter search placeholder, bigger cards when few. No migration |
+| 2026-12-02 | U8 | (this commit) | Optional material, colour, length or size and "made to order" on products; listed on the product page and searchable. **Migration** `20261202_113532_product_details` (adds empty columns only) |

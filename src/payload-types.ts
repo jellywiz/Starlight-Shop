@@ -159,6 +159,28 @@ export interface Product {
     ar?: string | null;
     en?: string | null;
   };
+  material?: {
+    ckb?: string | null;
+    ar?: string | null;
+    en?: string | null;
+  };
+  colour?: {
+    ckb?: string | null;
+    ar?: string | null;
+    en?: string | null;
+  };
+  /**
+   * For example: 45 cm chain, adjustable ring, 2 cm drop.
+   */
+  size?: {
+    ckb?: string | null;
+    ar?: string | null;
+    en?: string | null;
+  };
+  /**
+   * Tick when you make this piece after someone orders it.
+   */
+  madeToOrder?: boolean | null;
   /**
    * The first photo is the cover. Photos are shared by all three languages, so each image is uploaded once.
    */
@@ -472,6 +494,28 @@ export interface ProductsSelect<T extends boolean = true> {
         ar?: T;
         en?: T;
       };
+  material?:
+    | T
+    | {
+        ckb?: T;
+        ar?: T;
+        en?: T;
+      };
+  colour?:
+    | T
+    | {
+        ckb?: T;
+        ar?: T;
+        en?: T;
+      };
+  size?:
+    | T
+    | {
+        ckb?: T;
+        ar?: T;
+        en?: T;
+      };
+  madeToOrder?: T;
   photos?: T;
   priceIqd?: T;
   isAvailable?: T;

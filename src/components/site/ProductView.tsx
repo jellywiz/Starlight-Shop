@@ -56,6 +56,12 @@ export function ProductView({
   preview: boolean
 }) {
   const canonical = canonicalProductUrl(locale, product.slug)
+  // Optional details (U8), in a fixed order; only what the owner filled is listed.
+  const detailRows = [
+    { label: dict.product.detailMaterial, value: product.details.material },
+    { label: dict.product.detailColour, value: product.details.colour },
+    { label: dict.product.detailSize, value: product.details.size },
+  ].filter((row): row is { label: string; value: string } => Boolean(row.value))
   return (
     // Bottom padding on small screens makes room for the sticky enquiry bar.
     <article className="flex flex-col gap-10 pb-24 lg:pb-0">
@@ -121,6 +127,11 @@ export function ProductView({
           >
             <Price amount={product.priceIqd} dict={dict} className="text-3xl text-heading" />
             <AvailabilityBadge available={product.isAvailable} dict={dict} />
+            {product.details.madeToOrder ? (
+              <span className="inline-flex items-center rounded-full bg-surface px-2.5 py-1 text-xs font-semibold text-heading ring-1 ring-accent-soft/40 ring-inset">
+                {dict.product.madeToOrder}
+              </span>
+            ) : null}
           </div>
           {/* One action, one short line: the main button copies the link itself, so sharing
               (or, without a share sheet, copying) is a small secondary icon. */}
@@ -200,6 +211,25 @@ export function ProductView({
           {dict.product.description}
         </h2>
         <p className="prose-plain mt-4 leading-relaxed text-ink-soft">{product.description}</p>
+        {detailRows.length > 0 || product.details.madeToOrder ? (
+          <div className="mt-6 border-t border-line-soft pt-5" data-testid="product-details">
+            <h3 className="text-base font-semibold text-heading">{dict.product.details}</h3>
+            <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+              {detailRows.map((row) => (
+                <div key={row.label} className="contents">
+                  <dt className="font-medium text-ink-soft">{row.label}</dt>
+                  <dd className="text-heading">{row.value}</dd>
+                </div>
+              ))}
+              {product.details.madeToOrder ? (
+                <div className="contents">
+                  <dt className="font-medium text-ink-soft">{dict.product.madeToOrder}</dt>
+                  <dd className="text-heading">{dict.product.madeToOrderNote}</dd>
+                </div>
+              ) : null}
+            </dl>
+          </div>
+        ) : null}
       </section>
 
       {related.length > 0 ? (

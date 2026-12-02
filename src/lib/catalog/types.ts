@@ -34,7 +34,16 @@ export type CatalogItem = {
   hoverPhoto: PublicImage | null
 }
 
+/** Optional details listed on the product page (U8); null when not filled. */
+export type ProductDetails = {
+  material: string | null
+  colour: string | null
+  size: string | null
+  madeToOrder: boolean
+}
+
 export type ProductDetail = CatalogItem & {
+  details: ProductDetails
   description: string
   photos: PublicImage[]
   publishedAt: string | null

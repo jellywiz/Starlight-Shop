@@ -238,7 +238,12 @@ export const productBeforeChange: CollectionBeforeChangeHook = async ({
   data.normalizedName = buildNormalizedName(translationValues(merged.name))
   data.searchText = buildSearchText({
     names: translationValues(merged.name),
-    descriptions: translationValues(merged.description),
+    // The optional details (U8) are searchable too: "silver", "gold", "45 cm".
+    descriptions: [
+      ...translationValues(merged.description),
+      ...translationValues(mergeTranslations(originalDoc?.material, data.material)),
+      ...translationValues(mergeTranslations(originalDoc?.colour, data.colour)),
+    ],
   })
 
   if (req.user && req.user.collection === 'users') {

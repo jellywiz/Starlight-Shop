@@ -38,6 +38,15 @@ export const ckb: AdminDictionary = {
   'products.description.label': 'وەسف',
   'products.description.help':
     'دەقێکی سادە کە پارچە دەستکردەکە وەسف دەکات، بە هەر زمانێک (1 تا 5000 پیت).',
+  'products.section.details': 'وردەکاری زیاتر (ئارەزوومەندانە)',
+  'products.details.help':
+    'کەرەستە، ڕەنگ، درێژی یان قەبارە، دروستکردن بە داواکاری. وەک لیستێکی کورت لە پەڕەی بەرهەمدا دەردەکەوێت؛ ئەوەی پەیوەندی نییە بەتاڵی بهێڵەوە. یەک زمان بەسە بۆ دەستپێکردن.',
+  'products.material.label': 'کەرەستە',
+  'products.colour.label': 'ڕەنگ',
+  'products.size.label': 'درێژی یان قەبارە',
+  'products.size.help': 'بۆ نموونە: زنجیری 45 سم، ئەنگوستیلەی گۆڕاو، گوارەی 2 سم.',
+  'products.madeToOrder.label': 'بە داواکاری دروست دەکرێت',
+  'products.madeToOrder.help': 'نیشانەی لێ بدە ئەگەر ئەم پارچەیە دوای داواکردن دروست دەکەیت.',
   'products.photos.label': 'وێنەکان',
   'products.photos.help':
     'وێنەی یەکەم وێنەی بەرگە. وێنەکان بۆ هەر سێ زمانەکە هاوبەشن، بۆیە هەر وێنەیەک تەنها یەک جار بار دەکرێت.',

@@ -42,6 +42,15 @@ export const en = {
   'products.description.label': 'Description',
   'products.description.help':
     'Plain text describing the actual handmade item, in each language (1 to 5000 characters).',
+  'products.section.details': 'More details (optional)',
+  'products.details.help':
+    'Material, colour, length or size, made to order. Shown as a short list on the product page; leave empty what does not apply. One language is enough to start.',
+  'products.material.label': 'Material',
+  'products.colour.label': 'Colour',
+  'products.size.label': 'Length or size',
+  'products.size.help': 'For example: 45 cm chain, adjustable ring, 2 cm drop.',
+  'products.madeToOrder.label': 'Made to order',
+  'products.madeToOrder.help': 'Tick when you make this piece after someone orders it.',
   'products.photos.label': 'Photos',
   'products.photos.help':
     'The first photo is the cover. Photos are shared by all three languages, so each image is uploaded once.',

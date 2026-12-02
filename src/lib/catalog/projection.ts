@@ -121,6 +121,12 @@ export function toProductDetail(doc: Product, locale: Locale): ProductDetail | n
     .filter((p): p is PublicImage => p !== null)
   return {
     ...item,
+    details: {
+      material: pickTranslation(doc.material, locale),
+      colour: pickTranslation(doc.colour, locale),
+      size: pickTranslation(doc.size, locale),
+      madeToOrder: Boolean(doc.madeToOrder),
+    },
     description: pickTranslation(doc.description, locale) ?? '',
     photos,
     publishedAt: doc.publishedAt ?? null,

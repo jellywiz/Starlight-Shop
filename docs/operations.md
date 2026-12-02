@@ -68,6 +68,12 @@ in its draft). Edits saved as a draft but not yet published stay private.
 (with what each still needs), published products with unpublished changes, pieces shown as
 Unavailable (with an Available switch beside each) and the latest edits.
 
+**More details on a product (optional).** In a product, open **More details (optional)**
+to add the material, colour, and length or size, and tick **Made to order** for pieces you
+make after someone orders. Fill any one language to start; the site shows it in the other
+languages until you fill them. Leave empty what does not apply: only filled details
+appear on the product page.
+
 **Category pictures on the home page.** Each category tile shows the cover photo of the
 newest available piece in it; to change the picture, publish a newer piece or change that
 piece's first photo. Rename categories (for example to plural names) in Categories.

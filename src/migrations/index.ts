@@ -5,6 +5,7 @@ import * as migration_20260916_195225_generated_addresses from './20260916_19522
 import * as migration_20261004_130717_blur_previews from './20261004_130717_blur_previews'
 import * as migration_20261119_053647_payload_3_93 from './20261119_053647_payload_3_93'
 import * as migration_20261119_063610_login_throttle from './20261119_063610_login_throttle'
+import * as migration_20261202_113532_product_details from './20261202_113532_product_details'
 
 export const migrations = [
   {
@@ -41,5 +42,10 @@ export const migrations = [
     up: migration_20261119_063610_login_throttle.up,
     down: migration_20261119_063610_login_throttle.down,
     name: '20261119_063610_login_throttle',
+  },
+  {
+    up: migration_20261202_113532_product_details.up,
+    down: migration_20261202_113532_product_details.down,
+    name: '20261202_113532_product_details',
   },
 ]

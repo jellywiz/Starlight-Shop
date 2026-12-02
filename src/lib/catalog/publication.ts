@@ -16,6 +16,8 @@ export const LIMITS = {
   description: 5000,
   photosMin: 1,
   photosMax: 8,
+  /** Optional details (U8): material, colour, length or size. */
+  detail: 80,
 } as const
 
 export type PublicationValues = {

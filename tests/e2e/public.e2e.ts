@@ -388,6 +388,23 @@ test.describe('public catalogue journeys (A01, A07, A10, A11, A22, A24)', () => 
     )
   })
 
+  test('a product page lists the optional details the owner filled (U8)', async ({ page }) => {
+    await page.goto(`/en/products/${SAMPLE_SLUG}`)
+    await expect(page.getByTestId('product-pricing')).toContainText('Made to order')
+    const details = page.getByTestId('product-details')
+    await expect(details.getByRole('heading', { name: 'Details' })).toBeVisible()
+    await expect(details).toContainText('Material')
+    await expect(details).toContainText('925 silver')
+    await expect(details).toContainText('45 cm chain')
+    // Nothing filled, nothing listed.
+    await expect(details).not.toContainText('Colour')
+    await page.goto('/ar/products/sample-moon-necklace')
+    await expect(page.getByTestId('product-details')).toHaveCount(0)
+    // The details are searchable.
+    await page.goto('/en/products?q=silver')
+    await expect(page.getByRole('link', { name: 'Sample star necklace' })).toBeVisible()
+  })
+
   test('every tap answers at once: placeholders, a busy dot and bar, a spinner on the card', async ({
     page,
   }) => {
