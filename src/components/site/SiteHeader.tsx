@@ -15,8 +15,9 @@ import { ThemeToggle } from './ThemeToggle'
 
 /**
  * Sticky header (spec section 2): logo, Home, Products, Delivery fees, About, Contact,
- * search, the light/dark switch and the language switcher. The logo keeps its own light
- * background and is never mirrored in RTL. No shopping or account icons exist.
+ * Saved (the pieces saved in this browser, U14), search, the light/dark switch and the
+ * language switcher. The logo keeps its own light background and is never mirrored in
+ * RTL. No shopping or account icons exist.
  */
 export function SiteHeader({
   locale,
@@ -33,6 +34,7 @@ export function SiteHeader({
     { href: deliveryFeesPath(locale), label: dict.nav.delivery },
     { href: `/${locale}/about`, label: dict.nav.about },
     { href: `/${locale}/contact`, label: dict.nav.contact },
+    { href: `/${locale}/favourites`, label: dict.nav.favourites },
   ]
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-surface/95 text-ink backdrop-blur">
@@ -73,7 +75,8 @@ export function SiteHeader({
           locale={locale}
           labels={{
             search: dict.catalog.searchLabel,
-            placeholder: dict.catalog.searchPlaceholder,
+            // Short: the header field is narrow, and the full wording was cut off (U15).
+            placeholder: dict.catalog.searchShort,
             button: dict.catalog.searchButton,
             suggestions: dict.search.suggestions,
             searchFor: dict.search.searchFor,

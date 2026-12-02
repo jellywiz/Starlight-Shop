@@ -76,7 +76,6 @@ export function toPublicCategory(value: unknown, locale: Locale): PublicCategory
   return { name: pickTranslation(value.name, locale) ?? value.slug, slug: value.slug }
 }
 
-/** Converts a populated, published product document to a card item in the page language. */
 /** How long a product counts as new after its first publication ("New" badge, U12). */
 export const NEW_FOR_DAYS = 21
 
@@ -88,6 +87,7 @@ export function isNewProduct(publishedAt: string | null | undefined, now = Date.
   return Number.isFinite(published) && now - published < NEW_FOR_DAYS * 24 * 60 * 60 * 1000
 }
 
+/** Converts a populated, published product document to a card item in the page language. */
 export function toCatalogItem(doc: Product, locale: Locale): CatalogItem | null {
   const category = toPublicCategory(doc.category, locale)
   const name = pickTranslation(doc.name, locale)
@@ -96,6 +96,7 @@ export function toCatalogItem(doc: Product, locale: Locale): CatalogItem | null 
   }
   const photos = Array.isArray(doc.photos) ? doc.photos : []
   const cover = photos.length > 0 ? toPublicImage(photos[0], name) : null
+  const hoverPhoto = cover && photos.length > 1 ? toPublicImage(photos[1], name) : null
   return {
     id: doc.id,
     slug: doc.slug,
@@ -106,6 +107,7 @@ export function toCatalogItem(doc: Product, locale: Locale): CatalogItem | null 
     isAvailable: Boolean(doc.isAvailable),
     isNew: isNewProduct(doc.publishedAt),
     cover,
+    hoverPhoto,
   }
 }
 

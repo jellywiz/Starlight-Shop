@@ -30,6 +30,8 @@ export type CatalogItem = {
   /** Published within the last NEW_FOR_DAYS days (the "New" badge on cards). */
   isNew: boolean
   cover: PublicImage | null
+  /** The second photo, shown when a mouse rests on the card (U13). */
+  hoverPhoto: PublicImage | null
 }
 
 export type ProductDetail = CatalogItem & {

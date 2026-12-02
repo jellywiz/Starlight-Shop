@@ -330,6 +330,22 @@
   .category-tile {
     background: var(--color-pastel-lilac);
   }
+  /* The category's photo (U11): a small rounded square beside its name. */
+  .category-tile__photo {
+    display: block;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    background: var(--color-surface);
+  }
+  @media (min-width: 640px) {
+    .category-tile__photo {
+      width: 3.5rem;
+      height: 3.5rem;
+    }
+  }
   /* The phone row of categories scrolls sideways without a visible scrollbar. */
   .category-list {
     scrollbar-width: none;
@@ -348,6 +364,46 @@
   }
   .product-card {
     background: linear-gradient(var(--color-surface), var(--color-surface-2));
+  }
+  /* The second photo on a card, for a mouse only (U13). Not displayed on touch screens, so
+     the browser never downloads it there. */
+  .card-hover-photo {
+    display: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .card-hover-photo {
+      display: block;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .product-card:hover .card-hover-photo {
+      opacity: 1;
+    }
+  }
+  /* The heart on a card (U14): a round, solid button over the photo's top corner. */
+  .favourite-button--card {
+    display: inline-flex;
+    height: 2.5rem;
+    width: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+    color: var(--color-ink-soft);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+    transition:
+      color 0.15s ease,
+      transform 0.15s ease;
+  }
+  .favourite-button--card:hover {
+    color: var(--color-accent);
+  }
+  .favourite-button[aria-pressed='true'] {
+    color: var(--color-accent);
+  }
+  .favourite-button:active {
+    transform: scale(0.92);
   }
   /* An unavailable piece stays visible but steps back (U12). */
   .product-card--unavailable img {

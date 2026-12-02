@@ -6,6 +6,7 @@ import { catalogPath } from '@/lib/catalog/params'
 import { heroPieces } from '@/lib/site/hero'
 import {
   getCatalogFilters,
+  getCategoryCovers,
   getFeaturedProducts,
   getShopSettings,
   listDeliveryCities,
@@ -15,6 +16,7 @@ import {
   type CatalogItem,
   CatalogUnavailableError,
   type DeliveryCity,
+  type PublicImage,
 } from '@/lib/catalog/types'
 import { settle } from '@/lib/settle'
 import { dropFromCacheAfterResponse } from '@/lib/site/outage'
@@ -26,6 +28,7 @@ import { LinkDot } from './LinkPending'
 import { HeroSlideshow } from './HeroSlideshow'
 import { HowToOrder } from './HowToOrder'
 import { ProductGrid } from './ProductGrid'
+import { ResponsiveImage } from './ResponsiveImage'
 import { SparkleIcon, Sparkles } from './Sparkles'
 
 /**
@@ -64,6 +67,25 @@ export async function HomeView({ locale, cityId }: { locale: Locale; cityId: num
     dropFromCacheAfterResponse(path)
   } else {
     throw catalog.error
+  }
+
+  // Tile photos need the category list, so they follow it (one short wait, on a cached
+  // page); without them the tiles simply show their names (U11).
+  let covers: Record<string, PublicImage> = {}
+  if (filters.categories.length > 0) {
+    const tiles = await settle(
+      getCategoryCovers(
+        filters.categories.map((c) => c.slug),
+        locale,
+      ),
+    )
+    if (tiles.ok) {
+      covers = tiles.value
+    } else if (tiles.error instanceof CatalogUnavailableError) {
+      dropFromCacheAfterResponse(path)
+    } else {
+      throw tiles.error
+    }
   }
 
   let cities: DeliveryCity[] = []
@@ -154,17 +176,38 @@ export async function HomeView({ locale, cityId }: { locale: Locale; cityId: num
             className="category-list -mx-4 mt-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:mt-5 sm:flex-wrap sm:overflow-visible sm:px-0"
             role="list"
           >
-            {filters.categories.map((category) => (
-              <li key={category.slug} className="shrink-0">
-                <Link
-                  href={catalogPath(locale, { category: category.slug })}
-                  className="category-tile inline-flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold text-heading ring-1 ring-line-soft transition-shadow hover:shadow-card-hover sm:px-5 sm:py-4"
-                >
-                  <SparkleIcon className="h-3 w-3 text-accent-muted" />
-                  {category.name}
-                </Link>
-              </li>
-            ))}
+            {filters.categories.map((category) => {
+              const cover = covers[category.slug]
+              return (
+                <li key={category.slug} className="shrink-0">
+                  <Link
+                    href={catalogPath(locale, { category: category.slug })}
+                    className={`category-tile inline-flex items-center gap-3 rounded-2xl text-sm font-semibold text-heading ring-1 ring-line-soft transition-shadow hover:shadow-card-hover ${
+                      cover ? 'py-2 ps-2 pe-4 sm:pe-5' : 'px-4 py-3 sm:px-5 sm:py-4'
+                    }`}
+                  >
+                    {cover ? (
+                      // Decorative: the category name is the link's text.
+                      <span className="category-tile__photo" aria-hidden="true">
+                        <ResponsiveImage
+                          image={{ ...cover, alt: '' }}
+                          sizes="64px"
+                          labels={{
+                            failed: dict.product.photoFailed,
+                            retry: dict.product.retryPhoto,
+                          }}
+                          compact
+                          className="h-full w-full object-cover"
+                        />
+                      </span>
+                    ) : (
+                      <SparkleIcon className="h-3 w-3 text-accent-muted" />
+                    )}
+                    {category.name}
+                  </Link>
+                </li>
+              )
+            })}
           </ul>
         </section>
       ) : null}
@@ -223,8 +266,21 @@ export async function HomeView({ locale, cityId }: { locale: Locale; cityId: num
         </div>
       </section>
 
-      <section aria-labelledby="home-about" className="grid gap-6 md:grid-cols-2">
-        <div className="card p-6 sm:p-8">
+      {/* One closing block (U15): who we are and the one thing to do next. The footer below
+          already repeats the Instagram note and the About / Contact links. */}
+      <section
+        aria-labelledby="home-about"
+        className="card relative overflow-hidden p-6 sm:p-8 md:grid md:grid-cols-[1.4fr_1fr] md:items-center md:gap-10"
+      >
+        <Sparkles
+          count={4}
+          seed={5}
+          className="text-accent-muted/60"
+          minSize={6}
+          maxSize={14}
+          avoidTopStart
+        />
+        <div className="relative">
           <h2 id="home-about" className="section-title">
             {dict.home.aboutHeading}
           </h2>
@@ -235,32 +291,15 @@ export async function HomeView({ locale, cityId }: { locale: Locale; cityId: num
             {dict.nav.about}
           </Link>
         </div>
-        <div className="card relative overflow-hidden p-6 sm:p-8">
-          <Sparkles
-            count={4}
-            seed={5}
-            className="text-accent-muted/60"
-            minSize={6}
-            maxSize={14}
-            avoidTopStart
+        <div className="relative mt-6 flex flex-wrap items-center gap-3 md:mt-0 md:flex-col md:items-start">
+          <InstagramLink
+            href={settings.instagramUrl}
+            label={dict.home.instagramAction}
+            dict={dict}
           />
-          <div className="relative">
-            <h2 className="section-title">{dict.home.contactHeading}</h2>
-            <p className="mt-4 text-ink-soft">{dict.common.inquiryNote}</p>
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <InstagramLink
-                href={settings.instagramUrl}
-                label={dict.home.instagramAction}
-                dict={dict}
-              />
-              <bdi dir="ltr" className="ltr-isolate font-medium text-emphasis">
-                {settings.instagramHandle}
-              </bdi>
-            </div>
-            <Link href={`/${locale}/contact`} className="link-plum mt-4 inline-block text-sm">
-              {dict.nav.contact}
-            </Link>
-          </div>
+          <bdi dir="ltr" className="ltr-isolate font-medium text-emphasis">
+            {settings.instagramHandle}
+          </bdi>
         </div>
       </section>
     </div>

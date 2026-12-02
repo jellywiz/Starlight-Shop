@@ -78,6 +78,14 @@ export function SiteFooter({
                 {dict.nav.contact}
               </Link>
             </li>
+            <li>
+              <Link
+                href={`/${locale}/favourites`}
+                className="font-medium text-white hover:underline"
+              >
+                {dict.nav.favourites}
+              </Link>
+            </li>
           </ul>
         </nav>
       </div>

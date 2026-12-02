@@ -1,6 +1,12 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { useId, useState, useSyncExternalStore } from 'react'
+
+const noSubscription = () => () => undefined
+// Touch screens only: a computer's share menu is less useful than a copied link (U6).
+const deviceCanShare = () =>
+  typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches
+const serverCanShare = () => false
 
 /**
  * Copies a value to the clipboard. When clipboard access is unavailable or denied, the
@@ -8,6 +14,11 @@ import { useId, useState } from 'react'
  *
  * `iconOnly` shows just the icon (a tick once copied); the label stays the button's
  * accessible name and its tooltip.
+ *
+ * With `share`, touch devices that have a share sheet (phones, iPads) open it instead,
+ * so the link goes straight to WhatsApp, Messages, Instagram… (U6). Elsewhere, or if
+ * sharing fails, the button copies as before. Detected after hydration, so the server
+ * render is always the copy button.
  */
 export function CopyButton({
   value,
@@ -16,6 +27,7 @@ export function CopyButton({
   failedLabel,
   className = 'btn-secondary',
   iconOnly = false,
+  share,
 }: {
   value: string
   label: string
@@ -23,10 +35,27 @@ export function CopyButton({
   failedLabel: string
   className?: string
   iconOnly?: boolean
+  share?: { label: string; title: string }
 }) {
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  // False on the server and during hydration, then the device's real answer.
+  const canShare = useSyncExternalStore(noSubscription, deviceCanShare, serverCanShare)
   const fallbackId = useId()
-  const text = state === 'copied' ? copiedLabel : label
+  const sharing = canShare && share !== undefined
+  const text = state === 'copied' ? copiedLabel : sharing ? share.label : label
+
+  const copy = async () => {
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error('clipboard unavailable')
+      }
+      await navigator.clipboard.writeText(value)
+      setState('copied')
+      setTimeout(() => setState('idle'), 2500)
+    } catch {
+      setState('failed')
+    }
+  }
   return (
     <div className="flex flex-col gap-2">
       <button
@@ -34,20 +63,32 @@ export function CopyButton({
         className={className}
         title={iconOnly ? text : undefined}
         aria-describedby={state === 'failed' ? fallbackId : undefined}
+        data-share={sharing ? 'native' : undefined}
         onClick={async () => {
-          try {
-            if (!navigator.clipboard?.writeText) {
-              throw new Error('clipboard unavailable')
+          if (sharing) {
+            try {
+              await navigator.share({ title: share.title, url: value })
+              return
+            } catch (error) {
+              // Closing the share sheet is not a failure.
+              if (error instanceof DOMException && error.name === 'AbortError') {
+                return
+              }
             }
-            await navigator.clipboard.writeText(value)
-            setState('copied')
-            setTimeout(() => setState('idle'), 2500)
-          } catch {
-            setState('failed')
           }
+          await copy()
         }}
       >
-        {iconOnly && state === 'copied' ? (
+        {sharing && state !== 'copied' ? (
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="h-5 w-5 fill-none stroke-current stroke-2"
+          >
+            <path d="M12 15V3m0 0-4 4m4-4 4 4" />
+            <path d="M8 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2" />
+          </svg>
+        ) : iconOnly && state === 'copied' ? (
           <svg
             aria-hidden="true"
             viewBox="0 0 24 24"

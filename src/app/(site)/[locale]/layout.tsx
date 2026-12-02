@@ -15,11 +15,11 @@ import { SITE_NAME, jsonLdScript, organizationJsonLd } from '@/lib/site/metadata
 import { notoSans, notoSansArabic } from '../fonts'
 import '../globals.css'
 
-// Product, About and Contact pages are served from the cache and re-rendered the moment
-// the owner changes content (src/hooks/revalidate.ts), so nothing is ever stale (spec
-// section 11) while most visits never touch the database; the day-long limit is a
-// safety net. The home page and the catalogue listing depend on the URL and render on
-// every request (docs/decisions.md "Performance").
+// The home, product, About, Contact and Saved pages are served from the cache and
+// re-rendered the moment the owner changes content (src/hooks/revalidate.ts), so nothing
+// is ever stale (spec section 11) while most visits never touch the database; the
+// day-long limit is a safety net. The catalogue listing depends on the URL (filters) and
+// renders on every request (docs/decisions.md "Performance").
 export const revalidate = 86400
 
 type Props = { children: ReactNode; params: Promise<{ locale: string }> }
@@ -59,8 +59,8 @@ export default async function LocaleLayout({ children, params }: Props) {
   const locale = isLocale(raw) ? raw : DEFAULT_LOCALE
   const meta = LOCALE_META[locale]
   const dict = getDictionary(locale)
-  // Fallback settings mean the database was unavailable. The per-request pages (home,
-  // catalogue) simply render with them; the cached pages drop such a render from the
+  // Fallback settings mean the database was unavailable. The per-request catalogue
+  // simply renders with them; the cached pages drop such a render from the
   // cache as soon as it has been sent (src/lib/site/outage.ts), so a fallback shell is
   // never served twice.
   const { settings } = await getShopSettings(locale)

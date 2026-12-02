@@ -7,6 +7,7 @@ import type { CatalogItem } from '@/lib/catalog/types'
 import { photoTransitionName } from '@/lib/site/transitions'
 
 import { AvailabilityBadge } from './AvailabilityBadge'
+import { FavouriteButton } from './FavouriteButton'
 import { LinkSpinner } from './LinkPending'
 import { Price } from './Price'
 import { ResponsiveImage } from './ResponsiveImage'
@@ -15,7 +16,8 @@ import { ResponsiveImage } from './ResponsiveImage'
  * Catalogue card: an upright 4:5 photo frame, the photo shown whole (contain) over a soft
  * blurred copy of itself, then category, name and dinar price. Pieces published in the last
  * three weeks carry "New" on the photo; an unavailable piece is faded and labelled
- * "Unavailable" (available is the normal case, so it needs no label; U12). No delivery fee
+ * "Unavailable" (available is the normal case, so it needs no label; U12). With a mouse, the
+ * second photo fades in while the pointer rests on the card (U13). No delivery fee
  * or total is ever shown inside a card (spec section 2).
  */
 export function ProductCard({
@@ -65,6 +67,20 @@ export function ProductCard({
             )}
           </div>
         </ViewTransition>
+        {/* Only where there is a mouse (not displayed on touch screens, so never loaded
+            there), and decorative: the product page lists every photo. */}
+        {item.cover && item.hoverPhoto ? (
+          <div aria-hidden="true" className="card-hover-photo absolute inset-0">
+            <ResponsiveImage
+              image={{ ...item.hoverPhoto, alt: '' }}
+              sizes={sizes}
+              labels={{ failed: dict.product.photoFailed, retry: dict.product.retryPhoto }}
+              backdrop
+              compact
+              className="h-full w-full object-contain"
+            />
+          </div>
+        ) : null}
         {item.isNew && item.isAvailable ? (
           <span className="badge-new pointer-events-none absolute start-2 top-2">
             {dict.common.newPiece}
@@ -73,6 +89,13 @@ export function ProductCard({
         <Link href={href} className="absolute inset-0" tabIndex={-1} aria-hidden="true">
           <LinkSpinner />
         </Link>
+        {/* After the photo's link, so it sits above it and stays tappable (U14). */}
+        <FavouriteButton
+          slug={item.slug}
+          name={item.name}
+          labels={{ save: dict.favourites.save, saved: dict.favourites.saved }}
+          variant="card"
+        />
       </div>
       <div className="flex flex-1 flex-col gap-1 border-t border-line-soft p-3 sm:p-4">
         <p className="text-xs font-medium tracking-wide text-accent-soft uppercase">

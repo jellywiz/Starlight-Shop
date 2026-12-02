@@ -24,6 +24,7 @@ import {
   type CatalogResult,
   type DeliveryCity,
   type ProductDetail,
+  type PublicImage,
 } from './types'
 
 /**
@@ -264,6 +265,37 @@ export const getRelatedProducts = cache(async function getRelatedProducts(
   })
 })
 
+/**
+ * The published pieces among a visitor's saved slugs (U14), in the order given. Unknown
+ * or unpublished slugs are simply missing from the result.
+ */
+export async function getProductsBySlugs(
+  slugs: readonly string[],
+  locale: Locale,
+): Promise<CatalogItem[]> {
+  if (slugs.length === 0) {
+    return []
+  }
+  return guard(async () => {
+    const payload = await getPayloadClient()
+    const result = await payload.find({
+      collection: 'products',
+      where: { and: [PUBLISHED, { slug: { in: [...slugs] } }] },
+      depth: 1,
+      limit: slugs.length,
+      pagination: false,
+      ...CATALOG_READ_ARGS,
+    })
+    const bySlug = new Map(
+      result.docs
+        .map((doc) => toCatalogItem(doc, locale))
+        .filter((item): item is CatalogItem => item !== null)
+        .map((item) => [item.slug, item]),
+    )
+    return slugs.map((slug) => bySlug.get(slug)).filter((item): item is CatalogItem => !!item)
+  })
+}
+
 /** Up to eight explicitly featured published products for the home page. */
 export const getFeaturedProducts = cache(async function getFeaturedProducts(
   locale: Locale,
@@ -282,6 +314,43 @@ export const getFeaturedProducts = cache(async function getFeaturedProducts(
     return result.docs
       .map((doc) => toCatalogItem(doc, locale))
       .filter((item): item is CatalogItem => item !== null)
+  })
+})
+
+/**
+ * A photo for each home-page category tile (U11): the cover of the newest available piece
+ * in the category (the newest unavailable one if none is available). Categories have no
+ * photo of their own, so the tiles follow the catalogue without any extra work for the
+ * owner. One small query per category, all at once; the home page is cached.
+ */
+export const getCategoryCovers = cache(async function getCategoryCovers(
+  slugs: string[],
+  locale: Locale,
+): Promise<Record<string, PublicImage>> {
+  return guard(async () => {
+    const payload = await getPayloadClient()
+    const results = await Promise.all(
+      slugs.map((slug) =>
+        payload.find({
+          collection: 'products',
+          where: { and: [PUBLISHED, { 'category.slug': { equals: slug } }] },
+          depth: 1,
+          limit: 1,
+          pagination: false,
+          sort: NEWEST,
+          ...CATALOG_READ_ARGS,
+        }),
+      ),
+    )
+    const covers: Record<string, PublicImage> = {}
+    results.forEach((result, index) => {
+      const doc = result.docs[0]
+      const cover = doc ? toCatalogItem(doc, locale)?.cover : null
+      if (cover) {
+        covers[slugs[index]] = cover
+      }
+    })
+    return covers
   })
 })
 

@@ -230,7 +230,8 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
       the delivery card (where it belongs); "Copy product link" became an icon button next to
       Enquire (same accessible name); the enquiry hint is one short line that says Enquire
       copies the link.
-- [ ] **U6 Share button on phones** (native share sheet). **Effort: S**
+- [x] **U6 Share button on phones** (native share sheet). **Effort: S**
+      _Done 2026-12-02:_ the icon beside Enquire opens the share sheet on phones and iPads; computers still copy.
 - [x] **U7 "How ordering works" strip** (pick → message → delivery). **Effort: S**
       _Done 2026-12-02:_ three steps on the home page (`HowToOrder.tsx`), in all three languages.
 - [ ] **U8 Product details fields** (material, length, colour, made to order). Needs a
@@ -244,16 +245,20 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
       languages (current one ticked; Escape / outside tap closes); the languages left the
       hamburger menu. Header icon buttons are 36 px on phones so everything fits at 390 px.
       Also closes P2-1.
-- [ ] **U11 Category tiles with a photo; plural category names** (names are owner content).
+- [x] **U11 Category tiles with a photo; plural category names** (names are owner content).
       **Effort: S**
+      _Done 2026-12-02:_ tiles show the newest available piece's cover; plural names are for the owner to edit in Categories.
 - [x] **U12 "New" badge, sold-out last and faded, stock badge only when unavailable.**
       **Effort: S**
       _Done 2026-12-02:_ "New" for 21 days, unavailable faded and last in every list except search results (decisions.md).
-- [ ] **U13 Second photo on hover** for desktop cards. **Effort: S**
-- [ ] **U14 Favourites list** with "send my list on Instagram". **Effort: M**
-- [ ] **U15 Polish:** one closing block instead of About + Enquire + footer repeats on the home
+- [x] **U13 Second photo on hover** for desktop cards. **Effort: S**
+      _Done 2026-12-02:_ mouse only; never loaded on touch screens.
+- [x] **U14 Favourites list** with "send my list on Instagram". **Effort: M**
+      _Done 2026-12-02:_ hearts on cards and product pages, Saved page, "Send my list on Instagram" (decisions.md).
+- [x] **U15 Polish:** one closing block instead of About + Enquire + footer repeats on the home
       page; shorter desktop search placeholder; bigger cards when there are few products.
       **Effort: S**
+      _Done 2026-12-02:_ one closing block, "Search pieces", bigger cards when there are few.
 
 ## Admin on iPad (review of 19 November 2026)
 
@@ -352,3 +357,4 @@ The admin already works there; these make it feel built for a finger and for her
 | 2026-12-02 | A8, A10 fix        | a24e142       | Thumbnails in the product list and Needs attention were broken on the live site (a narrowed photo read lost the storage folder); they now read the whole photo record. No migration                                                                                                                                                                                                             |
 | 2026-12-02 | P1-3               | b5dbfcc       | Nightly backup job removed (owner decision: not needed); manual `pnpm backup:live` unchanged. iPad check list `docs/ipad-check.md` kept                                                                                                                                                                                                                                                         |
 | 2026-12-02 | F1, F2, F4, U7, U12 | `5985700` | "/" and the home page served from the cache (3.7 s and ~1 s on the live site before); images in the order they are seen; "How ordering works"; "New" badge, unavailable pieces faded and last. No migration |
+| 2026-12-02 | U6, U11, U13, U14, U15 | (this commit) | Share sheet on phones; category tiles with a photo; second photo on hover; Saved pieces with "Send my list on Instagram"; one closing block, shorter search placeholder, bigger cards when few. No migration |

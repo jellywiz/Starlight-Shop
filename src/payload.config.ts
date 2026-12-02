@@ -19,6 +19,7 @@ import { Redirects } from '@/collections/Redirects'
 import { Users } from '@/collections/Users'
 import { catalogEndpoint } from '@/endpoints/catalog'
 import { deliveryCitiesEndpoint } from '@/endpoints/deliveryCities'
+import { favouritesEndpoint } from '@/endpoints/favourites'
 import { ShopSettings } from '@/globals/ShopSettings'
 import { payloadCkb } from '@/i18n/admin/payload-ckb'
 import { SCHEMA_NAME, withHandledConnectionFailure } from '@/lib/db'
@@ -80,7 +81,7 @@ export default buildConfig({
     fallbackLanguage: 'en',
     supportedLanguages: { en, ar, ckb: payloadCkb } as SupportedLanguages,
   },
-  endpoints: [catalogEndpoint, deliveryCitiesEndpoint],
+  endpoints: [catalogEndpoint, deliveryCitiesEndpoint, favouritesEndpoint],
   graphQL: {
     disable: true,
   },

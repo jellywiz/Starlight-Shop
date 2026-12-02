@@ -532,6 +532,28 @@ Netlify, and both are now handled:
   (catalogue in any sort, featured, "more from this category") shows it after the
   available ones. Search results keep pure relevance: someone typing a piece's exact name
   wants that piece. The product page still states availability either way.
+- **Saved pieces (favourites)** (2026-12-02, U14). A heart on every card and product
+  page saves the piece in this browser only (localStorage `sl-favourites`, up to 50
+  slugs, newest first): no account, no cookie, nothing about the visitor on the server.
+  The Saved page (`/<locale>/favourites`, not indexed) asks `GET /api/favourites` for the
+  pieces' current details, so prices and availability are always today's and unpublished
+  pieces drop out. "Send my list on Instagram" copies a short message (names and links)
+  and opens the profile, the same way "Enquire on Instagram" works for one piece. Listed
+  in the menu and footer as "Saved"; still no cart, checkout or account.
+- **Share on phones** (2026-12-02, U6). The small icon next to "Enquire on Instagram"
+  opens the device's share sheet on touch screens that have one (phones, iPads), and
+  copies the link on computers, as before (a computer's share menu is less useful than a
+  copied link).
+- **Category tiles with a photo** (2026-12-02, U11). Categories have no photo field; a
+  tile shows the cover of the newest available piece in that category instead, so it
+  stays current with no extra work and no migration. Plural category names are owner
+  content (Categories in the admin).
+- **Second photo on hover** (2026-12-02, U13). With a mouse only: touch screens neither
+  display nor download it (`display: none` keeps lazy images from loading).
+- **Home page ending and smaller polish** (2026-12-02, U15). About and "Message us on
+  Instagram" are one closing block (the footer already repeats the note and links); the
+  header search says "Search pieces" (the long wording was cut off); with three or fewer
+  pieces, home/related grids use bigger cards instead of a row with empty columns.
 - **"How ordering works" on the home page** (2026-12-02). Three steps (choose a piece,
   message us on Instagram, we deliver), written to match the real buttons, so a first
   visit knows the order happens in an Instagram message and that the link is copied for

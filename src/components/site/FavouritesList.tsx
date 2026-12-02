@@ -1,0 +1,159 @@
+'use client'
+
+import Link from 'next/link'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+
+import type { Locale } from '@/i18n/config'
+import type { Dictionary } from '@/i18n/dictionary'
+import type { CatalogItem } from '@/lib/catalog/types'
+import { readFavourites, serverFavourites, subscribeFavourites } from '@/lib/site/favourites'
+
+import { EnquireLink } from './EnquireLink'
+import { ProductGrid } from './ProductGrid'
+import { GridSkeleton } from './Skeleton'
+
+const COLUMNS = 'md:grid-cols-3 xl:grid-cols-4'
+
+type Loaded =
+  { state: 'loading' } | { state: 'failed' } | { state: 'ready'; key: string; items: CatalogItem[] }
+
+/**
+ * The Saved page body (U14): the pieces saved in this browser with their current price
+ * and availability, and one button that copies the list (names and links) and opens the
+ * shop's Instagram, like "Enquire on Instagram" does for one piece.
+ */
+export function FavouritesList({
+  locale,
+  dict,
+  instagramUrl,
+  productBase,
+}: {
+  locale: Locale
+  dict: Dictionary
+  instagramUrl: string
+  /** The canonical address of this language's product pages, without a trailing slash. */
+  productBase: string
+}) {
+  const slugs = useSyncExternalStore(subscribeFavourites, readFavourites, serverFavourites)
+  // Hydrated yet? The server (and the first render) cannot know what this browser saved.
+  const hydrated = useSyncExternalStore(
+    subscribeFavourites,
+    () => true,
+    () => false,
+  )
+  const key = slugs.join(',')
+  const [loaded, setLoaded] = useState<Loaded>({ state: 'loading' })
+  const [attempt, setAttempt] = useState(0)
+
+  const load = useCallback(
+    async (signal: AbortSignal) => {
+      const params = new URLSearchParams({ locale, slugs: key })
+      const response = await fetch(`/api/favourites?${params}`, { signal })
+      if (!response.ok) {
+        throw new Error(`favourites ${response.status}`)
+      }
+      const body = (await response.json()) as { items: CatalogItem[] }
+      return body.items
+    },
+    [key, locale],
+  )
+
+  useEffect(() => {
+    if (!hydrated || key === '') {
+      return
+    }
+    const abort = new AbortController()
+    load(abort.signal).then(
+      (items) => setLoaded({ state: 'ready', key, items }),
+      () => {
+        if (!abort.signal.aborted) {
+          setLoaded({ state: 'failed' })
+        }
+      },
+    )
+    return () => abort.abort()
+  }, [hydrated, key, load, attempt])
+
+  if (!hydrated) {
+    return <GridSkeleton count={2} columns={COLUMNS} />
+  }
+
+  if (key === '') {
+    return (
+      <div className="card flex flex-col items-start gap-4 p-6 sm:p-8">
+        <p className="text-ink-soft">{dict.favourites.empty}</p>
+        <Link href={`/${locale}/products`} className="btn-primary px-5 py-2.5">
+          {dict.favourites.browse}
+        </Link>
+      </div>
+    )
+  }
+
+  if (loaded.state === 'failed') {
+    return (
+      <div role="alert" className="card flex flex-col items-start gap-4 p-6 sm:p-8">
+        <p className="text-ink-soft">{dict.favourites.failed}</p>
+        <button
+          type="button"
+          className="btn-secondary px-5 py-2.5"
+          onClick={() => {
+            setLoaded({ state: 'loading' })
+            setAttempt((n) => n + 1)
+          }}
+        >
+          {dict.favourites.retry}
+        </button>
+      </div>
+    )
+  }
+
+  // While a removal reloads the list, keep showing what is known minus the removed piece.
+  const items =
+    loaded.state === 'ready'
+      ? loaded.key === key
+        ? loaded.items
+        : loaded.items.filter((item) => slugs.includes(item.slug))
+      : null
+  if (items === null) {
+    return (
+      <div aria-busy="true">
+        <p className="sr-only" role="status">
+          {dict.favourites.loading}
+        </p>
+        <GridSkeleton count={Math.min(slugs.length, 4)} columns={COLUMNS} />
+      </div>
+    )
+  }
+  if (items.length === 0) {
+    return (
+      <div className="card flex flex-col items-start gap-4 p-6 sm:p-8">
+        <p className="text-ink-soft">{dict.favourites.empty}</p>
+        <Link href={`/${locale}/products`} className="btn-primary px-5 py-2.5">
+          {dict.favourites.browse}
+        </Link>
+      </div>
+    )
+  }
+
+  const message = [
+    dict.favourites.listIntro,
+    ...items.map((item) => `• ${item.name}: ${productBase}/${encodeURIComponent(item.slug)}`),
+  ].join('\n')
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="self-start">
+        <EnquireLink
+          href={instagramUrl}
+          label={dict.favourites.send}
+          copyValue={message}
+          copiedLabel={dict.favourites.sendCopied}
+          opensInNewTab={dict.common.opensInNewTab}
+          className="btn-instagram px-6 py-3 text-base"
+          toastPlacement="below"
+        />
+      </div>
+      <ProductGrid items={items} locale={locale} dict={dict} />
+    </div>
+  )
+}

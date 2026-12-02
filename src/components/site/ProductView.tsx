@@ -4,6 +4,7 @@ import { AvailabilityBadge } from '@/components/site/AvailabilityBadge'
 import { CopyButton } from '@/components/site/CopyButton'
 import { DeliveryFees } from '@/components/site/DeliveryFees'
 import { EnquireLink } from '@/components/site/EnquireLink'
+import { FavouriteButton } from '@/components/site/FavouriteButton'
 import { Price } from '@/components/site/Price'
 import { ProductGallery } from '@/components/site/ProductGallery'
 import { SparkleIcon } from '@/components/site/Sparkles'
@@ -121,8 +122,8 @@ export function ProductView({
             <Price amount={product.priceIqd} dict={dict} className="text-3xl text-heading" />
             <AvailabilityBadge available={product.isAvailable} dict={dict} />
           </div>
-          {/* One action, one short line: the main button copies the link itself, so copying
-              by hand is a small secondary icon. */}
+          {/* One action, one short line: the main button copies the link itself, so sharing
+              (or, without a share sheet, copying) is a small secondary icon. */}
           <div id="product-actions" className="flex flex-col gap-2">
             <div className="flex items-start gap-3">
               <EnquireLink
@@ -141,6 +142,13 @@ export function ProductView({
                 failedLabel={dict.product.copyFailed}
                 className="btn-secondary h-12 w-12 p-0"
                 iconOnly
+                share={{ label: dict.product.share, title: product.name }}
+              />
+              <FavouriteButton
+                slug={product.slug}
+                name={product.name}
+                labels={{ save: dict.favourites.save, saved: dict.favourites.saved }}
+                variant="page"
               />
             </div>
             <p className="text-xs text-ink-soft">{dict.product.enquiryHint}</p>

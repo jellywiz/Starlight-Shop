@@ -15,6 +15,7 @@ describe('isDroppablePath', () => {
     expect(isDroppablePath('/start/home')).toBe(true)
     expect(isDroppablePath('/en')).toBe(true)
     expect(isDroppablePath('/ckb/city/12')).toBe(true)
+    expect(isDroppablePath('/ar/favourites')).toBe(true)
   })
 
   it('rejects everything else', () => {

@@ -68,6 +68,14 @@ in its draft). Edits saved as a draft but not yet published stay private.
 (with what each still needs), published products with unpublished changes, pieces shown as
 Unavailable (with an Available switch beside each) and the latest edits.
 
+**Category pictures on the home page.** Each category tile shows the cover photo of the
+newest available piece in it; to change the picture, publish a newer piece or change that
+piece's first photo. Rename categories (for example to plural names) in Categories.
+
+**Saved pieces.** Visitors can save pieces with the heart and send you the whole list on
+Instagram: you receive a message starting "Hello, I am interested in these pieces:" with
+the names and links. Nothing about the visitor is stored on the site.
+
 **"New" and "Unavailable" on the site.** A product shows **New** on its photo for three
 weeks after it is first published; nothing to do. An unavailable product stays on the
 site, faded and labelled "Unavailable", after all available pieces in every list.

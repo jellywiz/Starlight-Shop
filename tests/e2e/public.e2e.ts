@@ -63,11 +63,26 @@ test.describe('public catalogue journeys (A01, A07, A10, A11, A22, A24)', () => 
     }
     expect(await enquire.count()).toBeGreaterThan(0)
 
-    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-    await page.getByRole('button', { name: 'Copy product link' }).click()
-    await expect(page.getByRole('button', { name: 'Link copied' })).toBeVisible()
-    const copied = await page.evaluate(() => navigator.clipboard.readText())
-    expect(copied).toBe(`http://localhost:3000/en/products/${SAMPLE_SLUG}`)
+    // Touch screens with a share sheet share the link (U6); computers copy it.
+    const shareButton = page.getByRole('button', { name: 'Share this piece' })
+    if (await shareButton.count()) {
+      await page.evaluate(() => {
+        const w = window as unknown as { shared?: ShareData }
+        navigator.share = async (data?: ShareData) => {
+          w.shared = data
+        }
+      })
+      await shareButton.click()
+      const shared = await page.evaluate(() => (window as unknown as { shared?: ShareData }).shared)
+      expect(shared?.url).toBe(`http://localhost:3000/en/products/${SAMPLE_SLUG}`)
+      expect(shared?.title).toBe('Sample star necklace')
+    } else {
+      await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+      await page.getByRole('button', { name: 'Copy product link' }).click()
+      await expect(page.getByRole('button', { name: 'Link copied' })).toBeVisible()
+      const copied = await page.evaluate(() => navigator.clipboard.readText())
+      expect(copied).toBe(`http://localhost:3000/en/products/${SAMPLE_SLUG}`)
+    }
 
     // Delivery fees can be checked inline without leaving the product page, and never
     // alter the product price or compute an order total.
@@ -172,7 +187,8 @@ test.describe('public catalogue journeys (A01, A07, A10, A11, A22, A24)', () => 
     const placeholders = page.getByRole('group', { name: 'The photo could not be loaded' })
     await expect(placeholders.first()).toBeVisible()
     expect(await placeholders.count()).toBeGreaterThan(0)
-    await expect(page.locator('article img')).toHaveCount(0)
+    // (Hover photos, U13, are not counted: touch screens never request them.)
+    await expect(page.locator('article img:not(.card-hover-photo *)')).toHaveCount(0)
     // The card is still a working link to the product.
     await expect(
       cards.first().getByRole('link', { name: /necklace|earrings|bracelet/i }),
@@ -182,7 +198,7 @@ test.describe('public catalogue journeys (A01, A07, A10, A11, A22, A24)', () => 
     await page.unroute('**/api/media/file/**')
     const first = placeholders.first()
     await first.getByRole('button', { name: 'Try again' }).click()
-    const img = cards.first().locator('img:not([data-placeholder])')
+    const img = cards.first().locator('img:not([data-placeholder]):not(.card-hover-photo *)')
     await expect(img).toHaveCount(1)
     await expect(img).toHaveJSProperty('complete', true)
     expect(await img.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
@@ -284,6 +300,92 @@ test.describe('public catalogue journeys (A01, A07, A10, A11, A22, A24)', () => 
     const howTo = page.getByRole('region', { name: 'How ordering works' })
     await expect(howTo.getByRole('listitem')).toHaveCount(3)
     await expect(howTo).toContainText('Message us on Instagram')
+  })
+
+  test('a heart saves pieces to the Saved page, which sends the list to Instagram (U14)', async ({
+    page,
+    context,
+  }) => {
+    await page.goto(`/en/products/${SAMPLE_SLUG}`, { waitUntil: 'networkidle' })
+    const name = (await page.getByRole('heading', { level: 1 }).textContent())?.trim() ?? ''
+    const heart = page.locator('#product-actions').getByTestId('favourite-button')
+    await expect(heart).toHaveAttribute('aria-pressed', 'false')
+    await heart.click()
+    await expect(heart).toHaveAttribute('aria-pressed', 'true')
+
+    // Save a second piece from a catalogue card.
+    await page.goto('/en/products', { waitUntil: 'networkidle' })
+    const otherCard = page
+      .locator('article.product-card')
+      .filter({ hasNot: page.getByRole('link', { name, exact: true }) })
+      .first()
+    const otherName = (await otherCard.getByRole('heading').textContent())?.trim() ?? ''
+    await otherCard.getByTestId('favourite-button').click()
+    await expect(otherCard.getByTestId('favourite-button')).toHaveAttribute('aria-pressed', 'true')
+
+    await page.goto('/en/favourites')
+    await expect(page.getByRole('heading', { level: 1, name: 'Saved pieces' })).toBeVisible()
+    const saved = page.locator('article.product-card')
+    await expect(saved).toHaveCount(2)
+    // Newest saved first.
+    await expect(saved.nth(0)).toContainText(otherName)
+    await expect(saved.nth(1)).toContainText(name)
+
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    const popup = page.waitForEvent('popup')
+    await page.getByRole('link', { name: /Send my list on Instagram/ }).click()
+    await (await popup).close()
+    await expect(page.getByTestId('enquire-copied')).toContainText('Your list is copied')
+    const copied = await page.evaluate(() => navigator.clipboard.readText())
+    expect(copied).toContain('I am interested in these pieces')
+    expect(copied).toContain(`/en/products/${SAMPLE_SLUG}`)
+    expect(copied).toContain(otherName)
+
+    // Removing one from the Saved page takes it off the list at once.
+    await saved.nth(0).getByTestId('favourite-button').click()
+    await expect(saved).toHaveCount(1)
+    await page.reload()
+    await expect(page.locator('article.product-card')).toHaveCount(1)
+    await saved.nth(0).getByTestId('favourite-button').click()
+    await expect(page.getByText('Nothing saved yet.')).toBeVisible()
+  })
+
+  test('category tiles carry a photo; the home page ends with one closing block (U11, U15)', async ({
+    page,
+  }) => {
+    await page.goto('/en')
+    const tiles = page.locator('.category-tile')
+    await expect(tiles.first()).toBeVisible()
+    await expect(tiles.first().locator('.category-tile__photo img').last()).toHaveJSProperty(
+      'complete',
+      true,
+    )
+    // About and the Instagram button share one block; no second "Enquire" card.
+    const about = page.getByRole('region', { name: 'About Starlight Jewellery' })
+    await expect(about.getByRole('link', { name: /Message us on Instagram/ })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Enquire on Instagram' })).toHaveCount(0)
+    // With a mouse, the second photo fades in over a card (U13); touch screens never load it.
+    await page.goto('/en/products')
+    const withSecond = page
+      .locator('article.product-card')
+      .filter({ has: page.locator('.card-hover-photo') })
+      .first()
+    const second = withSecond.locator('.card-hover-photo')
+    const hasMouse = await page.evaluate(
+      () => matchMedia('(hover: hover) and (pointer: fine)').matches,
+    )
+    if (hasMouse) {
+      await expect(second).toHaveCSS('opacity', '0')
+      await withSecond.hover()
+      await expect(second).toHaveCSS('opacity', '1')
+    } else {
+      await expect(second).toHaveCSS('display', 'none')
+    }
+    // The header search has a short placeholder.
+    await expect(page.locator('header input[type="search"]').first()).toHaveAttribute(
+      'placeholder',
+      'Search pieces',
+    )
   })
 
   test('every tap answers at once: placeholders, a busy dot and bar, a spinner on the card', async ({
