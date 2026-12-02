@@ -9,6 +9,7 @@ import { revalidateAfterChange, revalidateAfterDelete } from '@/hooks/revalidate
 import { SIMPLE_DOCUMENT_VIEW } from '@/lib/admin'
 import { MAX_IQD, isValidIqd } from '@/lib/catalog/dinar'
 import { validateSlug } from '@/lib/slug'
+import { productQuickSwitchEndpoint } from '@/endpoints/productQuickSwitch'
 
 /**
  * Internal (derived) fields are readable by the owner and by the server-side catalog
@@ -32,7 +33,7 @@ export const Products: CollectionConfig = {
     ...SIMPLE_DOCUMENT_VIEW,
     group: adminLabel('group.catalog'),
     useAsTitle: 'adminTitle',
-    defaultColumns: ['adminTitle', 'priceIqd', '_status', 'isAvailable', 'category'],
+    defaultColumns: ['adminTitle', 'priceIqd', '_status', 'isAvailable', 'featured', 'category'],
     listSearchableFields: ['adminTitle'],
     description: adminLabel('products.help'),
     preview: (doc) => {
@@ -56,6 +57,8 @@ export const Products: CollectionConfig = {
     maxPerDoc: 10,
   },
   defaultSort: '-updatedAt',
+  // One-tap Available / Featured from the list (A9, src/endpoints/productQuickSwitch.ts).
+  endpoints: [productQuickSwitchEndpoint],
   hooks: {
     beforeValidate: [productBeforeValidate],
     beforeChange: [productBeforeChange],
@@ -156,7 +159,7 @@ export const Products: CollectionConfig = {
           defaultValue: false,
           admin: {
             description: adminLabel('products.available.help'),
-            components: { Cell: '@/components/admin/BadgeCells#AvailableCell' },
+            components: { Cell: '@/components/admin/QuickSwitchCell#AvailableSwitchCell' },
           },
         },
         {
@@ -166,7 +169,7 @@ export const Products: CollectionConfig = {
           defaultValue: false,
           admin: {
             description: adminLabel('products.featured.help'),
-            components: { Cell: '@/components/admin/BadgeCells#FeaturedCell' },
+            components: { Cell: '@/components/admin/QuickSwitchCell#FeaturedSwitchCell' },
           },
         },
       ],

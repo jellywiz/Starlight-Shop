@@ -382,6 +382,81 @@ test.describe('admin journeys (A02, A05, A15, A21)', () => {
     await expect(page.locator('.sl-checklist')).not.toContainText('add at least one photo')
   })
 
+  test('Available and Featured switch with one tap; the home lists what needs attention (A9, A10)', async ({
+    page,
+  }, testInfo) => {
+    await login(page)
+    const headers = { Origin: new URL(page.url()).origin }
+    const name = `Quick switch ${testInfo.project.name}`
+    await removeDocuments(page, 'products', `where[name.en][equals]=${encodeURIComponent(name)}`)
+    const first = async (collection: string) =>
+      (await (await page.request.get(`/api/${collection}?limit=1&depth=0`, { headers })).json())
+        .docs[0].id as number
+    const created = await page.request.post('/api/products', {
+      headers,
+      data: {
+        name: { ckb: `${name} ckb`, ar: `${name} ar`, en: name },
+        description: { ckb: 'وەسف', ar: 'وصف', en: 'Description' },
+        category: await first('categories'),
+        photos: [await first('media')],
+        priceIqd: 15000,
+        isAvailable: true,
+        featured: false,
+        _status: 'published',
+      },
+    })
+    expect(created.ok()).toBe(true)
+    const id = (await created.json()).doc.id as number
+    const live = async () =>
+      (await (await page.request.get(`/api/products/${id}?depth=0`, { headers })).json()) as {
+        isAvailable: boolean
+        featured: boolean
+      }
+    const switched = () =>
+      page.waitForResponse(
+        (r) =>
+          r.request().method() === 'POST' && r.url().includes(`/api/products/${id}/quick-switch`),
+      )
+
+    // A9: tap Available in the list; the site changes at once.
+    await page.goto(`/admin/collections/products?search=${encodeURIComponent(name)}`)
+    const available = page.getByRole('switch', {
+      name: new RegExp(`^Available on the site: ${name}`),
+    })
+    await expect(available).toHaveAttribute('aria-checked', 'true')
+    let response = switched()
+    await available.click()
+    expect((await response).ok()).toBe(true)
+    await expect(available).toHaveAttribute('aria-checked', 'false')
+    await expect(available).toHaveText('Unavailable')
+    expect((await live()).isAvailable).toBe(false)
+
+    const featured = page.getByRole('switch', {
+      name: new RegExp(`^Featured on the home page: ${name}`),
+    })
+    response = switched()
+    await featured.click()
+    expect((await response).ok()).toBe(true)
+    await expect(featured).toHaveAttribute('aria-checked', 'true')
+    expect((await live()).featured).toBe(true)
+
+    // A10: the home lists it under "Shown as Unavailable", with the switch beside it.
+    await page.goto('/admin')
+    const attention = page.locator('.sl-attention')
+    await expect(attention.getByRole('heading', { name: 'Needs attention' })).toBeVisible()
+    const group = attention.locator('.sl-attention__group', { hasText: 'Shown as Unavailable' })
+    await expect(group.getByRole('link', { name: new RegExp(name) })).toBeVisible()
+    const again = group.getByRole('switch', { name: new RegExp(`^Available on the site: ${name}`) })
+    response = switched()
+    await again.click()
+    expect((await response).ok()).toBe(true)
+    await expect(again).toHaveAttribute('aria-checked', 'true')
+    expect((await live()).isAvailable).toBe(true)
+    await expect(attention.getByRole('heading', { name: 'Recently edited' })).toBeVisible()
+
+    await removeDocuments(page, 'products', `where[name.en][equals]=${encodeURIComponent(name)}`)
+  })
+
   test('the admin switches to Kurdish and Arabic, right to left, and lists show readable badges (A1, A14)', async ({
     page,
   }) => {

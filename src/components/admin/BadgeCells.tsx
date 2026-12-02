@@ -15,30 +15,24 @@ function Badge({ tone, label }: { tone: 'good' | 'muted' | 'accent'; label: stri
 
 function badgeCell(
   yes: { key: AdminKey; tone: 'good' | 'accent' },
-  no: { key: AdminKey; tone: 'muted' } | null,
+  no: { key: AdminKey; tone: 'muted' },
 ) {
   function Cell({ cellData }: Props) {
     const { t } = useAdminText()
     if (cellData === true) {
       return <Badge tone={yes.tone} label={t(yes.key)} />
     }
-    return no ? <Badge tone={no.tone} label={t(no.key)} /> : <span aria-hidden="true">—</span>
+    return <Badge tone={no.tone} label={t(no.key)} />
   }
   return Cell
 }
 
 /**
- * List-view cells for yes/no fields, so lists read "Available / Unavailable" and
- * "Active / Hidden" instead of Payload's raw true / false (A1, docs/improvements.md).
+ * List-view cells for yes/no fields, so lists read "Active / Hidden" instead of Payload's
+ * raw true / false (A1, docs/improvements.md). Products' Available and Featured are
+ * one-tap switches instead (QuickSwitchCell.tsx, A9).
  */
-export const AvailableCell = badgeCell(
-  { key: 'products.badge.available', tone: 'good' },
-  { key: 'products.badge.unavailable', tone: 'muted' },
-)
-
 export const ActiveCell = badgeCell(
   { key: 'common.active', tone: 'good' },
   { key: 'common.hidden', tone: 'muted' },
 )
-
-export const FeaturedCell = badgeCell({ key: 'products.badge.featured', tone: 'accent' }, null)

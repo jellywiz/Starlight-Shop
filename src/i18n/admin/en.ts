@@ -183,6 +183,41 @@ export const en = {
   'media.card.noDescription': 'No description',
   'media.preview.label': 'Photo',
 
+  // ----- One-tap switches in the products list (src/components/admin/QuickSwitchCell.tsx)
+  'quick.availableLabel': 'Available on the site: {name}',
+  'quick.featuredLabel': 'Featured on the home page: {name}',
+  'quick.notFeatured': 'Not featured',
+  'quick.savedDraft': 'Saved in the draft. It shows on the site once the product is published.',
+  'quick.failed': 'Not saved. Check the connection and try again.',
+
+  // ----- Needs attention on the admin home (src/components/admin/NeedsAttention.tsx)
+  'attention.title': 'Needs attention',
+  'attention.allClear': 'Nothing needs attention: every product is published and available.',
+  'attention.drafts': 'Not published',
+  'attention.draftsCount_one': '{count} product',
+  'attention.draftsCount_other': '{count} products',
+  'attention.unavailable': 'Shown as Unavailable',
+  'attention.unavailableCount_one': '{count} product',
+  'attention.unavailableCount_other': '{count} products',
+  'attention.recent': 'Recently edited',
+  'attention.notOnSite': 'Not on the site yet',
+  'attention.liveWithChanges': 'On the site, with unpublished changes',
+  'attention.needs': 'needs: {items}',
+  'attention.ready': 'ready to publish',
+  'attention.published': 'Published',
+  'attention.draft': 'Draft',
+  'attention.seeAll': 'See all',
+  'attention.allProducts': 'All products',
+
+  // ----- How long ago (admin home)
+  'time.justNow': 'just now',
+  'time.minutesAgo_one': '{count} minute ago',
+  'time.minutesAgo_other': '{count} minutes ago',
+  'time.hoursAgo_one': '{count} hour ago',
+  'time.hoursAgo_other': '{count} hours ago',
+  'time.daysAgo_one': 'yesterday',
+  'time.daysAgo_other': '{count} days ago',
+
   // ----- Product photo grid (src/components/admin/PhotoGrid.tsx) and list thumbnails
   'photos.none': 'No photo',
   'photos.missing': 'Photo not found',

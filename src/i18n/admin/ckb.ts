@@ -179,6 +179,43 @@ export const ckb: AdminDictionary = {
   'media.card.noDescription': 'بێ وەسف',
   'media.preview.label': 'وێنە',
 
+  // ----- One-tap switches in the products list (src/components/admin/QuickSwitchCell.tsx)
+  'quick.availableLabel': 'بەردەستە لە ماڵپەڕەکە: {name}',
+  'quick.featuredLabel': 'دیارکراوە لە پەڕەی سەرەکی: {name}',
+  'quick.notFeatured': 'دیارنەکراو',
+  'quick.savedDraft':
+    'لە ڕەشنووسەکەدا پاشەکەوت کرا. دوای بڵاوکردنەوەی بەرهەمەکە لە ماڵپەڕەکە دەردەکەوێت.',
+  'quick.failed': 'پاشەکەوت نەکرا. پەیوەندییەکە بپشکنە و دووبارە هەوڵ بدەرەوە.',
+
+  // ----- Needs attention on the admin home (src/components/admin/NeedsAttention.tsx)
+  'attention.title': 'پێویستی بە سەرنجە',
+  'attention.allClear':
+    'هیچ شتێک پێویستی بە سەرنج نییە: هەموو بەرهەمەکان بڵاوکراونەتەوە و بەردەستن.',
+  'attention.drafts': 'بڵاونەکراوە',
+  'attention.draftsCount_one': '{count} بەرهەم',
+  'attention.draftsCount_other': '{count} بەرهەم',
+  'attention.unavailable': 'وەک بەردەست نییە پیشان دراوە',
+  'attention.unavailableCount_one': '{count} بەرهەم',
+  'attention.unavailableCount_other': '{count} بەرهەم',
+  'attention.recent': 'دوایین دەستکارییەکان',
+  'attention.notOnSite': 'هێشتا لە ماڵپەڕەکەدا نییە',
+  'attention.liveWithChanges': 'لە ماڵپەڕەکەدایە، لەگەڵ گۆڕانکاریی بڵاونەکراوە',
+  'attention.needs': 'پێویستی بە: {items}',
+  'attention.ready': 'ئامادەیە بۆ بڵاوکردنەوە',
+  'attention.published': 'بڵاوکراوە',
+  'attention.draft': 'ڕەشنووس',
+  'attention.seeAll': 'بینینی هەموو',
+  'attention.allProducts': 'هەموو بەرهەمەکان',
+
+  // ----- How long ago (admin home)
+  'time.justNow': 'ئێستا',
+  'time.minutesAgo_one': '{count} خولەک لەمەوبەر',
+  'time.minutesAgo_other': '{count} خولەک لەمەوبەر',
+  'time.hoursAgo_one': '{count} کاتژمێر لەمەوبەر',
+  'time.hoursAgo_other': '{count} کاتژمێر لەمەوبەر',
+  'time.daysAgo_one': 'دوێنێ',
+  'time.daysAgo_other': '{count} ڕۆژ لەمەوبەر',
+
   // ----- Product photo grid (src/components/admin/PhotoGrid.tsx) and list thumbnails
   'photos.none': 'وێنە نییە',
   'photos.missing': 'وێنەکە نەدۆزرایەوە',

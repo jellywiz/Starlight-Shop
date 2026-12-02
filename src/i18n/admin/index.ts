@@ -50,7 +50,7 @@ export function adminText(lang: AdminLanguage, key: AdminKey, vars?: Vars): stri
   return fill(DICTIONARIES[lang][key] ?? en[key], vars)
 }
 
-type CountedKey = {
+export type CountedKey = {
   [K in AdminKey]: K extends `${infer Base}_one`
     ? `${Base}_other` extends AdminKey
       ? Base

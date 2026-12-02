@@ -29,7 +29,9 @@ export function adminThumb(media: MediaLike | null | undefined): AdminThumb | nu
       return { src: size.url, width: size.width ?? null, height: size.height ?? null }
     }
   }
-  return media.url ? { src: media.url, width: media.width ?? null, height: media.height ?? null } : null
+  return media.url
+    ? { src: media.url, width: media.width ?? null, height: media.height ?? null }
+    : null
 }
 
 /** The id of a relationship value as the admin holds it: a bare id or a populated document. */

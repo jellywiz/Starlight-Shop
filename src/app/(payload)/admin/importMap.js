@@ -2,8 +2,8 @@ import { PublishChecklist as PublishChecklist_836f2d0338a8704d6c480eb5ebb465be }
 import { PhotoGrid as PhotoGrid_41c42b7326d8fd3ca2e53dff9e0e0792 } from '@/components/admin/PhotoGrid'
 import { PriceIqdCell as PriceIqdCell_1aaec7e750ec8631e83fadcb37e798bf } from '@/components/admin/PriceIqdCell'
 import { PriceIqdField as PriceIqdField_41e41064ad91e5adf463da783a1e9727 } from '@/components/admin/PriceIqdField'
-import { AvailableCell as AvailableCell_bb0038e2acbf6841e70f210b21d59171 } from '@/components/admin/BadgeCells'
-import { FeaturedCell as FeaturedCell_bb0038e2acbf6841e70f210b21d59171 } from '@/components/admin/BadgeCells'
+import { AvailableSwitchCell as AvailableSwitchCell_d988edceb8550dd724012d8d3c31d75b } from '@/components/admin/QuickSwitchCell'
+import { FeaturedSwitchCell as FeaturedSwitchCell_d988edceb8550dd724012d8d3c31d75b } from '@/components/admin/QuickSwitchCell'
 import { ProductTitleCell as ProductTitleCell_62070cda0ca3ef86eebbe0bd47d8ba85 } from '@/components/admin/ProductTitleCell'
 import { ActiveCell as ActiveCell_bb0038e2acbf6841e70f210b21d59171 } from '@/components/admin/BadgeCells'
 import { FeeIqdCell as FeeIqdCell_78c60ecc295f8cc40552bc098790780c } from '@/components/admin/FeeIqdCell'
@@ -23,8 +23,8 @@ export const importMap = {
   "@/components/admin/PhotoGrid#PhotoGrid": PhotoGrid_41c42b7326d8fd3ca2e53dff9e0e0792,
   "@/components/admin/PriceIqdCell#PriceIqdCell": PriceIqdCell_1aaec7e750ec8631e83fadcb37e798bf,
   "@/components/admin/PriceIqdField#PriceIqdField": PriceIqdField_41e41064ad91e5adf463da783a1e9727,
-  "@/components/admin/BadgeCells#AvailableCell": AvailableCell_bb0038e2acbf6841e70f210b21d59171,
-  "@/components/admin/BadgeCells#FeaturedCell": FeaturedCell_bb0038e2acbf6841e70f210b21d59171,
+  "@/components/admin/QuickSwitchCell#AvailableSwitchCell": AvailableSwitchCell_d988edceb8550dd724012d8d3c31d75b,
+  "@/components/admin/QuickSwitchCell#FeaturedSwitchCell": FeaturedSwitchCell_d988edceb8550dd724012d8d3c31d75b,
   "@/components/admin/ProductTitleCell#ProductTitleCell": ProductTitleCell_62070cda0ca3ef86eebbe0bd47d8ba85,
   "@/components/admin/BadgeCells#ActiveCell": ActiveCell_bb0038e2acbf6841e70f210b21d59171,
   "@/components/admin/FeeIqdCell#FeeIqdCell": FeeIqdCell_78c60ecc295f8cc40552bc098790780c,

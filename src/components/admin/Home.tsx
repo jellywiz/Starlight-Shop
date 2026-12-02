@@ -16,6 +16,7 @@ import {
   StarIcon,
   TagIcon,
 } from './icons'
+import { NeedsAttention } from './NeedsAttention'
 
 /**
  * The admin home (replaces Payload's dashboard): what the owner does most, as large
@@ -133,6 +134,8 @@ export async function Home(props: AdminViewServerProps) {
           <ArrowIcon className="sl-tile__arrow" />
         </a>
       </div>
+
+      <NeedsAttention payload={payload} lang={lang} admin={admin} />
 
       <section className="sl-home__tips" aria-label={t('home.tipsAria')}>
         <h2 className="sl-home__tips-title">{t('home.tipsTitle')}</h2>

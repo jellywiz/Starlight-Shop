@@ -59,6 +59,14 @@ skipped by the tile.
 
 **Change a price or availability.** Open the product, change the value, then Publish. Save
 Draft alone does not change the public page. A fresh page load shows the new value.
+Availability and Featured are quicker from the Products list: tap the **Available /
+Unavailable** or **Featured / Not featured** switch on the product's row and it changes on
+the site at once, no Publish needed (for a product that is not published yet it is saved
+in its draft). Edits saved as a draft but not yet published stay private.
+
+**Needs attention.** The admin home lists what is waiting: products not published yet
+(with what each still needs), published products with unpublished changes, pieces shown as
+Unavailable (with an Available switch beside each) and the latest edits.
 
 **Hide a product.** Use the ⋮ menu → Unpublish. Unavailable products stay visible with an
 "Unavailable" label; only Unpublish removes a product from the site. Deleting is possible

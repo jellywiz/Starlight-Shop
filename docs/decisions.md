@@ -496,6 +496,18 @@ Netlify, and both are now handled:
   unchanged: every product still has its three names on one form. When Payload is upgraded,
   new built-in words show in English until added to `payload-ckb.ts` (`pnpm typecheck` lists
   them).
+- **One-tap Available and Featured keep unpublished edits private** (2026-11-29). The
+  switches in the products list and on the admin home (`POST /api/products/:id/quick-switch`,
+  owner only, `src/lib/quick-switch.ts`) change a published product on the site at once, and
+  an unpublished one in its draft only. When a published product also has a saved,
+  unpublished draft, Payload would publish that draft together with the switch; instead the
+  live version is saved again with only the switch changed, then the draft is saved on top
+  with the switch too, in one transaction, so pending edits stay private and are not lost.
+- **"Needs attention" on the admin home** (2026-11-29). Lists the products whose latest save
+  is not published (new pieces with what they still need, and live pieces with unpublished
+  changes), the pieces shown as Unavailable (each with the Available switch) and the latest
+  edits, five per group with "See all". Products missing photos are covered by the first
+  group: a product cannot be published without one.
 - **Sign-in is throttled per network, not per account** (2026-11-19). Payload's lockout
   counted failures per account, so anyone who knew the owner's email could keep her locked
   out. Now every sign-in attempt is counted per network: a keyed hash of the client IP

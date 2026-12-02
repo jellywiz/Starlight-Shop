@@ -280,9 +280,16 @@ The admin already works there; these make it feel built for a finger and for her
       the drawer; search covers descriptions and file names.
 - [x] **A8 Thumbnail in the product list.** _Done 2026-11-29:_ each product shows its cover
       photo before its title (`ProductTitleCell`).
-- [ ] **A9 One-tap Available / Featured switches in the product list.** **Effort: M**
-- [ ] **A10 "Needs attention" on the admin home** (drafts, missing photos, unavailable,
-      recently edited). **Effort: M**
+- [x] **A9 One-tap Available / Featured switches in the product list.** _Done 2026-11-29:_
+      the Available and Featured badges are switches (`QuickSwitchCell`); a tap changes a
+      published product on the site at once, an unpublished one in its draft (with a note),
+      and keeps any unpublished edits private (see decisions.md). Featured is now a list
+      column. If the save fails the switch flips back with a message.
+- [x] **A10 "Needs attention" on the admin home.** _Done 2026-11-29:_ not published (with what
+      each still needs, or "ready to publish"; live pieces with unpublished changes are
+      marked), shown as Unavailable (with the Available switch beside each) and recently
+      edited, with cover photos and "See all" links (`NeedsAttention.tsx`). When nothing is
+      waiting it says so.
 - [ ] **A11 Drag to reorder categories and cities.** **Effort: S**
 - [ ] **A12 Two-column product form in landscape.** **Effort: M**
 - [x] **A13 Stay signed in for 30 days.** _Done 2026-11-19 (owner decision):_ was 8 hours.
@@ -320,3 +327,4 @@ The admin already works there; these make it feel built for a finger and for her
 | 2026-11-19 | U3, U10 (P2-1), U9 | 872c040       | Phone home: slideshow first, one button, swipeable categories; header globe language menu; delivery city remembered per browser and shown on every product page                                                                                                                                                                                                                                 |
 | 2026-11-19 | A1–A5, A13, A14    | (this commit) | Admin on iPad: list badges, lists fit portrait, menu open in landscape, header fixes, Add to Home Screen; 30-day sign-in; the admin in English, Arabic and Sorani Kurdish (right to left), switched in the menu                                                                                                                                                                                 |
 | 2026-11-29 | A6, A7, A8         | 1c86275       | Product photos as large pictures with Cover / Make cover / move / edit / remove and drag; photo library and Choose-from-existing as picture cards; cover thumbnail in the product list. No migration                                                                                                                                                                                            |
+| 2026-11-29 | A9, A10            | (this commit) | One-tap Available / Featured switches in the products list and on the home (pending drafts stay private); "Needs attention" on the admin home. No migration                                                                                                                                                                                                                                     |

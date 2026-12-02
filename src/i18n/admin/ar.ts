@@ -173,6 +173,41 @@ export const ar: AdminDictionary = {
   'media.card.noDescription': 'بلا وصف',
   'media.preview.label': 'الصورة',
 
+  // ----- One-tap switches in the products list (src/components/admin/QuickSwitchCell.tsx)
+  'quick.availableLabel': 'متوفر على الموقع: {name}',
+  'quick.featuredLabel': 'مميز في الصفحة الرئيسية: {name}',
+  'quick.notFeatured': 'غير مميز',
+  'quick.savedDraft': 'حُفظ في المسودة. يظهر على الموقع بعد نشر المنتج.',
+  'quick.failed': 'لم يُحفظ. تحقق من الاتصال وحاول مرة أخرى.',
+
+  // ----- Needs attention on the admin home (src/components/admin/NeedsAttention.tsx)
+  'attention.title': 'يحتاج إلى انتباه',
+  'attention.allClear': 'لا شيء يحتاج إلى انتباه: كل المنتجات منشورة ومتوفرة.',
+  'attention.drafts': 'غير منشور',
+  'attention.draftsCount_one': 'منتج واحد',
+  'attention.draftsCount_other': '{count} منتجات',
+  'attention.unavailable': 'معروض كغير متوفر',
+  'attention.unavailableCount_one': 'منتج واحد',
+  'attention.unavailableCount_other': '{count} منتجات',
+  'attention.recent': 'عُدّل مؤخرًا',
+  'attention.notOnSite': 'ليس على الموقع بعد',
+  'attention.liveWithChanges': 'على الموقع، مع تغييرات غير منشورة',
+  'attention.needs': 'ينقصه: {items}',
+  'attention.ready': 'جاهز للنشر',
+  'attention.published': 'منشور',
+  'attention.draft': 'مسودة',
+  'attention.seeAll': 'عرض الكل',
+  'attention.allProducts': 'كل المنتجات',
+
+  // ----- How long ago (admin home)
+  'time.justNow': 'الآن',
+  'time.minutesAgo_one': 'قبل دقيقة',
+  'time.minutesAgo_other': 'قبل {count} دقيقة',
+  'time.hoursAgo_one': 'قبل ساعة',
+  'time.hoursAgo_other': 'قبل {count} ساعة',
+  'time.daysAgo_one': 'أمس',
+  'time.daysAgo_other': 'قبل {count} أيام',
+
   // ----- Product photo grid (src/components/admin/PhotoGrid.tsx) and list thumbnails
   'photos.none': 'لا صورة',
   'photos.missing': 'الصورة غير موجودة',
