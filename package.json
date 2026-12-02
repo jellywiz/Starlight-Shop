@@ -31,6 +31,8 @@
     "media:previews": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_DB_MODE=migration tsx scripts/media-previews.ts",
     "brand:assets": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/brand-assets.ts",
     "backup:live": "bash scripts/live.sh ./scripts/backup.sh",
+    "backup:archive:live": "bash scripts/live.sh ./scripts/backup-archive.sh",
+    "backup:verify": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/verify-backup.ts",
     "migrate:status:live": "bash scripts/live.sh pnpm run --silent migrate:status",
     "migrate:live": "bash scripts/live.sh --confirm --backup pnpm run --silent migrate",
     "owner:create:live": "bash scripts/live.sh --confirm pnpm run --silent owner:create",

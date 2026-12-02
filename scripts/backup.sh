@@ -29,7 +29,8 @@ if ! command -v pg_dump >/dev/null 2>&1; then
 fi
 
 STAMP="$(date -u +%Y-%m-%dT%H-%M-%SZ)"
-TARGET="backups/$STAMP"
+# BACKUP_ROOT: where the timestamped folder goes (scripts/backup-archive.sh uses a temp dir).
+TARGET="${BACKUP_ROOT:-backups}/$STAMP"
 mkdir -p "$TARGET"
 
 echo "Dumping schema starlight to $TARGET/db.dump ..."
