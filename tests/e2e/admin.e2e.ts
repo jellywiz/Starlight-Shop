@@ -157,6 +157,66 @@ test.describe('admin journeys (A02, A05, A15, A21)', () => {
     await removeCategories(page, 'e2e-brooches')
   })
 
+  test('Translate fills the other languages from the one written, and can be undone', async ({
+    page,
+  }) => {
+    await login(page)
+    // The translation service is stood in for: the test checks the admin, not Microsoft.
+    const requests: { from: string; to: string[]; text: string }[] = []
+    await page.route('**/api/translate', async (route) => {
+      const body = route.request().postDataJSON() as { from: string; to: string[]; text: string }
+      requests.push(body)
+      const translations = Object.fromEntries(body.to.map((l) => [l, `${body.text} (${l})`]))
+      await route.fulfill({ json: { translations } })
+    })
+    await page.goto('/admin/collections/categories/create')
+    const translate = page.getByTestId('translate')
+    // Nothing written yet: no button.
+    await expect(translate.getByRole('button')).toHaveCount(0)
+
+    await page.locator('#field-name__en').fill('Brooches')
+    await translate.getByRole('button', { name: 'Translate from English' }).click()
+    await expect(page.locator('#field-name__ckb')).toHaveValue('Brooches (ckb)')
+    await expect(page.locator('#field-name__ar')).toHaveValue('Brooches (ar)')
+    await expect(page.locator('#field-name__en')).toHaveValue('Brooches')
+    expect(requests[0]).toEqual({ from: 'en', to: ['ckb', 'ar'], text: 'Brooches' })
+    await expect(translate.getByRole('status')).toContainText('Please read it before publishing')
+
+    // Undo puts back what was there (nothing).
+    await translate.getByRole('button', { name: 'Undo' }).click()
+    await expect(page.locator('#field-name__ckb')).toHaveValue('')
+    await expect(page.locator('#field-name__ar')).toHaveValue('')
+
+    // Only the empty languages are filled: a written Kurdish name is kept.
+    await page.locator('#field-name__ckb').fill('بڕۆش')
+    await translate.getByRole('button', { name: 'Translate from English' }).click()
+    await expect(page.locator('#field-name__ar')).toHaveValue('Brooches (ar)')
+    await expect(page.locator('#field-name__ckb')).toHaveValue('بڕۆش')
+    expect(requests[1].to).toEqual(['ar'])
+
+    // All three written: one button, for the language last typed in, redoes the others.
+    await expect(
+      translate.getByRole('button', { name: /Translate from|Redo the others/ }),
+    ).toHaveCount(1)
+    await expect(
+      translate.getByRole('button', { name: 'Redo the others from Kurdish' }),
+    ).toBeVisible()
+    await translate.getByRole('button', { name: 'Redo the others from Kurdish' }).click()
+    await expect(page.locator('#field-name__en')).toHaveValue('بڕۆش (en)')
+    expect(requests[2]).toEqual({ from: 'ckb', to: ['ar', 'en'], text: 'بڕۆش' })
+
+    // Without a key on the server the button says so instead of failing silently.
+    await page.unroute('**/api/translate')
+    await translate.getByRole('button', { name: 'Redo the others from Kurdish' }).click()
+    await expect(translate.getByRole('status')).toContainText('not switched on yet')
+
+    // An existing product, just opened, with every language filled shows no buttons.
+    await page.goto('/admin/collections/products?limit=1')
+    await page.locator('table tbody tr a').first().click()
+    await expect(page.locator('#field-name__en')).not.toHaveValue('')
+    await expect(page.getByTestId('translate').getByRole('button')).toHaveCount(0)
+  })
+
   test('an oversized photo is reduced in the browser before it is uploaded', async ({ page }) => {
     await login(page)
     await removeMedia(page, 'e2e-oversized')

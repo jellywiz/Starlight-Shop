@@ -47,6 +47,21 @@ export const ckb: AdminDictionary = {
   'products.size.help': 'بۆ نموونە: زنجیری 45 سم، ئەنگوستیلەی گۆڕاو، گوارەی 2 سم.',
   'products.madeToOrder.label': 'بە داواکاری دروست دەکرێت',
   'products.madeToOrder.help': 'نیشانەی لێ بدە ئەگەر ئەم پارچەیە دوای داواکردن دروست دەکەیت.',
+  'translate.lang.ckb': 'کوردی',
+  'translate.lang.ar': 'عەرەبی',
+  'translate.lang.en': 'ئینگلیزی',
+  'translate.from': 'وەرگێڕان لە {language}ەوە',
+  'translate.replaceFrom': 'ئەوانی تر لە {language}ەوە دووبارە وەربگێڕە',
+  'translate.fills': 'پڕ دەکاتەوە: {languages}',
+  'translate.replaces': 'دەیگۆڕێت: {languages}',
+  'translate.working': 'وەردەگێڕدرێت…',
+  'translate.done': 'بە وەرگێڕانی ئامێر پڕکرایەوە: {languages}. تکایە پێش بڵاوکردنەوە بیخوێنەرەوە.',
+  'translate.undo': 'گەڕاندنەوە',
+  'translate.error.notConfigured':
+    'وەرگێڕان هێشتا چالاک نەکراوە. پێویستی بە کلیلێکی بێبەرامبەر هەیە لە هۆستی ماڵپەڕەکە (سەیری «دوگمەی وەرگێڕان» بکە لە تێبینییەکانی بەڕێوەبردن).',
+  'translate.error.quota':
+    'بڕی بێبەرامبەری وەرگێڕانی ئەم مانگە تەواو بووە. تکایە وەرگێڕانەکە بنووسە، یان مانگی داهاتوو هەوڵ بدەرەوە.',
+  'translate.error.failed': 'ئەم جارە وەرگێڕانەکە سەرکەوتوو نەبوو. تکایە دووبارە هەوڵ بدەرەوە.',
   'products.photos.label': 'وێنەکان',
   'products.photos.help':
     'وێنەی یەکەم وێنەی بەرگە. وێنەکان بۆ هەر سێ زمانەکە هاوبەشن، بۆیە هەر وێنەیەک تەنها یەک جار بار دەکرێت.',

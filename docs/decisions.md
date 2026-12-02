@@ -532,6 +532,17 @@ Netlify, and both are now handled:
   (catalogue in any sort, featured, "more from this category") shows it after the
   available ones. Search results keep pure relevance: someone typing a piece's exact name
   wants that piece. The product page still states availability either way.
+- **Translate button in the admin** (2026-12-02). Under every Kurdish / Arabic / English
+  field: write in any one language, tap "Translate from …", and the empty languages are
+  filled. When all three are filled the button only appears for the language just typed
+  in, and then redoes the other two ("Redo the others from …"). Undo puts back what was
+  there; nothing is saved until Save, so she reads the result first (machine Kurdish
+  especially). Microsoft Translator's free tier was chosen: 2 million characters a month
+  (one product is about 1–2 thousand), official and reliable, Central Kurdish supported,
+  and it stops instead of charging. Rejected: Google Cloud (card plus a billing account
+  that can charge past the free amount), the unofficial free Google address (against its
+  terms, often blocked from servers), DeepL (no Kurdish). The key stays on the server
+  (`POST /api/translate`, owner only); no database change.
 - **Optional product details** (2026-12-02, U8). Material, colour and length or size are
   free text per language (like the name), not fixed lists: the shop's pieces vary too
   much for a list chosen now, and free text never forces a wrong choice. One language

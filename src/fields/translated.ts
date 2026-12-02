@@ -1,4 +1,4 @@
-import type { Field, TextField, TextareaField } from 'payload'
+import type { Field, TextField, TextareaField, UIField } from 'payload'
 
 import { adminLabel } from '@/i18n/admin'
 import { LOCALES, LOCALE_META, type Locale } from '@/i18n/config'
@@ -55,11 +55,23 @@ export function translatedField(options: TranslatedFieldOptions): Field {
       admin: { rtl, ...(options.layout === 'row' ? { width: '33.33%' } : {}) },
     } satisfies TextField
   })
+  // Write in one language, then fill the others with the Translate button (no data).
+  const translate: UIField = {
+    name: 'translate',
+    type: 'ui',
+    admin: {
+      components: { Field: '@/components/admin/TranslateButton#TranslateButton' },
+      disableListColumn: true,
+    },
+  }
   return {
     name: options.name,
     type: 'group',
     label: options.label,
     admin: options.description ? { description: options.description } : undefined,
-    fields: options.layout === 'row' ? [{ type: 'row', fields: inputs }] : inputs,
+    fields: [
+      ...(options.layout === 'row' ? [{ type: 'row' as const, fields: inputs }] : inputs),
+      translate,
+    ],
   }
 }

@@ -46,6 +46,21 @@ export const ar: AdminDictionary = {
   'products.size.help': 'مثال: سلسلة 45 سم، خاتم قابل للتعديل، قرط طوله 2 سم.',
   'products.madeToOrder.label': 'يُصنع حسب الطلب',
   'products.madeToOrder.help': 'ضع علامة إذا كنتِ تصنعين هذه القطعة بعد أن يطلبها أحد.',
+  'translate.lang.ckb': 'الكردية',
+  'translate.lang.ar': 'العربية',
+  'translate.lang.en': 'الإنجليزية',
+  'translate.from': 'ترجم من {language}',
+  'translate.replaceFrom': 'أعد ترجمة البقية من {language}',
+  'translate.fills': 'يملأ: {languages}',
+  'translate.replaces': 'يستبدل: {languages}',
+  'translate.working': 'جارٍ الترجمة…',
+  'translate.done': 'تمت التعبئة بالترجمة الآلية: {languages}. يُرجى قراءتها قبل النشر.',
+  'translate.undo': 'تراجع',
+  'translate.error.notConfigured':
+    'الترجمة غير مفعّلة بعد. تحتاج إلى مفتاح مجاني في استضافة الموقع (راجع «زر الترجمة» في ملاحظات التشغيل).',
+  'translate.error.quota':
+    'نفد رصيد الترجمة المجاني لهذا الشهر. يُرجى كتابة الترجمة يدويًا أو المحاولة الشهر القادم.',
+  'translate.error.failed': 'لم تنجح الترجمة هذه المرة. يُرجى المحاولة مرة أخرى.',
   'products.photos.label': 'الصور',
   'products.photos.help':
     'الصورة الأولى هي صورة الغلاف. الصور مشتركة بين اللغات الثلاث، لذا تُرفع كل صورة مرة واحدة.',

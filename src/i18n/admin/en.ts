@@ -51,6 +51,21 @@ export const en = {
   'products.size.help': 'For example: 45 cm chain, adjustable ring, 2 cm drop.',
   'products.madeToOrder.label': 'Made to order',
   'products.madeToOrder.help': 'Tick when you make this piece after someone orders it.',
+  'translate.lang.ckb': 'Kurdish',
+  'translate.lang.ar': 'Arabic',
+  'translate.lang.en': 'English',
+  'translate.from': 'Translate from {language}',
+  'translate.replaceFrom': 'Redo the others from {language}',
+  'translate.fills': 'Fills: {languages}',
+  'translate.replaces': 'Replaces: {languages}',
+  'translate.working': 'Translating…',
+  'translate.done': 'Filled by machine translation: {languages}. Please read it before publishing.',
+  'translate.undo': 'Undo',
+  'translate.error.notConfigured':
+    "Translation is not switched on yet. It needs a free key on the website's hosting (see “Translate button” in the operations notes).",
+  'translate.error.quota':
+    'The free translation allowance for this month is used up. Please type the translation, or try again next month.',
+  'translate.error.failed': 'The translation did not work this time. Please try again.',
   'products.photos.label': 'Photos',
   'products.photos.help':
     'The first photo is the cover. Photos are shared by all three languages, so each image is uploaded once.',

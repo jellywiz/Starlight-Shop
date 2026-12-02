@@ -68,6 +68,14 @@ in its draft). Edits saved as a draft but not yet published stay private.
 (with what each still needs), published products with unpublished changes, pieces shown as
 Unavailable (with an Available switch beside each) and the latest edits.
 
+**Translate button.** Under every name and text that has Kurdish, Arabic and English boxes:
+write in one language and tap **Translate from …** to fill the empty ones. If all three
+are filled and you change one, **Redo the others from …** replaces the other two. **Undo**
+puts back what was there. Nothing is saved until you press Save, so read the
+translation first; machine Kurdish often needs small fixes. It is free up to 2 million
+characters a month (several hundred products); if that runs out, it says so and works
+again next month. Set up once by the maintainer (docs/deployment.md "Translate button").
+
 **More details on a product (optional).** In a product, open **More details (optional)**
 to add the material, colour, and length or size, and tick **Made to order** for pieces you
 make after someone orders. Fill any one language to start; the site shows it in the other
