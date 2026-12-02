@@ -296,7 +296,12 @@ The admin already works there; these make it feel built for a finger and for her
       (`ReorderList.tsx`, `POST /api/<categories|cities>/reorder`, one transaction, refuses a
       list that changed meanwhile). The sort-order number left the form and the list; new
       entries go last. Same `sortOrder` column, so no migration.
-- [ ] **A12 Two-column product form in landscape.** **Effort: M**
+- [x] **A12 Two-column product form in landscape.** _Done 2026-11-29:_ when the form is at
+      least 760 px wide (iPad in landscape with the menu open, computers) the checklist
+      spans the top, the details (names one per line, category, descriptions) fill the
+      left column and price and availability, then the photos (two per row, buttons two by
+      two), the right one. Phones and iPads in portrait keep one column. CSS only
+      (container query in custom.scss, `sl-form-*` classes on the three sections).
 - [x] **A13 Stay signed in for 30 days.** _Done 2026-11-19 (owner decision):_ was 8 hours.
 - [x] **A14 Admin in Arabic and Kurdish.** _Done 2026-11-19 (owner: "add Arabic and Kurdish as
       well"):_ the whole admin (Payload's own words, every label and help text, the home
@@ -334,3 +339,4 @@ The admin already works there; these make it feel built for a finger and for her
 | 2026-11-29 | A6, A7, A8         | 1c86275       | Product photos as large pictures with Cover / Make cover / move / edit / remove and drag; photo library and Choose-from-existing as picture cards; cover thumbnail in the product list. No migration                                                                                                                                                                                            |
 | 2026-11-29 | A9, A10            | 6dccf64       | One-tap Available / Featured switches in the products list and on the home (pending drafts stay private); "Needs attention" on the admin home. No migration                                                                                                                                                                                                                                     |
 | 2026-11-29 | A11                | 13bf821       | Change order for categories and delivery cities: drag or arrows, saved in one go; the sort-order number left the form; new entries go last. No migration                                                                                                                                                                                                                                        |
+| 2026-11-29 | A12                | (this commit) | Product form in two columns when wide enough (iPad landscape, computers): details left, price and photos right. Also: no more server error on a photo's edit page (Payload rendered the photo-library card there without a photo). No migration                                                                                                                                                 |

@@ -508,6 +508,35 @@ test.describe('admin journeys (A02, A05, A15, A21)', () => {
     }
   })
 
+  test('the product form uses two columns on an iPad in landscape, one in portrait (A12)', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'ipad', 'iPad layout')
+    await login(page)
+    const box = async (selector: string) => (await page.locator(selector).boundingBox())!
+
+    await page.setViewportSize({ width: 1180, height: 820 })
+    await page.goto('/admin/collections/products?limit=1')
+    await page.locator('.sl-thumb-cell--row').first().click()
+    await expect(page.locator('.sl-form-basic')).toBeVisible()
+    const basic = await box('.sl-form-basic')
+    const price = await box('.sl-form-price')
+    const photos = await box('.sl-form-photos')
+    // Details on the left; price and then photos on the right, starting at the same height.
+    expect(price.x).toBeGreaterThan(basic.x + basic.width - 1)
+    expect(Math.abs(price.y - basic.y)).toBeLessThan(2)
+    expect(photos.x).toBeCloseTo(price.x, 0)
+    expect(photos.y).toBeGreaterThan(price.y + price.height - 1)
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true)
+
+    await page.setViewportSize({ width: 820, height: 1180 })
+    await expect
+      .poll(async () => (await box('.sl-form-price')).y)
+      .toBeGreaterThan((await box('.sl-form-basic')).y + (await box('.sl-form-basic')).height - 1)
+  })
+
   test('the admin switches to Kurdish and Arabic, right to left, and lists show readable badges (A1, A14)', async ({
     page,
   }) => {

@@ -503,6 +503,12 @@ Netlify, and both are now handled:
   unpublished draft, Payload would publish that draft together with the switch; instead the
   live version is saved again with only the switch changed, then the draft is saved on top
   with the switch too, in one transaction, so pending edits stay private and are not lost.
+- **Two-column product form when there is room** (2026-11-29). Decided by the form's own
+  width (a CSS container query, 760 px), not the screen's: on an iPad in landscape the
+  menu stays open and takes a third of the screen, so a screen-width rule would misjudge
+  it. Price and availability come first on the right because they are short and changed
+  most often; the photos follow. Names are one per line there, since a third of a half
+  column is too narrow for a Kurdish name.
 - **Categories and cities are arranged, not numbered** (2026-11-29). The owner orders them
   with **Change order** above each list instead of typing sort-order numbers. The order is
   still stored in the existing `sortOrder` column (10, 20, 30…, so no migration and the

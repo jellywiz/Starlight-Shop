@@ -75,11 +75,13 @@ export const Products: CollectionConfig = {
         disableListColumn: true,
       },
     },
-    // Three sections on one page (no tabs), so nothing is hidden on a phone.
+    // Three sections on one page (no tabs), so nothing is hidden on a phone. When the form is
+    // wide enough (iPad landscape, computers) the details sit on the left and price and
+    // availability, then photos, on the right (A12, `.sl-form-*` in custom.scss).
     {
       type: 'collapsible',
       label: adminLabel('products.section.basic'),
-      admin: { initCollapsed: false },
+      admin: { initCollapsed: false, className: 'sl-form-basic' },
       fields: [
         translatedField({
           name: 'name',
@@ -110,7 +112,7 @@ export const Products: CollectionConfig = {
     {
       type: 'collapsible',
       label: adminLabel('products.section.photos'),
-      admin: { initCollapsed: false },
+      admin: { initCollapsed: false, className: 'sl-form-photos' },
       fields: [
         {
           name: 'photos',
@@ -132,7 +134,7 @@ export const Products: CollectionConfig = {
     {
       type: 'collapsible',
       label: adminLabel('products.section.price'),
-      admin: { initCollapsed: false },
+      admin: { initCollapsed: false, className: 'sl-form-price' },
       fields: [
         {
           name: 'priceIqd',

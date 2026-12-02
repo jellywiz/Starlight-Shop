@@ -18,6 +18,11 @@ export function MediaCardCell({
   payload,
   i18n,
 }: DefaultServerCellComponentProps) {
+  // Payload 3.93 also renders a ui field's Cell on the photo's edit form, without a row
+  // (renderField's `key in defaultUIFieldComponentKeys` tests array indexes, not names).
+  if (!rowData) {
+    return null
+  }
   const lang = requestLanguage({ i18n })
   const media = rowData as MediaLike & { id: number | string }
   const thumb = adminThumb(media)

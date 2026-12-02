@@ -392,6 +392,87 @@ body {
   font-size: 0.95rem;
 }
 
+/* ---------- Product form in two columns when there is room (A12) ---------- */
+/* The checklist spans the top; the details (names, category, descriptions) fill the left
+   column, price and availability and then the photos the right one. Decided by the form's own
+   width, so an iPad in landscape (menu open) gets two columns and a phone or an iPad in
+   portrait keeps one. */
+/* (The query container is the form's parent: an element cannot query its own width.) */
+.document-fields__edit:has(> .document-fields__fields > .sl-form-basic) {
+  container-type: inline-size;
+  container-name: sl-product-form;
+}
+
+@container sl-product-form (min-width: 760px) {
+  .document-fields__fields > * {
+    min-width: 0;
+  }
+
+  .document-fields__fields:has(> .sl-form-basic) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    /* The last row takes whatever height the details add, so the photos follow the price
+       directly instead of leaving a gap. */
+    grid-template-rows: auto auto 1fr;
+    column-gap: calc(var(--base) * 1);
+    align-items: start;
+  }
+
+  .document-fields__fields > .sl-checklist {
+    grid-column: 1 / -1;
+  }
+
+  /* Grid items' margins do not collapse: the sections' own 43 px above and below would
+     double up between them, so the grid's gaps take over. */
+  .document-fields__fields > .sl-form-basic,
+  .document-fields__fields > .sl-form-price,
+  .document-fields__fields > .sl-form-photos {
+    margin-block: 0 calc(var(--base) * 1);
+  }
+
+  .document-fields__fields > .sl-form-basic {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+  }
+
+  /* Price and availability first: short, and the part changed most often. */
+  .document-fields__fields > .sl-form-price {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .document-fields__fields > .sl-form-photos {
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  /* Half the width is too narrow for three names side by side: one per line, like the
+     descriptions below them. */
+  .sl-form-basic .row__fields {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    width: 100%;
+    margin-inline: 0;
+  }
+
+  .sl-form-basic .row__fields > .field-type {
+    --field-width: auto !important;
+    width: auto !important;
+    margin-inline: 0;
+    flex: none;
+  }
+
+  /* Photo tiles a little smaller, so two fit side by side; their four buttons go two by two
+     to stay finger-sized. */
+  .sl-form-photos .sl-photo-grid__list {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  }
+
+  .sl-form-photos .sl-photo-tile__row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 /* ---------- Product photos as large pictures (src/components/admin/PhotoGrid.tsx, A6) ---------- */
 /* Payload's own small list is replaced by the grid; its add buttons and drop zone stay. */
 #field-photos .upload--has-many,
