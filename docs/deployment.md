@@ -40,8 +40,6 @@ terminal, where zsh would keep them in `~/.zsh_history`.
 | -------------------------------------------------------------------- | --------------------------------------------------------- | ----------- |
 | `pnpm migrate:status:live`                                           | Lists which migrations the live database has run          | no          |
 | `pnpm backup:live`                                                   | Live database dump + every photo → `backups/<timestamp>/` | no          |
-| `pnpm backup:archive:live`                                           | The same, encrypted → `backups/starlight-backup-….age`    | no          |
-| `pnpm backup:verify <file.age>`                                      | Restore drill of an encrypted backup (local, throwaway)   | no          |
 | `pnpm migrate:live`                                                  | Backs up first, then applies new migrations               | yes         |
 | `OWNER_EMAIL=… pnpm owner:create:live` (add `-- --allow-additional`) | Creates an owner account (prompts for the password)       | yes         |
 | `OWNER_EMAIL=… pnpm owner:reset-password:live`                       | Sets a new password for an owner                          | yes         |
@@ -93,72 +91,6 @@ product-images` and a table where every migration shows **Ran: Yes**.
 Never paste `.env.live` into chats, tickets or screenshots, and don't keep it in a synced
 or shared folder. If the Mac is lost, revoke the `maintainer-mac` key in Supabase and reset
 the database password.
-
-### Automatic backups (one-time setup, about 10 minutes)
-
-The nightly GitHub job (docs/operations.md "Backups") needs its own, limited access to the
-live site: a **read-only** database account and a separate storage key, stored as GitHub
-secrets. Nothing here is ever shown in the job's logs.
-
-1. **Read-only database account.** Make up a long password (30+ characters, **letters and
-   digits only**, so it needs no escaping in a URI) and keep it in your password manager.
-   Supabase → your project → **SQL Editor** → New query, paste this, put the password in
-   place of `<password>`, and **Run**:
-
-   ```sql
-   create role backup_reader with login password '<password>';
-   alter role backup_reader set default_transaction_read_only = on;
-   grant usage on schema starlight to backup_reader;
-   grant select on all tables in schema starlight to backup_reader;
-   grant select on all sequences in schema starlight to backup_reader;
-   -- tables added by future migrations (they run as postgres) are readable too
-   alter default privileges for role postgres in schema starlight
-     grant select on tables to backup_reader;
-   alter default privileges for role postgres in schema starlight
-     grant select on sequences to backup_reader;
-   ```
-
-   Then build its address: take the **Session pooler** URI (Connect → Session pooler, port
-   **5432**) and change the user part from `postgres.<project-ref>` to
-   `backup_reader.<project-ref>` and the password to the new one:
-   `postgresql://backup_reader.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres`
-
-2. **Storage key.** Supabase → Storage → **S3 connection** → Access keys → **New access
-   key**, description `github-backup`. Copy both values right away (the secret is shown
-   once).
-
-3. **GitHub secrets.** GitHub → the repository → **Settings** → **Secrets and variables** →
-   **Actions** → **New repository secret**, six times:
-
-   | Name                          | Value                                   |
-   | ----------------------------- | --------------------------------------- |
-   | `BACKUP_DATABASE_URI`         | the `backup_reader` address from step 1 |
-   | `BACKUP_S3_ENDPOINT`          | same as `S3_ENDPOINT` in `.env.live`    |
-   | `BACKUP_S3_REGION`            | same as `S3_REGION`                     |
-   | `BACKUP_S3_BUCKET`            | `product-images`                        |
-   | `BACKUP_S3_ACCESS_KEY_ID`     | the `github-backup` key id from step 2  |
-   | `BACKUP_S3_SECRET_ACCESS_KEY` | the `github-backup` secret from step 2  |
-
-4. **First run.** GitHub → **Actions** → **Daily backup** → **Run workflow**. After about
-   two minutes it should be green, with an artifact `starlight-backup-<timestamp>` at the
-   bottom of the run page. Download it, unzip it and test it:
-
-   ```bash
-   pnpm backup:verify ~/Downloads/starlight-backup-<timestamp>.tar.gz.age
-   ```
-
-   "Restore check passed" completes the setup.
-
-5. **Second copy of the private key.** Put the contents of
-   `~/.config/starlight/backup-key.txt` in your password manager as a secure note (open it
-   with `open -e ~/.config/starlight/backup-key.txt`). Without that key the backups cannot
-   be opened, and it exists nowhere else.
-
-If GitHub (or the repository) is ever compromised: in Supabase revoke the `github-backup`
-key and run `drop role backup_reader;` in the SQL Editor (then repeat steps 1–3 with new
-values). The backups already stored stay unreadable without the private key. To change the
-backup key pair: create one with `age-keygen -o <file>`, put its public key in
-`scripts/backup-recipients.txt` and commit; keep the old private key for the older backups.
 
 ## 1. GitHub
 

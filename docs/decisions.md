@@ -503,17 +503,11 @@ Netlify, and both are now handled:
   unpublished draft, Payload would publish that draft together with the switch; instead the
   live version is saved again with only the switch changed, then the draft is saved on top
   with the switch too, in one transaction, so pending edits stay private and are not lost.
-- **Backups: nightly, encrypted, on GitHub** (2026-12-02). The free Supabase plan has no
-  backups, so a GitHub job takes one every night. GitHub Actions artifacts are free for a
-  public repository and live outside Supabase, so one provider failing cannot take both the
-  shop and its backups. Because the repository is public, anyone signed in to GitHub could
-  download an artifact, so each backup is encrypted with [age](https://age-encryption.org)
-  for a public key committed in `scripts/backup-recipients.txt`; the private key never
-  touches GitHub. The job reads with a read-only database account and its own storage key,
-  so a leaked GitHub secret cannot change the shop's data. A backup is refused before
-  storing if the dump is unreadable or an image is missing, and `pnpm backup:verify`
-  proves a backup by restoring it into a throwaway database. Kept 35 days, 90 for the
-  monthly copy (GitHub's maximum); the data is about 2 MB a night.
+- **No automatic backups** (2026-12-02, owner decision). A nightly encrypted backup on
+  GitHub was built and tested, then removed: the owner does not want it. Backups are taken
+  by hand with `pnpm backup:live`, and `pnpm migrate:live` always takes one first. The free
+  Supabase plan keeps no backups of its own, so data deleted by mistake can only be
+  recovered from the last manual backup.
 - **Admin thumbnails read the whole photo record** (2026-12-02). With Supabase storage the
   photo addresses are built when the record is read, from its file name and folder; a read
   narrowed to `url` and `sizes` returned the small copies without their `products/` folder

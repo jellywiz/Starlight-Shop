@@ -60,17 +60,13 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
   revalidates in `afterChange`, which runs _before_ the transaction commits. A visitor
   arriving in that window re-caches the old page (`revalidate = 86400`). Revalidate after
   commit (`after()` from `next/server`) and lower the fallback revalidate time. **Effort: S**
-- [x] **P1-3 No automatic backups.** _Done 2026-12-02 (code and restore drill; the GitHub
-      secrets are a one-time owner step, docs/deployment.md "Automatic backups"):_ nightly
-      job `.github/workflows/backup.yml` (05:30 Iraq) runs `scripts/backup-archive.sh`:
-      `pg_dump` of schema `starlight` with a read-only database account + every image,
-      checked (dump readable, ≥5 tables, every image complete), encrypted with age for the
-      public key in `scripts/backup-recipients.txt` and kept as an artifact (35 days; 90
-      for the 1st of the month). The private key stays on the maintainer's Mac. Restore
-      drill `pnpm backup:verify`: on 2026-12-02 a live archive (1.8 MB) restored into a
-      throwaway database with 2 products, 2 photos, 2 categories, 3 cities, 2 accounts and
-      7 migrations, and all 8 image files the database refers to were present and complete.
-      Original finding: `docs/operations.md:116`; `scripts/backup.sh` is manual only.
+- [x] **P1-3 No automatic backups.** _Closed 2026-12-02 by owner decision: no automatic
+      backups._ A nightly encrypted GitHub job was built and tested (6484616) and then
+      removed at the owner's request. Backups stay manual: `pnpm backup:live`, and
+      `pnpm migrate:live` backs up before every migration (docs/operations.md "Backups").
+      Original finding: `docs/operations.md:116`; `scripts/backup.sh` is manual only. Add a
+      scheduled GitHub Action (`pg_dump` + `backup:storage`, encrypted, stored off-site) and
+      test a restore.
 - [x] **P1-4 Mobile enquiry bar doesn't send the product.** _Done 2026-11-19:_ both "Enquire on
       Instagram" buttons (page and sticky bar) now copy the product's canonical link in the
       same tap (`src/components/site/EnquireLink.tsx`, synchronous copy so it works before the
@@ -350,4 +346,4 @@ The admin already works there; these make it feel built for a finger and for her
 | 2026-11-29 | A11                | 13bf821       | Change order for categories and delivery cities: drag or arrows, saved in one go; the sort-order number left the form; new entries go last. No migration                                                                                                                                                                                                                                        |
 | 2026-11-29 | A12                | 596bc9e       | Product form in two columns when wide enough (iPad landscape, computers): details left, price and photos right. Also: no more server error on a photo's edit page (Payload rendered the photo-library card there without a photo). No migration                                                                                                                                                 |
 | 2026-12-02 | A8, A10 fix        | a24e142       | Thumbnails in the product list and Needs attention were broken on the live site (a narrowed photo read lost the storage folder); they now read the whole photo record. No migration                                                                                                                                                                                                             |
-| 2026-12-02 | P1-3               | 6484616       | Nightly encrypted backup on GitHub (database + images), restore drill command, read-only backup account; tested on the live site                                                                                                                                                                                                                                                                |
+| 2026-12-02 | P1-3               | (this commit) | Nightly backup job removed (owner decision: not needed); manual `pnpm backup:live` unchanged. iPad check list `docs/ipad-check.md` kept                                                                                                                                                                                                                                                         |

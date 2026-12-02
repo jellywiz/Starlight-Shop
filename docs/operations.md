@@ -130,68 +130,32 @@ database) described there first.
 - Supabase → Project home: database size, storage size, egress. Watch for the
   "project paused" notice: free projects pause after a week of low activity. Resume from
   the dashboard, then check the public site, the delivery selector and an admin save.
-- Glance at GitHub → Actions → Daily backup: the last runs should be green (the job also
-  e-mails on failure).
+- After a large editing session (including city-fee changes): run a backup (below).
 
 If Netlify credits run out the site pauses until the monthly reset or an upgrade. If
 Supabase pauses, the site shows the "catalogue temporarily unavailable" message with the
 Instagram fallback, and the contact page keeps working with the built-in Instagram
 destination.
 
-## Backups
+## Backups (no automatic backups on the free plans)
 
-**Automatic, every night.** The GitHub job "Daily backup" (`.github/workflows/backup.yml`)
-runs at 05:30 Iraq time. It copies the database (products, photo records, categories,
-delivery cities, settings, accounts) and every product image, checks the copy is complete,
-encrypts it and keeps it on GitHub: 35 days, or 90 days for the copy taken on the 1st of
-the month. To see them: GitHub → the repository → Actions → Daily backup → a run →
-Artifacts. "Run workflow" on that page makes one on demand (do it before risky changes).
-If a night fails GitHub e-mails the maintainer; check the run's log.
-
-The backups are encrypted with [age](https://age-encryption.org) for the public key in
-`scripts/backup-recipients.txt`. Only the matching **private key** opens them; it is on the
-maintainer's Mac at `~/.config/starlight/backup-key.txt` and nowhere else. **Keep a second
-copy of that file in a password manager**: without it every backup is unreadable. Never
-commit it, e-mail it or paste it into chat. (The repository is public, so anyone could
-download the encrypted files; they are useless without the key.)
-
-GitHub pauses scheduled jobs in a public repository after 60 days without commits and
-e-mails a warning first; re-enable it on the Actions page ("Enable workflow").
-
-One-time setup of the job: docs/deployment.md, "Automatic backups".
-
-**On demand from the Mac.** Requirements: `brew install libpq age` (add
-`/opt/homebrew/opt/libpq/bin` to `PATH`) and a filled-in `.env.live` (docs/deployment.md,
-"Maintainer commands against the live site").
+Requirements on the maintainer's Mac: `brew install libpq` (adds `pg_dump`/`pg_restore`;
+add `/opt/homebrew/opt/libpq/bin` to `PATH`) and a filled-in `.env.live` (setup steps:
+docs/deployment.md, "Maintainer commands against the live site").
 
 ```bash
-pnpm backup:archive:live     # encrypted, like the nightly one: backups/starlight-backup-….tar.gz.age
-pnpm backup:live             # unencrypted folder backups/<timestamp>/ (db.dump + storage/)
+pnpm backup:live
 ```
 
-`pnpm migrate:live` takes an unencrypted backup by itself first. Plain `./scripts/backup.sh`
-backs up the local development database and `media/` folder instead. Unencrypted folders
-contain administrator password hashes: keep them out of the repository and delete them when
-no longer needed.
+Plain `./scripts/backup.sh` backs up the local development database and `media/` folder
+instead.
 
-**Test a backup (restore drill, once a month and after any change to the backup set-up).**
-Download an artifact (it arrives as a .zip holding the `.age` file), then:
-
-```bash
-pnpm backup:verify ~/Downloads/starlight-backup-<timestamp>.tar.gz.age
-```
-
-It opens the file with the private key, restores the database into a throwaway local
-database, prints the counts (products, photos, categories, cities, accounts) and checks
-that every image the database refers to is in the backup, complete. Nothing live is
-touched. "Restore check passed" means the backup can rebuild the shop.
-
-To get at the files themselves (for a real restore):
-
-```bash
-age -d -i ~/.config/starlight/backup-key.txt starlight-backup-<timestamp>.tar.gz.age | tar -xz
-# → <timestamp>/db.dump and <timestamp>/storage/
-```
+Creates `backups/<timestamp>/db.dump` (schema `starlight`, custom format: products,
+categories, delivery cities, settings and administrator records) and
+`backups/<timestamp>/storage/` (every image plus `manifest.json`). Move the folder to an
+encrypted, owner-controlled location outside the repository. Keep the last seven session
+backups and one monthly copy. The dump contains administrator password hashes: treat it as
+confidential.
 
 ### Restore (always into an isolated project first)
 
@@ -199,11 +163,11 @@ age -d -i ~/.config/starlight/backup-key.txt starlight-backup-<timestamp>.tar.gz
 2. Database:
 
    ```bash
-   pg_restore --no-owner --no-privileges --dbname "$SCRATCH_SESSION_POOLER_URI" <timestamp>/db.dump
+   pg_restore --no-owner --no-privileges --dbname "$SCRATCH_SESSION_POOLER_URI" backups/<timestamp>/db.dump
    ```
 
 3. Images: with the scratch bucket's `S3_*` values in `.env`, run
-   `pnpm restore:storage <timestamp>/storage`; it uploads every object under its
+   `pnpm restore:storage backups/<timestamp>/storage`; it uploads every object under its
    original key (the `products/` prefix is part of the key).
 4. Point a preview deploy at the scratch project, sign in, verify product, category and
    city counts, fees, image samples and a search. Only then switch production configuration.

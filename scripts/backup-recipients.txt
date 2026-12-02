@@ -1,5 +1,0 @@
-# Public keys that can open the encrypted backups (scripts/backup-archive.sh). One per line.
-# Public keys are safe to publish; the matching private key never leaves the maintainer's
-# devices (docs/operations.md "Backups"). To add a second person, append their age1… key.
-# maintainer's Mac (~/.config/starlight/backup-key.txt), created 2026-12-02
-age1gpfur2dzy9zcg0d4zl5umk8sdacfnw82ywh3sfuq9pghc5q4ef9qsyvqh7
