@@ -503,6 +503,12 @@ Netlify, and both are now handled:
   unpublished draft, Payload would publish that draft together with the switch; instead the
   live version is saved again with only the switch changed, then the draft is saved on top
   with the switch too, in one transaction, so pending edits stay private and are not lost.
+- **Admin thumbnails read the whole photo record** (2026-12-02). With Supabase storage the
+  photo addresses are built when the record is read, from its file name and folder; a read
+  narrowed to `url` and `sizes` returned the small copies without their `products/` folder
+  (Supabase answers 400), so the product list and "Needs attention" showed broken pictures
+  on the live site while local runs (files on disk, addresses stored whole) looked fine.
+  Never narrow (`select`) a media read whose addresses are used.
 - **Two-column product form when there is room** (2026-11-29). Decided by the form's own
   width (a CSS container query, 760 px), not the screen's: on an iPad in landscape the
   menu stays open and takes a third of the screen, so a screen-width rule would misjudge

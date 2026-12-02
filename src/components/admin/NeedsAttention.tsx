@@ -132,7 +132,8 @@ export async function NeedsAttention({
         limit: coverIds.length,
         depth: 0,
         overrideAccess: true,
-        select: { url: true, sizes: true, width: true, height: true },
+        // No `select`: with cloud storage the address is built on read from the file name
+        // and folder, so a narrowed read returns a placeholder address that does not load.
       })
       .catch(() => ({ docs: [] as MediaLike[] }))
     for (const m of found.docs) {

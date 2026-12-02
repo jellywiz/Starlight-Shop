@@ -33,7 +33,8 @@ export async function ProductTitleCell({
               id: coverId,
               depth: 0,
               disableErrors: true,
-              select: { url: true, sizes: true, width: true, height: true },
+              // No `select`: with cloud storage the address is built on read from the file name
+              // and folder, so a narrowed read returns a placeholder address that does not load.
             })
             .catch(() => null)) as MediaLike | null)
   }
