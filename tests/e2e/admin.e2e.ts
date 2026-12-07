@@ -674,6 +674,138 @@ test.describe('admin journeys (A02, A05, A15, A21)', () => {
     await removeDocuments(page, 'products', `where[name.en][equals]=${encodeURIComponent(name)}`)
   })
 
+  test('whole-product translation, featured places, Instagram post text, similar piece and the waiting count', async ({
+    page,
+  }, testInfo) => {
+    await login(page)
+    const headers = { Origin: new URL(page.url()).origin }
+    const name = `Helpers ${testInfo.project.name}`
+    const byName = (n: string) => `where[name.en][equals]=${encodeURIComponent(n)}&draft=true`
+    await removeDocuments(page, 'products', byName(name))
+    const first = async (collection: string) =>
+      (await (await page.request.get(`/api/${collection}?limit=1&depth=0`, { headers })).json())
+        .docs[0].id as number
+    const created = await page.request.post('/api/products', {
+      headers,
+      data: {
+        name: { ckb: `${name} ckb`, ar: `${name} ar`, en: name },
+        description: { ckb: 'وەسف', ar: 'وصف', en: 'A pretty piece.' },
+        category: await first('categories'),
+        photos: [await first('media')],
+        priceIqd: 15000,
+        isAvailable: true,
+        featured: true,
+        _status: 'published',
+      },
+    })
+    expect(created.ok()).toBe(true)
+    const product = (await created.json()).doc as { id: number; slug: string }
+
+    // The AI services are stood in for: the test checks the admin, not Gemini or Claude.
+    const translations: { from: string; to: string[]; text: string }[] = []
+    await page.route('**/api/translate', async (route) => {
+      const body = route.request().postDataJSON() as (typeof translations)[number]
+      translations.push(body)
+      await route.fulfill({
+        json: {
+          translations: Object.fromEntries(body.to.map((l) => [l, `${body.text} (${l})`])),
+          provider: 'gemini',
+          fellBackFrom: null,
+        },
+      })
+    })
+    await page.route('**/api/caption', async (route) => {
+      const body = route.request().postDataJSON() as { languages: string[] }
+      await route.fulfill({
+        json: {
+          captions: Object.fromEntries(body.languages.map((l) => [l, `Lively ${l} ✨`])),
+          provider: 'claude',
+          fellBackFrom: 'gemini',
+        },
+      })
+    })
+
+    await page.goto(`/admin/collections/products/${product.id}`)
+    // Featured places: this piece counts as one of the eight.
+    await expect(page.getByTestId('featured-places')).toContainText(/of the 8 featured places/)
+
+    // Whole-product translation: empty the Arabic description and the English material.
+    await expect(page.getByTestId('translate-all')).toHaveCount(0)
+    await page.locator('#field-description__ar').fill('')
+    const all = page.getByTestId('translate-all')
+    await expect(all).toContainText('description')
+    await all.getByRole('button', { name: 'Translate the whole product Gemini' }).click()
+    await expect(page.locator('#field-description__ar')).toHaveValue('A pretty piece. (ar)')
+    expect(translations).toEqual([
+      { from: 'en', to: ['ar'], text: 'A pretty piece.', provider: 'gemini' },
+    ])
+    await expect(all.getByRole('status')).toContainText('Written by Gemini.')
+    await all.getByRole('button', { name: 'Undo' }).click()
+    await expect(page.locator('#field-description__ar')).toHaveValue('')
+    await page.locator('#field-description__ar').fill('وصف')
+
+    // Instagram post text: every language with its own price, then the link.
+    const caption = page.getByTestId('caption')
+    const text = caption.getByRole('textbox', { name: 'Post text for Instagram' })
+    await expect(text).toHaveValue(new RegExp(`^${name} ckb\\nوەسف\\n15,000 دینار\\n\\n`))
+    await expect(text).toHaveValue(/IQD 15,000/)
+    await expect(text).toHaveValue(new RegExp(`/ckb/products/${product.slug}$`))
+    await caption.getByRole('checkbox', { name: 'Arabic' }).click()
+    await expect(text).not.toHaveValue(/د\.ع/)
+    await caption.getByRole('button', { name: 'Write a livelier version Claude' }).click()
+    await expect(text).toHaveValue(
+      /^Lively ckb ✨\n15,000 دینار\n\nLively en ✨\nIQD 15,000\n\nhttp/,
+    )
+    await expect(caption.getByRole('status')).toContainText(
+      'Gemini did not answer, so Claude was used.',
+    )
+    await caption.getByRole('button', { name: 'Back to the plain text' }).click()
+    await expect(text).toHaveValue(new RegExp(`^${name} ckb`))
+    await caption.getByRole('button', { name: 'Copy the post text' }).click()
+    await expect(caption.getByRole('status')).toContainText(/Copied|could not be copied/)
+
+    // Similar piece: only from the saved piece; opens a private draft without photos.
+    const similar = page.getByTestId('similar')
+    await expect(similar).toContainText('Save your changes first')
+    await expect(similar.getByRole('button', { name: 'Make a similar piece' })).toBeDisabled()
+    await page.reload()
+    await similar.getByRole('button', { name: 'Make a similar piece' }).click()
+    await expect(page).not.toHaveURL(new RegExp(`/products/${product.id}$`))
+    await expect(page).toHaveURL(/\/admin\/collections\/products\/\d+$/)
+    const copyId = Number(page.url().split('/').pop())
+    expect(copyId).not.toBe(product.id)
+    await expect(page.locator('#field-name__en')).toHaveValue(name)
+    const copy = await (
+      await page.request.get(`/api/products/${copyId}?depth=0&draft=true`, { headers })
+    ).json()
+    expect(copy).toMatchObject({
+      _status: 'draft',
+      isAvailable: false,
+      featured: false,
+      priceIqd: 15000,
+    })
+    expect(copy.photos ?? []).toEqual([])
+
+    // The home counts unpublished changes to a live piece as waiting to be published.
+    const draftChange = await page.request.patch(`/api/products/${product.id}?draft=true`, {
+      headers,
+      data: { priceIqd: 16000, _status: 'draft' },
+    })
+    expect(draftChange.ok()).toBe(true)
+    const versions = await (
+      await page.request.get(
+        '/api/products/versions?where[latest][equals]=true&where[version._status][equals]=draft&limit=0&depth=0',
+        { headers },
+      )
+    ).json()
+    await page.goto('/admin')
+    await expect(page.locator('.sl-home__lead')).toContainText(
+      `${versions.totalDocs} waiting to be published`,
+    )
+
+    await removeDocuments(page, 'products', byName(name))
+  })
+
   test('categories are arranged with Change order instead of numbers (A11)', async ({
     page,
   }, testInfo) => {

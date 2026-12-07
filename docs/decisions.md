@@ -532,6 +532,23 @@ Netlify, and both are now handled:
   (catalogue in any sort, featured, "more from this category") shows it after the
   available ones. Search results keep pure relevance: someone typing a piece's exact name
   wants that piece. The product page still states availability either way.
+- **Admin time-savers** (2026-12-07, owner decision). On the product form:
+  **Translate the whole product** (Gemini or Claude) fills every empty language of the
+  name, description and details in one tap, each field from the language she wrote most
+  in (English when equal: machines translate it best); one request per field, one after
+  another, because the free allowance counts requests per minute. **Post text for
+  Instagram** builds the name, description and price per chosen language plus the
+  product's link (once published) from the form, ready to copy and editable; "Write a
+  livelier version" lets the AI write only the words, never the price or link (added
+  exactly by `src/lib/caption.ts`), and it may not invent metal, gems, size or offers.
+  **Make a similar piece** creates a private draft from the saved piece with the same
+  category, price, wording and details, but no photos, address, Featured or Available
+  (a new piece starts unavailable), and opens it; it waits for unsaved changes to be
+  saved so the copy never silently drops them. Under **Featured**, "4 of the 8 featured
+  places are used" and a warning when more than eight are featured (only the eight
+  newest show; P3-11; the admin home warns too). The home's "waiting" count now counts
+  every product whose latest save is a draft, unpublished changes to live pieces
+  included (P3-9), like Needs attention already did.
 - **Adjust photo, in the browser, free** (2026-12-07, owner decision). After choosing a
   photo, **Adjust photo** opens a simple editor before it is uploaded: quick buttons
   (Auto-improve, Brighter, Darker, Warmer for gold, Cooler for silver, More colour, Turn),

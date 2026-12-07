@@ -20,6 +20,7 @@ import { Users } from '@/collections/Users'
 import { catalogEndpoint } from '@/endpoints/catalog'
 import { deliveryCitiesEndpoint } from '@/endpoints/deliveryCities'
 import { favouritesEndpoint } from '@/endpoints/favourites'
+import { captionEndpoint } from '@/endpoints/caption'
 import { suggestProductEndpoint } from '@/endpoints/suggestProduct'
 import { translateEndpoint } from '@/endpoints/translate'
 import { ShopSettings } from '@/globals/ShopSettings'
@@ -89,6 +90,7 @@ export default buildConfig({
     favouritesEndpoint,
     translateEndpoint,
     suggestProductEndpoint,
+    captionEndpoint,
   ],
   graphQL: {
     disable: true,

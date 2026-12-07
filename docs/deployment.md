@@ -5,21 +5,21 @@ rechecked on 15 September 2026 and must be rechecked at launch.
 
 ## Environment contract
 
-| Variable                                   | Where it lives                      | Purpose                                                                                |
-| ------------------------------------------ | ----------------------------------- | -------------------------------------------------------------------------------------- |
-| `DATABASE_URI`                             | Netlify site env, maintainer `.env` | Runtime PostgreSQL connection (Supabase **transaction pooler**, port 6543)             |
-| `DATABASE_MIGRATION_URI`                   | maintainer `.env.live` only         | Migration connection (Supabase **session pooler**, port 5432). Never stored in Netlify |
-| `PAYLOAD_SECRET`                           | Netlify, maintainer `.env`          | 32+ character random secret for admin authentication                                   |
-| `SITE_URL`                                 | Netlify, maintainer `.env`          | Canonical HTTPS origin, e.g. `https://starlight-jewellery.netlify.app`                 |
-| `S3_ENDPOINT`                              | Netlify, maintainer `.env`          | Supabase S3 endpoint `https://<ref>.storage.supabase.co/storage/v1/s3`                 |
-| `S3_REGION`                                | Netlify, maintainer `.env`          | Region shown in Supabase → Storage → S3 settings                                       |
-| `S3_BUCKET`                                | Netlify, maintainer `.env`          | Public bucket name, e.g. `product-images`                                              |
-| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Netlify, maintainer `.env`          | S3 access keys created in Supabase Storage settings                                    |
-| `MEDIA_PUBLIC_BASE_URL`                    | Netlify, maintainer `.env`          | `https://<ref>.supabase.co/storage/v1/object/public/<bucket>`                          |
-| `ENABLE_PASSWORD_RESET`                    | optional                            | Keep `false` until an email provider exists                                            |
+| Variable                                   | Where it lives                      | Purpose                                                                                                 |
+| ------------------------------------------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URI`                             | Netlify site env, maintainer `.env` | Runtime PostgreSQL connection (Supabase **transaction pooler**, port 6543)                              |
+| `DATABASE_MIGRATION_URI`                   | maintainer `.env.live` only         | Migration connection (Supabase **session pooler**, port 5432). Never stored in Netlify                  |
+| `PAYLOAD_SECRET`                           | Netlify, maintainer `.env`          | 32+ character random secret for admin authentication                                                    |
+| `SITE_URL`                                 | Netlify, maintainer `.env`          | Canonical HTTPS origin, e.g. `https://starlight-jewellery.netlify.app`                                  |
+| `S3_ENDPOINT`                              | Netlify, maintainer `.env`          | Supabase S3 endpoint `https://<ref>.storage.supabase.co/storage/v1/s3`                                  |
+| `S3_REGION`                                | Netlify, maintainer `.env`          | Region shown in Supabase → Storage → S3 settings                                                        |
+| `S3_BUCKET`                                | Netlify, maintainer `.env`          | Public bucket name, e.g. `product-images`                                                               |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Netlify, maintainer `.env`          | S3 access keys created in Supabase Storage settings                                                     |
+| `MEDIA_PUBLIC_BASE_URL`                    | Netlify, maintainer `.env`          | `https://<ref>.supabase.co/storage/v1/object/public/<bucket>`                                           |
+| `ENABLE_PASSWORD_RESET`                    | optional                            | Keep `false` until an email provider exists                                                             |
 | `GEMINI_API_KEY`                           | Netlify (optional)                  | Google AI Studio key (free tier) for the admin's Translate and Suggest buttons; `GEMINI_MODEL` optional |
-| `ANTHROPIC_API_KEY`                        | Netlify (optional)                  | Claude key (paid) for the same buttons, and the fallback when Gemini fails; `ANTHROPIC_MODEL` optional |
-| `REQUIRE_S3_STORAGE`                       | set by `netlify.toml`               | Fails the build if storage is not configured                                           |
+| `ANTHROPIC_API_KEY`                        | Netlify (optional)                  | Claude key (paid) for the same buttons, and the fallback when Gemini fails; `ANTHROPIC_MODEL` optional  |
+| `REQUIRE_S3_STORAGE`                       | set by `netlify.toml`               | Fails the build if storage is not configured                                                            |
 
 Never use a `NEXT_PUBLIC_` prefix for any of these. Production and preview contexts on
 Netlify can hold different values (`SITE_URL` differs); preview deploys must never receive

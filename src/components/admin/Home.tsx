@@ -3,6 +3,7 @@ import type { AdminViewServerProps, Where } from 'payload'
 import React from 'react'
 
 import { type AdminKey, adminCount, adminText, requestLanguage } from '@/i18n/admin'
+import { FEATURED_ON_HOME } from '@/lib/catalog/featured'
 import { siteUrl } from '@/lib/env'
 
 import {
@@ -36,15 +37,29 @@ export async function Home(props: AdminViewServerProps) {
       .then((r) => r.totalDocs)
       .catch(() => null)
 
-  const [published, drafts, unavailable, photos, categories, cities] = await Promise.all([
+  const [published, drafts, unavailable, photos, categories, cities, featured] = await Promise.all([
     count('products', { _status: { equals: 'published' } }),
-    count('products', { _status: { not_equals: 'published' } }),
+    // Waiting to be published: new drafts and unpublished changes to live pieces alike (the
+    // latest save of each product is a draft; P3-9).
+    payload
+      .countVersions({
+        collection: 'products',
+        where: {
+          and: [{ latest: { equals: true } }, { 'version._status': { equals: 'draft' } }],
+        },
+        overrideAccess: true,
+      })
+      .then((r) => r.totalDocs)
+      .catch(() => null),
     count('products', {
       and: [{ _status: { equals: 'published' } }, { isAvailable: { equals: false } }],
     }),
     count('media'),
     count('categories', { isActive: { equals: true } }),
     count('cities', { isActive: { equals: true } }),
+    count('products', {
+      and: [{ _status: { equals: 'published' } }, { featured: { equals: true } }],
+    }),
   ])
 
   const n = (value: number | null) => (value === null ? '–' : value.toLocaleString('en-US'))
@@ -134,6 +149,15 @@ export async function Home(props: AdminViewServerProps) {
           <ArrowIcon className="sl-tile__arrow" />
         </a>
       </div>
+
+      {featured !== null && featured > FEATURED_ON_HOME ? (
+        <p className="sl-home__warning" role="note">
+          {t('featured.homeWarning', { count: n(featured), places: FEATURED_ON_HOME })}{' '}
+          <Link href={`${admin}/collections/products?where[featured][equals]=true`}>
+            {t('featured.seeThem')}
+          </Link>
+        </p>
+      ) : null}
 
       <NeedsAttention payload={payload} lang={lang} admin={admin} />
 
