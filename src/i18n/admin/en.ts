@@ -64,7 +64,7 @@ export const en = {
   'translate.error.notConfigured':
     "Translation is not switched on yet. It needs a free key on the website's hosting (see “Translate button” in the operations notes).",
   'translate.error.quota':
-    'The free translation allowance for this month is used up. Please type the translation, or try again next month.',
+    'The free translation allowance for today is used up. Please type the translation, or try again tomorrow.',
   'translate.error.failed': 'The translation did not work this time. Please try again.',
   'products.photos.label': 'Photos',
   'products.photos.help':

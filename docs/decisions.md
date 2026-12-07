@@ -537,12 +537,18 @@ Netlify, and both are now handled:
   filled. When all three are filled the button only appears for the language just typed
   in, and then redoes the other two ("Redo the others from …"). Undo puts back what was
   there; nothing is saved until Save, so she reads the result first (machine Kurdish
-  especially). Microsoft Translator's free tier was chosen: 2 million characters a month
-  (one product is about 1–2 thousand), official and reliable, Central Kurdish supported,
-  and it stops instead of charging. Rejected: Google Cloud (card plus a billing account
-  that can charge past the free amount), the unofficial free Google address (against its
-  terms, often blocked from servers), DeepL (no Kurdish). The key stays on the server
-  (`POST /api/translate`, owner only); no database change.
+  especially). Google Gemini on the Gemini API free tier was chosen (changed from
+  Microsoft Translator, whose Azure sign-up failed for the owner): no card or billing
+  account, available in Iraq, and as a language model it can be told this is a jewellery
+  shop, so "ring" stays a ring and wording reads like a shop rather than a dictionary.
+  One request returns every missing language. The free allowance is per day and per
+  model, so the button falls back from `gemini-flash-latest` to
+  `gemini-flash-lite-latest`; "latest" aliases avoid breaking when Google retires a
+  model. Rejected: Google Cloud Translation (card plus a billing account that can charge),
+  the unofficial free Google address (against its terms, often blocked from servers),
+  DeepL (no Kurdish). The key stays on the server (`POST /api/translate`, owner only);
+  no database change. Free-tier text may be used by Google to improve its products;
+  acceptable for public product names and descriptions.
 - **Optional product details** (2026-12-02, U8). Material, colour and length or size are
   free text per language (like the name), not fixed lists: the shop's pieces vary too
   much for a list chosen now, and free text never forces a wrong choice. One language

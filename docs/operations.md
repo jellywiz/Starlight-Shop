@@ -72,9 +72,10 @@ Unavailable (with an Available switch beside each) and the latest edits.
 write in one language and tap **Translate from …** to fill the empty ones. If all three
 are filled and you change one, **Redo the others from …** replaces the other two. **Undo**
 puts back what was there. Nothing is saved until you press Save, so read the
-translation first; machine Kurdish often needs small fixes. It is free up to 2 million
-characters a month (several hundred products); if that runs out, it says so and works
-again next month. Set up once by the maintainer (docs/deployment.md "Translate button").
+translation first; machine Kurdish often needs small fixes. It is free (Google Gemini)
+with a daily allowance that is plenty for normal use; if it runs out it says so and works
+again the next day. Set up once by the maintainer (docs/deployment.md "Translate
+button").
 
 **More details on a product (optional).** In a product, open **More details (optional)**
 to add the material, colour, and length or size, and tick **Made to order** for pieces you

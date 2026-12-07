@@ -17,7 +17,7 @@ rechecked on 15 September 2026 and must be rechecked at launch.
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Netlify, maintainer `.env`          | S3 access keys created in Supabase Storage settings                                    |
 | `MEDIA_PUBLIC_BASE_URL`                    | Netlify, maintainer `.env`          | `https://<ref>.supabase.co/storage/v1/object/public/<bucket>`                          |
 | `ENABLE_PASSWORD_RESET`                    | optional                            | Keep `false` until an email provider exists                                            |
-| `TRANSLATOR_KEY`, `TRANSLATOR_REGION`      | Netlify (optional)                  | Microsoft Translator free key and its region, for the admin's Translate button        |
+| `GEMINI_API_KEY`                           | Netlify (optional)                  | Google AI Studio key (free tier) for the admin's Translate button; `GEMINI_MODEL` optional |
 | `REQUIRE_S3_STORAGE`                       | set by `netlify.toml`               | Fails the build if storage is not configured                                           |
 
 Never use a `NEXT_PUBLIC_` prefix for any of these. Production and preview contexts on
@@ -32,27 +32,27 @@ Netlify site is lost" below).
 
 ## Translate button (one-time setup, free)
 
-The admin's Translate button uses Microsoft Translator's free tier (F0): 2 million
-characters a month, Central Kurdish included, and it stops at the limit rather than
-charging. Until the key is set, the button says translation is not switched on.
+The admin's Translate button uses Google Gemini on the Gemini API free tier: no card and
+no billing account, available in Iraq. Until the key is set, the button says translation
+is not switched on.
 
-1. Sign in at <https://portal.azure.com> (a free Microsoft account; Azure asks for a card
-   once to confirm who you are, the free tier is never charged).
-2. **Create a resource** → search **Translator** → Create.
-   - Resource group: create one, e.g. `starlight`.
-   - Region: **West Europe** (or any; note it).
-   - Name: e.g. `starlight-translator`.
-   - Pricing tier: **Free F0**. Never pick S1.
-3. Open the resource → **Keys and Endpoint**. Copy **KEY 1** and the **Location/Region**
-   (e.g. `westeurope`).
-4. Netlify → Site configuration → Environment variables: add `TRANSLATOR_KEY` (KEY 1) and
-   `TRANSLATOR_REGION` (the region). Mark the key as a secret.
-5. Netlify → Deploys → **Trigger deploy** → Deploy site (new variables apply to new
+1. Go to <https://aistudio.google.com> and sign in with any Google account.
+2. **Get API key** → **Create API key**. Leave the project on the free tier: do **not**
+   turn on billing for it (the free tier is what keeps it free; a Gemini Pro / Google AI
+   Pro subscription is a separate thing and does not change the API's limits).
+3. Netlify → Site configuration → Environment variables: add `GEMINI_API_KEY`, marked
+   as a secret.
+4. Netlify → Deploys → **Trigger deploy** → Deploy site (new variables apply to new
    deploys only).
 
+The button tries `gemini-flash-latest`, then `gemini-flash-lite-latest` (each model has
+its own free daily allowance, reset at midnight Pacific time, about 11:00 in Iraq). To try
+another model first, set `GEMINI_MODEL` (e.g. a stable name from Google's model list).
+The current allowance is shown at <https://aistudio.google.com/rate-limit>.
+
 Check: open any product in the admin, type a word in English, tap **Translate from
-English**. If the key is wrong the button says translation is not switched on; when the
-month's free characters are used up it says so and starts working again next month.
+English**. A wrong key shows "not switched on"; a used-up allowance says so and works
+again the next day.
 
 ## Maintainer commands against the live site
 

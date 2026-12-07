@@ -161,7 +161,7 @@ test.describe('admin journeys (A02, A05, A15, A21)', () => {
     page,
   }) => {
     await login(page)
-    // The translation service is stood in for: the test checks the admin, not Microsoft.
+    // The translation service is stood in for: the test checks the admin, not Gemini.
     const requests: { from: string; to: string[]; text: string }[] = []
     await page.route('**/api/translate', async (route) => {
       const body = route.request().postDataJSON() as { from: string; to: string[]; text: string }
