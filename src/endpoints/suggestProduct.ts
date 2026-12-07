@@ -1,16 +1,9 @@
 import type { Endpoint, PayloadRequest } from 'payload'
 
 import { isOwnerUser } from '@/access'
-import { GeminiError } from '@/lib/gemini'
 import { SUGGEST_PHOTOS, suggestFromPhotos } from '@/lib/suggest'
 
-const NO_STORE = { 'Cache-Control': 'no-store' }
-
-const STATUS: Record<GeminiError['code'], number> = {
-  NOT_CONFIGURED: 503,
-  QUOTA: 429,
-  FAILED: 502,
-}
+import { aiErrorResponse, NO_STORE, requestedProvider } from './aiResponse'
 
 /** A photo larger than this is not sent (the 640 px copy is normally 30–120 kB). */
 const MAX_PHOTO_BYTES = 4 * 1024 * 1024
@@ -28,7 +21,7 @@ const isId = (value: unknown): value is number | string =>
   (typeof value === 'number' && Number.isInteger(value) && value > 0) ||
   (typeof value === 'string' && /^[1-9]\d{0,9}$/.test(value))
 
-/** The 640 px copy when there is one (plenty for Gemini, small to send), else the original. */
+/** The 640 px copy when there is one (plenty for the AI, small to send), else the original. */
 function photoUrl(media: MediaDoc): { url: string; mimeType: string | null } | null {
   for (const name of ['w640', 'w1280', 'w320']) {
     const size = media.sizes?.[name]
@@ -83,8 +76,11 @@ async function categoryName(req: PayloadRequest, id: unknown): Promise<string | 
 }
 
 /**
- * POST /api/suggest-product  {"photos": [12, 7], "category": 3, "written": "…"}
- * → {"suggestion": {"name": {ckb, ar, en}, "description": {ckb, ar, en}}}
+ * POST /api/suggest-product  {"photos": [12, 7], "category": 3, "written": "…",
+ *                             "provider": "gemini" | "claude"}
+ * → {"suggestion": {"name": {ckb, ar, en}, "description": {ckb, ar, en}},
+ *    "provider": "gemini", "fellBackFrom": null}
+ * The provider named first is tried first, the other one when it fails.
  * The product form's "Suggest from the photos" (src/components/admin/SuggestFromPhotos.tsx).
  * Owner only; nothing is saved here.
  */
@@ -99,6 +95,7 @@ export const suggestProductEndpoint: Endpoint = {
       photos?: unknown
       category?: unknown
       written?: unknown
+      provider?: unknown
     } | null
     const photos = body?.photos
     const written = body?.written
@@ -125,23 +122,24 @@ export const suggestProductEndpoint: Endpoint = {
       return Response.json({ error: 'NO_PHOTO' }, { status: 422, headers: NO_STORE })
     }
     try {
-      const suggestion = await suggestFromPhotos({
+      const answer = await suggestFromPhotos({
         photos: images,
         hints: {
           category: await categoryName(req, body?.category),
           written: typeof written === 'string' ? written.trim() : null,
         },
+        options: { first: requestedProvider(body?.provider) },
       })
-      return Response.json({ suggestion }, { status: 200, headers: NO_STORE })
+      return Response.json(
+        {
+          suggestion: answer.result,
+          provider: answer.provider,
+          fellBackFrom: answer.fellBackFrom,
+        },
+        { status: 200, headers: NO_STORE },
+      )
     } catch (error) {
-      if (error instanceof GeminiError) {
-        req.payload.logger.warn(`[suggest] ${error.code}: ${error.detail}`)
-        return Response.json(
-          { error: error.code, detail: error.detail },
-          { status: STATUS[error.code], headers: NO_STORE },
-        )
-      }
-      throw error
+      return aiErrorResponse(req, 'suggest', error)
     }
   },
 }

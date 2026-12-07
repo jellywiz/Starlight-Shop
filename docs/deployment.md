@@ -17,7 +17,8 @@ rechecked on 15 September 2026 and must be rechecked at launch.
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Netlify, maintainer `.env`          | S3 access keys created in Supabase Storage settings                                    |
 | `MEDIA_PUBLIC_BASE_URL`                    | Netlify, maintainer `.env`          | `https://<ref>.supabase.co/storage/v1/object/public/<bucket>`                          |
 | `ENABLE_PASSWORD_RESET`                    | optional                            | Keep `false` until an email provider exists                                            |
-| `GEMINI_API_KEY`                           | Netlify (optional)                  | Google AI Studio key (free tier) for the admin's Translate button; `GEMINI_MODEL` optional |
+| `GEMINI_API_KEY`                           | Netlify (optional)                  | Google AI Studio key (free tier) for the admin's Translate and Suggest buttons; `GEMINI_MODEL` optional |
+| `ANTHROPIC_API_KEY`                        | Netlify (optional)                  | Claude key (paid) for the same buttons, and the fallback when Gemini fails; `ANTHROPIC_MODEL` optional |
 | `REQUIRE_S3_STORAGE`                       | set by `netlify.toml`               | Fails the build if storage is not configured                                           |
 
 Never use a `NEXT_PUBLIC_` prefix for any of these. Production and preview contexts on
@@ -53,6 +54,21 @@ The current allowance is shown at <https://aistudio.google.com/rate-limit>.
 Check: open any product in the admin, type a word in English, tap **Translate from
 English**. A wrong key shows "not switched on"; a used-up allowance says so and works
 again the next day.
+
+### Claude (optional, paid)
+
+Every AI button also comes with a Claude version, and each one falls back to the other
+when it fails, so with both keys set a used-up Gemini allowance never stops her.
+
+1. <https://console.anthropic.com> → Settings → **Limits**: set a monthly spend limit
+   (e.g. $5), so it can never surprise you.
+2. **API keys** → Create key.
+3. Netlify → Environment variables: add `ANTHROPIC_API_KEY`, marked as a secret.
+4. Trigger a deploy (or let the next push do it).
+
+The buttons use Claude Haiku 5.5, then Sonnet 5.5; set `ANTHROPIC_MODEL` to try another
+model first. A drafted product (name and description in three languages) costs a
+fraction of a cent with Haiku.
 
 ## Maintainer commands against the live site
 

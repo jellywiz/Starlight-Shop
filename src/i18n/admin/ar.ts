@@ -73,6 +73,10 @@ export const ar: AdminDictionary = {
   'suggest.error.quota': 'نفد الرصيد المجاني لهذا اليوم. يُرجى الكتابة يدويًا أو المحاولة غدًا.',
   'suggest.error.noPhoto': 'تعذّر فتح الصور. انتظري حتى يكتمل رفعها ثم حاولي مرة أخرى.',
   'suggest.error.failed': 'لم ينجح ذلك هذه المرة. يُرجى المحاولة مرة أخرى.',
+  'ai.by': 'كتبه {provider}.',
+  'ai.fellBack': 'لم يستجب {tried}، لذلك استُخدم {used}.',
+  'ai.error.noCredit':
+    'نفد رصيد Claude (اشحنه من لوحة Anthropic)، ولم يستجب الآخر. يُرجى المحاولة لاحقًا أو الكتابة يدويًا.',
   'products.photos.label': 'الصور',
   'products.photos.help':
     'الصورة الأولى هي صورة الغلاف. الصور مشتركة بين اللغات الثلاث، لذا تُرفع كل صورة مرة واحدة.',

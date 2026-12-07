@@ -532,6 +532,23 @@ Netlify, and both are now handled:
   (catalogue in any sort, featured, "more from this category") shows it after the
   available ones. Search results keep pure relevance: someone typing a piece's exact name
   wants that piece. The product page still states availability either way.
+- **Gemini and Claude buttons** (2026-12-07, owner's request). Every AI button (Translate,
+  Suggest from the photos) comes in two: one tagged Gemini, one tagged Claude. The tapped
+  one is tried first; if it fails (no key, wrong key, daily allowance or credit used up,
+  slow, unusable answer) the other one answers automatically, and the message says who
+  wrote it ("Gemini did not answer, so Claude was used."). Gemini stays free; Claude is
+  the owner's paid key (Haiku 5.5 first, Sonnet 5.5 if Haiku fails; `ANTHROPIC_MODEL`
+  overrides), so a monthly spend limit belongs in the Anthropic console. Within the
+  host's 60-second request limit the tapped provider gets up to 32 s when the other is
+  waiting behind it. Code: `src/lib/ai` (one adapter per provider, one call that falls
+  back).
+  Measured with the real free key (2026-12-07): `gemini-flash-latest` gave no answer
+  within 60 s (twice), `gemini-flash-lite-latest` answered in about 1 s, so Flash-Lite is
+  tried first and a model that is briefly busy (HTTP 5xx) is asked once more. Without
+  help, Gemini wrote "necklace" as ملکەچ ("obedient") and Kurdish words with Arabic
+  letters (أڵقە); a short Sorani guide in the instructions (Kurdish alphabet only, a
+  vowel starts with ئ, and the shop's words: ملوانکە, ئەنگوستیلە, بازن, گوارە…) fixed both
+  (`SORANI_GUIDE` in `src/lib/translate.ts`; add words there when one comes out wrong).
 - **Suggest the name and description from the photos** (2026-12-07). Under a product's
   photos: Gemini (same free key as Translate) looks at the cover and the next photo, plus
   the category and anything she already wrote, and drafts a short name and a 2–3 sentence

@@ -175,12 +175,28 @@ test.describe('admin journeys (A02, A05, A15, A21)', () => {
       en: await page.locator('#field-name__en').inputValue(),
     }
 
-    // The real endpoint opens the photos, then needs a Gemini key (none in tests).
-    await suggest.getByRole('button', { name: 'Suggest new wording from the photos' }).click()
-    await expect(suggest.getByRole('status')).toContainText('not switched on yet')
+    // Two buttons, Gemini and Claude.
+    await expect(suggest.getByRole('button', { name: /Suggest new wording/ })).toHaveCount(2)
+    // The real endpoint opens the photos, then asks the AI: without a key on this machine
+    // it says so; with one, it really writes (both prove the photos were read).
+    await suggest
+      .getByRole('button', { name: 'Suggest new wording from the photos Gemini' })
+      .click()
+    await expect(suggest.getByRole('status')).toContainText(
+      /not switched on yet|Written by|was used/,
+      {
+        timeout: 60_000,
+      },
+    )
 
-    // Gemini is stood in for from here: the test checks the form, not Google.
-    const requests: { photos: unknown[]; written?: string; category?: unknown }[] = []
+    // The AI is stood in for from here: the test checks the form, not Google or Anthropic.
+    // Claude is tapped; the stand-in answers as if Claude failed and Gemini wrote it.
+    const requests: {
+      photos: unknown[]
+      written?: string
+      category?: unknown
+      provider?: string
+    }[] = []
     await page.route('**/api/suggest-product', async (route) => {
       requests.push(route.request().postDataJSON())
       await route.fulfill({
@@ -189,6 +205,8 @@ test.describe('admin journeys (A02, A05, A15, A21)', () => {
             name: { ckb: 'ناوی نوێ', ar: 'اسم مقترح', en: 'Suggested name' },
             description: { ckb: 'وەسفی نوێ', ar: 'وصف مقترح', en: 'Suggested description.' },
           },
+          provider: 'gemini',
+          fellBackFrom: 'claude',
         },
       })
     })
@@ -196,7 +214,7 @@ test.describe('admin journeys (A02, A05, A15, A21)', () => {
     await page.locator('#field-name__ar').fill('')
     await page.locator('#field-description__en').fill('')
     await suggest
-      .getByRole('button', { name: 'Suggest name and description from the photos' })
+      .getByRole('button', { name: 'Suggest name and description from the photos Claude' })
       .click()
     await expect(page.locator('#field-name__ar')).toHaveValue('اسم مقترح')
     await expect(page.locator('#field-description__en')).toHaveValue('Suggested description.')
@@ -205,7 +223,11 @@ test.describe('admin journeys (A02, A05, A15, A21)', () => {
     expect(requests[0].photos.length).toBeGreaterThan(0)
     expect(requests[0].category).toBeTruthy()
     expect(requests[0].written).toContain(name.ckb)
+    expect(requests[0].provider).toBe('claude')
     await expect(suggest.getByRole('status')).toContainText('Please read and correct it')
+    await expect(suggest.getByRole('status')).toContainText(
+      'Claude did not answer, so Gemini was used.',
+    )
 
     // Undo puts back what was there.
     await suggest.getByRole('button', { name: 'Undo' }).click()
@@ -218,12 +240,12 @@ test.describe('admin journeys (A02, A05, A15, A21)', () => {
   }) => {
     await login(page)
     // The translation service is stood in for: the test checks the admin, not Gemini.
-    const requests: { from: string; to: string[]; text: string }[] = []
+    const requests: { from: string; to: string[]; text: string; provider: string }[] = []
     await page.route('**/api/translate', async (route) => {
-      const body = route.request().postDataJSON() as { from: string; to: string[]; text: string }
+      const body = route.request().postDataJSON() as (typeof requests)[number]
       requests.push(body)
       const translations = Object.fromEntries(body.to.map((l) => [l, `${body.text} (${l})`]))
-      await route.fulfill({ json: { translations } })
+      await route.fulfill({ json: { translations, provider: body.provider, fellBackFrom: null } })
     })
     await page.goto('/admin/collections/categories/create')
     const translate = page.getByTestId('translate')
@@ -231,12 +253,19 @@ test.describe('admin journeys (A02, A05, A15, A21)', () => {
     await expect(translate.getByRole('button')).toHaveCount(0)
 
     await page.locator('#field-name__en').fill('Brooches')
-    await translate.getByRole('button', { name: 'Translate from English' }).click()
+    await expect(translate.getByRole('button', { name: /Translate from English/ })).toHaveCount(2)
+    await translate.getByRole('button', { name: 'Translate from English Gemini' }).click()
     await expect(page.locator('#field-name__ckb')).toHaveValue('Brooches (ckb)')
     await expect(page.locator('#field-name__ar')).toHaveValue('Brooches (ar)')
     await expect(page.locator('#field-name__en')).toHaveValue('Brooches')
-    expect(requests[0]).toEqual({ from: 'en', to: ['ckb', 'ar'], text: 'Brooches' })
+    expect(requests[0]).toEqual({
+      from: 'en',
+      to: ['ckb', 'ar'],
+      text: 'Brooches',
+      provider: 'gemini',
+    })
     await expect(translate.getByRole('status')).toContainText('Please read it before publishing')
+    await expect(translate.getByRole('status')).toContainText('Written by Gemini.')
 
     // Undo puts back what was there (nothing).
     await translate.getByRole('button', { name: 'Undo' }).click()
@@ -245,26 +274,34 @@ test.describe('admin journeys (A02, A05, A15, A21)', () => {
 
     // Only the empty languages are filled: a written Kurdish name is kept.
     await page.locator('#field-name__ckb').fill('بڕۆش')
-    await translate.getByRole('button', { name: 'Translate from English' }).click()
+    await translate.getByRole('button', { name: 'Translate from English Claude' }).click()
     await expect(page.locator('#field-name__ar')).toHaveValue('Brooches (ar)')
     await expect(page.locator('#field-name__ckb')).toHaveValue('بڕۆش')
     expect(requests[1].to).toEqual(['ar'])
+    expect(requests[1].provider).toBe('claude')
+    await expect(translate.getByRole('status')).toContainText('Written by Claude.')
 
-    // All three written: one button, for the language last typed in, redoes the others.
+    // All three written: the language last typed in (two buttons) redoes the others.
     await expect(
       translate.getByRole('button', { name: /Translate from|Redo the others/ }),
-    ).toHaveCount(1)
+    ).toHaveCount(2)
     await expect(
-      translate.getByRole('button', { name: 'Redo the others from Kurdish' }),
+      translate.getByRole('button', { name: 'Redo the others from Kurdish Gemini' }),
     ).toBeVisible()
-    await translate.getByRole('button', { name: 'Redo the others from Kurdish' }).click()
+    await translate.getByRole('button', { name: 'Redo the others from Kurdish Gemini' }).click()
     await expect(page.locator('#field-name__en')).toHaveValue('بڕۆش (en)')
-    expect(requests[2]).toEqual({ from: 'ckb', to: ['ar', 'en'], text: 'بڕۆش' })
+    expect(requests[2]).toEqual({ from: 'ckb', to: ['ar', 'en'], text: 'بڕۆش', provider: 'gemini' })
 
-    // Without a key on the server the button says so instead of failing silently.
+    // The real endpoint: without a key on this machine the button says so instead of
+    // failing silently; with one, it really translates.
     await page.unroute('**/api/translate')
-    await translate.getByRole('button', { name: 'Redo the others from Kurdish' }).click()
-    await expect(translate.getByRole('status')).toContainText('not switched on yet')
+    await translate.getByRole('button', { name: 'Redo the others from Kurdish Claude' }).click()
+    await expect(translate.getByRole('status')).toContainText(
+      /not switched on yet|Written by|was used/,
+      {
+        timeout: 60_000,
+      },
+    )
 
     // An existing product, just opened, with every language filled shows no buttons.
     await page.goto('/admin/collections/products?limit=1')

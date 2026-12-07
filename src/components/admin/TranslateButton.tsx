@@ -5,19 +5,35 @@ import React, { useEffect, useState } from 'react'
 
 import { type Locale, LOCALES } from '@/i18n/config'
 
+import {
+  AI_PROVIDERS,
+  type AiFailure,
+  type AiProvider,
+  aiErrorKey,
+  aiFailureDetail,
+  answeredBy,
+  ProviderBadge,
+} from './aiClient'
 import { useAdminText } from './useAdminText'
 
 type Status =
   | { state: 'idle' }
-  | { state: 'working'; from: Locale }
-  | { state: 'done'; filled: Locale[]; previous: Partial<Record<Locale, string>> }
+  | { state: 'working'; from: Locale; provider: AiProvider }
+  | {
+      state: 'done'
+      filled: Locale[]
+      previous: Partial<Record<Locale, string>>
+      provider: AiProvider
+      fellBackFrom: AiProvider | null
+    }
   | { state: 'error'; message: string; detail?: string }
 
 const text = (value: unknown) => (typeof value === 'string' ? value : '')
 
 /**
- * The Translate button under every Kurdish / Arabic / English field (src/fields/translated.ts).
- * Write in any one language, tap "Translate from …", and the empty languages are filled.
+ * The Translate buttons under every Kurdish / Arabic / English field (src/fields/translated.ts).
+ * Write in any one language, tap "Translate from …" with Gemini or Claude, and the empty
+ * languages are filled; if the tapped one fails, the other one answers automatically.
  * When all three are filled, nothing shows until the owner types in one of them; then one
  * button redoes the other two from it. Nothing is saved: the owner reads the result, can
  * Undo, and saves as usual. Machine translation, Kurdish especially, needs a human read
@@ -77,33 +93,28 @@ export function TranslateButton({ path }: { path: string }) {
     empty.length > 0 ? empty : LOCALES.filter((locale) => locale !== from)
   const busy = status.state === 'working'
 
-  const translate = async (from: Locale) => {
+  const translate = async (from: Locale, provider: AiProvider) => {
     const to = targetsFor(from)
-    setStatus({ state: 'working', from })
+    setStatus({ state: 'working', from, provider })
     try {
       const response = await fetch(`${serverURL}${api}/translate`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from, to, text: values[from] }),
+        body: JSON.stringify({ from, to, text: values[from], provider }),
       })
-      const body = (await response.json().catch(() => null)) as {
-        translations?: Partial<Record<Locale, string>>
-        error?: string
-        detail?: string
-      } | null
+      const body = (await response.json().catch(() => null)) as
+        | (AiFailure & {
+            translations?: Partial<Record<Locale, string>>
+            provider?: AiProvider
+            fellBackFrom?: AiProvider | null
+          })
+        | null
       if (!response.ok || !body?.translations) {
-        const key =
-          body?.error === 'NOT_CONFIGURED'
-            ? 'translate.error.notConfigured'
-            : body?.error === 'QUOTA'
-              ? 'translate.error.quota'
-              : 'translate.error.failed'
         setStatus({
           state: 'error',
-          message: t(key),
-          // What went wrong, for whoever looks after the site (never the key).
-          detail: body?.detail || (body ? undefined : `HTTP ${response.status}`),
+          message: t(aiErrorKey('translate', body?.error)),
+          detail: aiFailureDetail(body, response.status),
         })
         return
       }
@@ -117,7 +128,13 @@ export function TranslateButton({ path }: { path: string }) {
           done.push(locale)
         }
       }
-      setStatus({ state: 'done', filled: done, previous })
+      setStatus({
+        state: 'done',
+        filled: done,
+        previous,
+        provider: body.provider ?? provider,
+        fellBackFrom: body.fellBackFrom ?? null,
+      })
     } catch {
       setStatus({ state: 'error', message: t('translate.error.failed') })
     }
@@ -136,30 +153,33 @@ export function TranslateButton({ path }: { path: string }) {
   return (
     <div className="sl-translate" data-testid="translate">
       <div className="sl-translate__buttons">
-        {sources.map((from) => (
-          <button
-            key={from}
-            type="button"
-            className="sl-translate__button"
-            disabled={busy}
-            onClick={() => void translate(from)}
-            title={t(empty.length > 0 ? 'translate.fills' : 'translate.replaces', {
-              languages: targetsFor(from)
-                .map((l) => t(`translate.lang.${l}`))
-                .join(', '),
-            })}
-          >
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="sl-translate__icon">
-              <path d="M4 5h9M8.5 3v2M6 5c.8 3.2 3 5.8 6 7M11 5c-.8 3.6-3.4 6.6-7 8" />
-              <path d="m13 21 4-10 4 10M14.5 17.5h5" />
-            </svg>
-            {busy && status.from === from
-              ? t('translate.working')
-              : t(empty.length > 0 ? 'translate.from' : 'translate.replaceFrom', {
-                  language: t(`translate.lang.${from}`),
-                })}
-          </button>
-        ))}
+        {sources.flatMap((from) =>
+          AI_PROVIDERS.map((provider) => (
+            <button
+              key={`${from}-${provider}`}
+              type="button"
+              className="sl-translate__button"
+              disabled={busy}
+              onClick={() => void translate(from, provider)}
+              title={t(empty.length > 0 ? 'translate.fills' : 'translate.replaces', {
+                languages: targetsFor(from)
+                  .map((l) => t(`translate.lang.${l}`))
+                  .join(', '),
+              })}
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="sl-translate__icon">
+                <path d="M4 5h9M8.5 3v2M6 5c.8 3.2 3 5.8 6 7M11 5c-.8 3.6-3.4 6.6-7 8" />
+                <path d="m13 21 4-10 4 10M14.5 17.5h5" />
+              </svg>
+              {busy && status.from === from && status.provider === provider
+                ? t('translate.working')
+                : t(empty.length > 0 ? 'translate.from' : 'translate.replaceFrom', {
+                    language: t(`translate.lang.${from}`),
+                  })}
+              <ProviderBadge provider={provider} />
+            </button>
+          )),
+        )}
       </div>
       <p className="sl-translate__status" role="status" aria-live="polite">
         {status.state === 'done' ? (
@@ -167,6 +187,7 @@ export function TranslateButton({ path }: { path: string }) {
             {t('translate.done', {
               languages: status.filled.map((l) => t(`translate.lang.${l}`)).join(', '),
             })}{' '}
+            {answeredBy(t, status.provider, status.fellBackFrom)}{' '}
             <button type="button" className="sl-translate__undo" onClick={undo}>
               {t('translate.undo')}
             </button>

@@ -2230,3 +2230,22 @@ html[data-theme='dark'] .sl-attention__clear {
   direction: ltr;
   text-align: start;
 }
+
+/* Which AI a button uses: a small tag at the end of the button. */
+.sl-ai-badge {
+  margin-inline-start: 0.15rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--theme-elevation-150);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.sl-ai-badge--claude {
+  background: color-mix(in srgb, #d97757 22%, transparent);
+}
+
+.sl-ai-badge--gemini {
+  background: color-mix(in srgb, #4285f4 20%, transparent);
+}

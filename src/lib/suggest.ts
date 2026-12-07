@@ -1,10 +1,10 @@
 import { LOCALES, type Locale } from '@/i18n/config'
 import { LIMITS } from '@/lib/catalog/publication'
-import { geminiJson, stringAt, type GeminiPart, type GeminiSettings } from '@/lib/gemini'
-import { LANGUAGE_NAME } from '@/lib/translate'
+import { aiJson, stringAt, type AiOptions, type AiPart, type AiResult } from '@/lib/ai'
+import { LANGUAGE_NAME, SORANI_GUIDE } from '@/lib/translate'
 
 /**
- * "Suggest from the photos" in the product form (docs/decisions.md): Gemini looks at the
+ * "Suggest from the photos" in the product form (docs/decisions.md): Gemini or Claude looks at the
  * product's first photos and drafts a name and a short description in every language.
  * The owner reads, edits and saves; nothing is saved here.
  */
@@ -37,6 +37,7 @@ export function suggestionPrompt(hints: SuggestHints): string {
     'Write each language natively, not as a word-for-word translation: "ckb" =',
     `${LANGUAGE_NAME.ckb}; "ar" = ${LANGUAGE_NAME.ar}; "en" = ${LANGUAGE_NAME.en}.`,
     'The name means the same piece in all three languages.',
+    SORANI_GUIDE,
     hints.category ? `The piece is in the shop's category: ${hints.category}.` : '',
     hints.written
       ? `The owner's own notes or name (use them; they win over what you see): ${hints.written}`
@@ -74,33 +75,34 @@ function translatedAt(answer: unknown, key: string, max: number): Translated | n
 export async function suggestFromPhotos(args: {
   photos: { mimeType: string; data: string }[]
   hints?: SuggestHints
-  settings?: GeminiSettings | null
-  fetchImpl?: typeof fetch
-}): Promise<ProductSuggestion> {
-  const parts: GeminiPart[] = [
-    ...args.photos.slice(0, SUGGEST_PHOTOS).map((photo) => ({ inlineData: photo })),
+  options?: AiOptions
+}): Promise<AiResult<ProductSuggestion>> {
+  const parts: AiPart[] = [
+    ...args.photos.slice(0, SUGGEST_PHOTOS).map((photo) => ({ image: photo })),
     { text: 'Write the name and description for this piece.' },
   ]
-  return geminiJson({
-    instructions: suggestionPrompt(args.hints ?? {}),
-    parts,
-    schema: {
-      type: 'object',
-      properties: {
-        name: translatedSchema('The product name'),
-        description: translatedSchema('The product description'),
+  return aiJson(
+    {
+      instructions: suggestionPrompt(args.hints ?? {}),
+      parts,
+      schema: {
+        type: 'object',
+        properties: {
+          name: translatedSchema('The product name'),
+          description: translatedSchema('The product description'),
+        },
+        required: ['name', 'description'],
       },
-      required: ['name', 'description'],
+      temperature: 0.4,
+      // Reading photos and writing six texts can take a while on the free tier.
+      timeoutMs: 40_000,
+      maxTokens: 4096,
+      accept: (answer) => {
+        const name = translatedAt(answer, 'name', LIMITS.name)
+        const description = translatedAt(answer, 'description', LIMITS.description)
+        return name && description ? { name, description } : null
+      },
     },
-    temperature: 0.4,
-    // Reading photos and writing six texts can take a while on the free tier.
-    timeoutMs: 40_000,
-    accept: (answer) => {
-      const name = translatedAt(answer, 'name', LIMITS.name)
-      const description = translatedAt(answer, 'description', LIMITS.description)
-      return name && description ? { name, description } : null
-    },
-    settings: args.settings,
-    fetchImpl: args.fetchImpl,
-  })
+    args.options,
+  )
 }

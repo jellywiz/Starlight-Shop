@@ -80,6 +80,10 @@ export const en = {
   'suggest.error.noPhoto':
     'The photos could not be opened. Wait until they finish uploading, then try again.',
   'suggest.error.failed': 'That did not work this time. Please try again.',
+  'ai.by': 'Written by {provider}.',
+  'ai.fellBack': '{tried} did not answer, so {used} was used.',
+  'ai.error.noCredit':
+    'Claude has no credit left (top it up in the Anthropic console), and the other did not answer. Please try again later, or write it yourself.',
   'products.photos.label': 'Photos',
   'products.photos.help':
     'The first photo is the cover. Photos are shared by all three languages, so each image is uploaded once.',

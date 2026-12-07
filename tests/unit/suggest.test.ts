@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 
+import { strictSchema } from '@/lib/ai/claude'
 import { suggestFromPhotos, suggestionPrompt } from '@/lib/suggest'
 
-const settings = { key: 'test-key', models: ['model-a', 'model-b'] }
+const geminiKey = { key: 'gemini-test-key', models: ['model-a', 'model-b'] }
+const claudeKey = { key: 'claude-test-key', models: ['haiku', 'sonnet'] }
+const onlyGemini = { gemini: geminiKey, claude: null }
 type FetchMock = typeof fetch & ReturnType<typeof vi.fn>
 
 function gemini(...answers: unknown[]): FetchMock {
@@ -24,18 +27,17 @@ const full = {
     en: 'A delicate necklace.',
   },
 }
-const photo = (n: number) => ({ mimeType: 'image/jpeg', data: `cGhvdG8${n}` })
+const photo = (n: number, mimeType = 'image/jpeg') => ({ mimeType, data: `cGhvdG8${n}` })
 
-describe('suggestFromPhotos (the product form "Suggest" button)', () => {
-  it('sends the first two photos and returns every language', async () => {
+describe('suggestFromPhotos (the product form "Suggest" buttons)', () => {
+  it('sends the first two photos to Gemini and returns every language', async () => {
     const fetchImpl = gemini(full)
-    const result = await suggestFromPhotos({
+    const answer = await suggestFromPhotos({
       photos: [photo(1), photo(2), photo(3)],
       hints: { category: 'Necklaces', written: 'Star necklace' },
-      settings,
-      fetchImpl,
+      options: { settings: onlyGemini, fetchImpl },
     })
-    expect(result).toEqual(full)
+    expect(answer).toEqual({ result: full, provider: 'gemini', fellBackFrom: null })
     const body = JSON.parse(fetchImpl.mock.calls[0][1].body)
     const parts = body.contents[0].parts
     expect(parts.filter((p: { inlineData?: unknown }) => p.inlineData)).toEqual([
@@ -50,35 +52,79 @@ describe('suggestFromPhotos (the product form "Suggest" button)', () => {
     )
   })
 
+  it('sends the photos to Claude as image blocks', async () => {
+    const fetchImpl = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ content: [{ type: 'text', text: JSON.stringify(full) }] }), {
+          status: 200,
+        }),
+    ) as unknown as FetchMock
+    const answer = await suggestFromPhotos({
+      photos: [photo(1), photo(2, 'image/webp')],
+      options: { first: 'claude', settings: { gemini: null, claude: claudeKey }, fetchImpl },
+    })
+    expect(answer.provider).toBe('claude')
+    const body = JSON.parse(fetchImpl.mock.calls[0][1].body)
+    expect(body.messages[0].content.slice(0, 2)).toEqual([
+      { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: 'cGhvdG81' } },
+      { type: 'image', source: { type: 'base64', media_type: 'image/webp', data: 'cGhvdG82' } },
+    ])
+    expect(body.max_tokens).toBe(4096)
+  })
+
+  it('makes every object in the schema strict for Claude', () => {
+    expect(
+      strictSchema({
+        type: 'object',
+        properties: { name: { type: 'object', properties: { en: { type: 'string' } } } },
+      }),
+    ).toEqual({
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        name: {
+          type: 'object',
+          additionalProperties: false,
+          properties: { en: { type: 'string' } },
+        },
+      },
+    })
+  })
+
   it('never claims metal, gemstones, weight or price', () => {
     const prompt = suggestionPrompt({})
     expect(prompt).toContain('Never claim the metal or its purity')
     expect(prompt).toContain('"gold-tone"')
     expect(prompt).not.toContain('category:')
+    expect(prompt).toContain('ring = ئەنگوستیلە')
   })
 
   it('asks the next model when an answer misses a language', async () => {
     const partial = { ...full, description: { ...full.description, ckb: '' } }
     const fetchImpl = gemini(partial, full)
-    await expect(suggestFromPhotos({ photos: [photo(1)], settings, fetchImpl })).resolves.toEqual(
-      full,
-    )
+    const answer = await suggestFromPhotos({
+      photos: [photo(1)],
+      options: { settings: onlyGemini, fetchImpl },
+    })
+    expect(answer.result).toEqual(full)
     expect(fetchImpl.mock.calls[1][0]).toContain('/models/model-b:')
   })
 
   it('cuts an over-long name to the field limit', async () => {
     const long = { ...full, name: { ...full.name, en: 'x'.repeat(400) } }
-    const result = await suggestFromPhotos({
+    const answer = await suggestFromPhotos({
       photos: [photo(1)],
-      settings,
-      fetchImpl: gemini(long),
+      options: { settings: onlyGemini, fetchImpl: gemini(long) },
     })
-    expect(result.name.en).toHaveLength(160)
+    expect(answer.result.name.en).toHaveLength(160)
   })
 
-  it('reports a missing key', async () => {
+  it('reports a missing key when neither is set up', async () => {
     await expect(
-      suggestFromPhotos({ photos: [photo(1)], settings: null, fetchImpl: gemini(full) }),
+      suggestFromPhotos({
+        photos: [photo(1)],
+        options: { settings: { gemini: null, claude: null }, fetchImpl: gemini(full) },
+      }),
     ).rejects.toMatchObject({ code: 'NOT_CONFIGURED' })
   })
 })

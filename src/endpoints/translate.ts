@@ -2,19 +2,15 @@ import type { Endpoint } from 'payload'
 
 import { isOwnerUser } from '@/access'
 import { isLocale, LOCALES } from '@/i18n/config'
-import { MAX_TRANSLATE_CHARS, TranslateError, translateText } from '@/lib/translate'
+import { MAX_TRANSLATE_CHARS, translateText } from '@/lib/translate'
 
-const NO_STORE = { 'Cache-Control': 'no-store' }
-
-const STATUS: Record<TranslateError['code'], number> = {
-  NOT_CONFIGURED: 503,
-  QUOTA: 429,
-  FAILED: 502,
-}
+import { aiErrorResponse, NO_STORE, requestedProvider } from './aiResponse'
 
 /**
- * POST /api/translate  {"from": "en", "to": ["ckb", "ar"], "text": "Silver ring"}
- * → {"translations": {"ckb": "…", "ar": "…"}}
+ * POST /api/translate  {"from": "en", "to": ["ckb", "ar"], "text": "Silver ring",
+ *                      "provider": "gemini" | "claude"}
+ * → {"translations": {"ckb": "…", "ar": "…"}, "provider": "claude", "fellBackFrom": "gemini"}
+ * The provider named first is tried first, the other one when it fails.
  * The admin's Translate button (src/components/admin/TranslateButton.tsx). Owner only;
  * nothing is saved here: the owner checks the result in the form and saves as usual.
  */
@@ -29,6 +25,7 @@ export const translateEndpoint: Endpoint = {
       from?: unknown
       to?: unknown
       text?: unknown
+      provider?: unknown
     } | null
     const from = body?.from
     const to = body?.to
@@ -47,17 +44,22 @@ export const translateEndpoint: Endpoint = {
       return Response.json({ error: 'INVALID_REQUEST' }, { status: 400, headers: NO_STORE })
     }
     try {
-      const translations = await translateText({ text, from, to: [...new Set(to)] })
-      return Response.json({ translations }, { status: 200, headers: NO_STORE })
+      const answer = await translateText({
+        text,
+        from,
+        to: [...new Set(to)],
+        options: { first: requestedProvider(body?.provider) },
+      })
+      return Response.json(
+        {
+          translations: answer.result,
+          provider: answer.provider,
+          fellBackFrom: answer.fellBackFrom,
+        },
+        { status: 200, headers: NO_STORE },
+      )
     } catch (error) {
-      if (error instanceof TranslateError) {
-        req.payload.logger.warn(`[translate] ${error.code}: ${error.detail}`)
-        return Response.json(
-          { error: error.code, detail: error.detail },
-          { status: STATUS[error.code], headers: NO_STORE },
-        )
-      }
-      throw error
+      return aiErrorResponse(req, 'translate', error)
     }
   },
 }

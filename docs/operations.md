@@ -68,6 +68,11 @@ in its draft). Edits saved as a draft but not yet published stay private.
 (with what each still needs), published products with unpublished changes, pieces shown as
 Unavailable (with an Available switch beside each) and the latest edits.
 
+**Gemini or Claude.** Every Translate and Suggest button comes twice: one tagged
+**Gemini** (free) and one tagged **Claude** (paid, very cheap). Tap either; if it does not
+work, the other one is used automatically, and the message under it says which one wrote
+the text. If one writes better Kurdish for you, just use that one.
+
 **Suggest the name and description from the photos.** Add the photos first, then tap
 **Suggest name and description from the photos** under them. It writes a short name and
 description in all three languages into the empty boxes (or, when all are filled,
