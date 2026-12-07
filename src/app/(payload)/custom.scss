@@ -1985,6 +1985,161 @@ html[data-theme='dark'] .sl-attention__clear {
   border-color: color-mix(in srgb, var(--theme-warning-500) 50%, transparent);
 }
 
+/* "Adjust photo" under the chosen photo: big preview, finger-sized chips, plain sliders. */
+.sl-photo-prep__adjust {
+  margin-top: 0.6rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.sl-photo-prep__edited {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--sl-primary);
+}
+
+.sl-adjust {
+  margin: calc(var(--base) * -0.4) 0 calc(var(--base) * 1.2);
+  padding: calc(var(--base) * 0.9);
+  border-radius: var(--style-radius-l);
+  border: 1px solid var(--sl-line);
+  background: var(--sl-surface);
+  display: grid;
+  gap: calc(var(--base) * 0.8);
+}
+
+.sl-adjust__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 200px;
+  border-radius: var(--style-radius-m);
+  background: repeating-conic-gradient(#f2f0f5 0% 25%, #ffffff 0% 50%) 50% / 20px 20px;
+  overflow: hidden;
+}
+
+.sl-adjust__canvas {
+  display: block;
+  max-width: 100%;
+  max-height: min(60vh, 520px);
+  width: auto;
+  height: auto;
+}
+
+.sl-adjust__note {
+  margin: 1rem;
+  color: var(--sl-text-soft);
+  text-align: center;
+}
+
+.sl-adjust__compare {
+  position: absolute;
+  inset-block-end: 0.6rem;
+  inset-inline-end: 0.6rem;
+  min-height: 40px;
+  padding: 0.35rem 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font: inherit;
+  font-size: 0.875rem;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.sl-adjust__quick,
+.sl-adjust__crops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sl-adjust__chip {
+  min-height: 40px;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: 999px;
+  background: var(--theme-elevation-50);
+  color: var(--theme-text);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.sl-adjust__chip--on {
+  border-color: var(--sl-primary);
+  background: color-mix(in srgb, var(--sl-primary) 14%, transparent);
+  font-weight: 600;
+}
+
+.sl-adjust__sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.6rem 1.2rem;
+}
+
+.sl-adjust__slider {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.875rem;
+  color: var(--sl-text-soft);
+
+  input[type='range'] {
+    width: 100%;
+    min-height: 32px;
+    accent-color: var(--sl-primary);
+  }
+}
+
+.sl-adjust__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.sl-adjust__primary,
+.sl-adjust__secondary {
+  min-height: 44px;
+  padding: 0.5rem 1.2rem;
+  border-radius: var(--style-radius-m);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.sl-adjust__primary {
+  border: 0;
+  background: var(--sl-primary);
+  color: var(--sl-on-primary, #fff);
+}
+
+.sl-adjust__secondary {
+  border: 1px solid var(--theme-elevation-200);
+  background: transparent;
+  color: var(--theme-text);
+}
+
 /* ---------- Arabic and Kurdish admin (right to left) ---------- */
 /* English text, addresses and e-mails stay left to right inside a right-to-left page. */
 [dir='rtl'] .field-type input[name$='.en'],

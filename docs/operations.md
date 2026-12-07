@@ -68,6 +68,13 @@ in its draft). Edits saved as a draft but not yet published stay private.
 (with what each still needs), published products with unpublished changes, pieces shown as
 Unavailable (with an Available switch beside each) and the latest edits.
 
+**Adjust a photo before uploading.** After choosing a photo (in Photos or from a
+product's **Create New**), tap **Adjust photo**. Try **Auto-improve** first, then
+**Brighter**, **Warmer (gold)** or **Cooler (silver)** as needed; pick **Square** or
+**Portrait 4:5** for the shape; use **Straighten** if the photo is tilted. Hold **Hold to
+compare** to see the original. **Use this photo**, then Save as usual. Nothing is sent
+anywhere until you save, and it costs nothing.
+
 **Gemini or Claude.** Every Translate and Suggest button comes twice: one tagged
 **Gemini** (free) and one tagged **Claude** (paid, very cheap). Tap either; if it does not
 work, the other one is used automatically, and the message under it says which one wrote

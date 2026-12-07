@@ -532,6 +532,19 @@ Netlify, and both are now handled:
   (catalogue in any sort, featured, "more from this category") shows it after the
   available ones. Search results keep pure relevance: someone typing a piece's exact name
   wants that piece. The product page still states availability either way.
+- **Adjust photo, in the browser, free** (2026-12-07, owner decision). After choosing a
+  photo, **Adjust photo** opens a simple editor before it is uploaded: quick buttons
+  (Auto-improve, Brighter, Darker, Warmer for gold, Cooler for silver, More colour, Turn),
+  shape (whole photo, square, 4:5 portrait for Instagram), sliders (brightness, contrast,
+  colour, warmth, straighten up to 10°, cut so no empty corners show) and hold-to-compare.
+  It all runs on her device (canvas), so it is free, private and works offline; "Use this
+  photo" puts the adjusted copy in the form, and adjusting again starts from the photo as
+  chosen with the same settings. AI editing was considered and rejected for now: Claude
+  cannot edit images, and Gemini's image models are not on the free tier (tested: every
+  one refused the free key; about 3–7 US cents an edit with billing), and an AI edit can
+  quietly change the piece itself, which a jewellery shop must not show. Auto-improve moves
+  lightness only, the same on red, green and blue, and stretches at most about 2×: a
+  per-channel stretch turned a dull gold ring red in testing (`src/lib/photo-adjust.ts`).
 - **Gemini and Claude buttons** (2026-12-07, owner's request). Every AI button (Translate,
   Suggest from the photos) comes in two: one tagged Gemini, one tagged Claude. The tapped
   one is tried first; if it fails (no key, wrong key, daily allowance or credit used up,

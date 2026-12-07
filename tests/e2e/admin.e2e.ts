@@ -339,6 +339,70 @@ test.describe('admin journeys (A02, A05, A15, A21)', () => {
     await removeMedia(page, 'e2e-oversized')
   })
 
+  test('a photo is adjusted in the browser (brighter, square, warmer) before it is uploaded', async ({
+    page,
+  }) => {
+    await login(page)
+    await removeMedia(page, 'e2e-adjusted')
+    await page.goto('/admin/collections/media/create')
+    // A dull grey 600 × 400 photo.
+    await page.setInputFiles('input[type="file"]', {
+      name: 'dull.jpg',
+      mimeType: 'image/jpeg',
+      buffer: await sharp({
+        create: { width: 600, height: 400, channels: 3, background: '#7a7a7a' },
+      })
+        .jpeg()
+        .toBuffer(),
+    })
+    const panel = page.locator('.sl-photo-prep')
+    await expect(panel).toContainText(/Ready to upload/, { timeout: 30_000 })
+    await panel.getByRole('button', { name: 'Adjust photo' }).click()
+
+    const editor = page.getByTestId('photo-adjust')
+    const canvas = editor.getByRole('img', { name: 'The photo with your adjustments' })
+    await expect(canvas).toBeVisible()
+    const centre = () =>
+      canvas.evaluate((el) => {
+        const c = el as HTMLCanvasElement
+        return [...c.getContext('2d')!.getImageData(c.width >> 1, c.height >> 1, 1, 1).data]
+      })
+    const before = await centre()
+    await editor.getByRole('button', { name: 'Brighter' }).click()
+    await editor.getByRole('button', { name: 'Warmer (gold)' }).click()
+    await editor.getByRole('radio', { name: 'Square' }).click()
+    // The preview follows: brighter, warmer (more red than blue), and square.
+    await expect.poll(async () => (await centre())[1]).toBeGreaterThan(before[1])
+    const after = await centre()
+    expect(after[0]).toBeGreaterThan(after[2])
+    await expect.poll(() => canvas.evaluate((el) => el.clientWidth - el.clientHeight)).toBe(0)
+
+    await editor.getByRole('button', { name: 'Use this photo' }).click()
+    await expect(editor).toBeHidden()
+    await expect(panel).toContainText('Adjusted.')
+    await expect(panel.getByRole('button', { name: 'Adjust again' })).toBeVisible()
+
+    // Adjusting again starts from the original with the same settings kept.
+    await panel.getByRole('button', { name: 'Adjust again' }).click()
+    await expect(editor.getByRole('radio', { name: 'Square' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    )
+    await editor.getByRole('button', { name: 'Cancel' }).click()
+
+    await page.locator('#field-altText').fill('e2e-adjusted')
+    const uploaded = page.waitForResponse(
+      (r) => r.request().method() === 'POST' && /\/api\/media(\?|$)/.test(r.url()),
+    )
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
+    const response = await uploaded
+    expect(response.ok()).toBe(true)
+    const doc = (await response.json()).doc
+    expect(doc.width).toBe(400)
+    expect(doc.height).toBe(400)
+    await removeMedia(page, 'e2e-adjusted')
+  })
+
   test('a product is created with a photo uploaded from the form, published, edited and removed', async ({
     page,
   }, testInfo) => {
