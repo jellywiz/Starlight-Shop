@@ -16,7 +16,7 @@ rechecked on 15 September 2026 and must be rechecked at launch.
 | `S3_BUCKET`                                | Netlify, maintainer `.env`          | Public bucket name, e.g. `product-images`                                                               |
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Netlify, maintainer `.env`          | S3 access keys created in Supabase Storage settings                                                     |
 | `MEDIA_PUBLIC_BASE_URL`                    | Netlify, maintainer `.env`          | `https://<ref>.supabase.co/storage/v1/object/public/<bucket>`                                           |
-| `ENABLE_PASSWORD_RESET`                    | optional                            | Keep `false` until an email provider exists                                                             |
+| `RESEND_API_KEY`                           | Netlify (optional)                  | Resend key (free) for "Forgot password?" emails; without it the link is hidden. `EMAIL_FROM` optional   |
 | `GEMINI_API_KEY`                           | Netlify (optional)                  | Google AI Studio key (free tier) for the admin's Translate and Suggest buttons; `GEMINI_MODEL` optional |
 | `ANTHROPIC_API_KEY`                        | Netlify (optional)                  | Claude key (paid) for the same buttons, and the fallback when Gemini fails; `ANTHROPIC_MODEL` optional  |
 | `REQUIRE_S3_STORAGE`                       | set by `netlify.toml`               | Fails the build if storage is not configured                                                            |
@@ -69,6 +69,23 @@ when it fails, so with both keys set a used-up Gemini allowance never stops her.
 The buttons use Claude Haiku 5.5, then Sonnet 5.5; set `ANTHROPIC_MODEL` to try another
 model first. A drafted product (name and description in three languages) costs a
 fraction of a cent with Haiku.
+
+## Forgot password emails (Resend, free)
+
+"Forgot password?" on the sign-in page appears only once `RESEND_API_KEY` is set. The
+email (Kurdish, Arabic and English) has a link that works for one hour.
+
+1. Sign up at <https://resend.com> **with the owner's admin sign-in email address**. Until
+   a domain of our own is verified, Resend's test sender (`onboarding@resend.dev`) can
+   only send to the address the account was made with.
+2. **API Keys** → Create API key, permission **Sending access**.
+3. Netlify → Environment variables: add `RESEND_API_KEY`, marked as a secret.
+4. Trigger a deploy (or let the next push do it), then on `/admin/login` tap **Forgot
+   password?**, enter her email, and check the inbox (and Spam the first time).
+
+With a domain later: verify it in Resend, then set `EMAIL_FROM` (e.g.
+`hello@example.com`) so the email can go to any address. Requests are limited with the
+sign-in attempts (10 per 15 minutes per network) and to one email per address per minute.
 
 ## Maintainer commands against the live site
 
@@ -235,7 +252,7 @@ Supabase, untouched. To rebuild (about fifteen minutes):
    - `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` — the secret is shown once at creation, so
      create a new key pair (Storage → Settings → S3 access keys) and delete the old one.
    - `MEDIA_PUBLIC_BASE_URL` — `https://<project-ref>.supabase.co/storage/v1/object/public/product-images`.
-   - `ENABLE_PASSWORD_RESET` — `false`.
+   - `RESEND_API_KEY` (optional) — see "Forgot password emails" below.
 4. Deploy, then check: `/en` shows the products with their photos, `/admin` login works,
    a test photo upload succeeds (delete it afterwards), a product page opens after
    Publish.

@@ -157,6 +157,12 @@ export const en = {
   'featured.homeWarning':
     '{count} pieces are featured, but the home page shows only the {places} newest.',
   'featured.seeThem': 'See the featured pieces',
+  'mostAsked.title': 'Most asked about',
+  'mostAsked.help':
+    'Pieces whose “Enquire on Instagram” was tapped most in the last {days} days. Each visitor counts once a day per piece.',
+  'mostAsked.count_one': '{count} enquiry',
+  'mostAsked.count_other': '{count} enquiries',
+  'mostAsked.unavailable': 'Shown as Unavailable',
   'products.photos.label': 'Photos',
   'products.photos.help':
     'The first photo is the cover. Photos are shared by all three languages, so each image is uploaded once.',
@@ -293,7 +299,6 @@ export const en = {
   'media.error.inUse':
     'This image is still used by {list}. Remove it from those records first, then delete it.',
   'media.ref.product': 'product "{name}"',
-  'media.ref.versions': 'product version history',
   'media.ref.logo': 'the shop logo',
   'media.card.noDescription': 'No description',
   'media.preview.label': 'Photo',

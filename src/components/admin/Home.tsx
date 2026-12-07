@@ -17,6 +17,7 @@ import {
   StarIcon,
   TagIcon,
 } from './icons'
+import { MostAsked } from './MostAsked'
 import { NeedsAttention } from './NeedsAttention'
 
 /**
@@ -160,6 +161,8 @@ export async function Home(props: AdminViewServerProps) {
       ) : null}
 
       <NeedsAttention payload={payload} lang={lang} admin={admin} />
+
+      <MostAsked payload={payload} lang={lang} admin={admin} />
 
       <section className="sl-home__tips" aria-label={t('home.tipsAria')}>
         <h2 className="sl-home__tips-title">{t('home.tipsTitle')}</h2>

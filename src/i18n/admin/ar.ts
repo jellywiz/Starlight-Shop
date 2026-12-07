@@ -147,6 +147,12 @@ export const ar: AdminDictionary = {
     'كل الأماكن المميزة ({places}) مستخدمة: تمييز هذه القطعة يخفي أقدم قطعة مميزة من الصفحة الرئيسية.',
   'featured.homeWarning': '{count} قطع مميزة، لكن الصفحة الرئيسية تعرض أحدث {places} فقط.',
   'featured.seeThem': 'عرض القطع المميزة',
+  'mostAsked.title': 'الأكثر سؤالًا عنها',
+  'mostAsked.help':
+    'القطع التي ضُغط فيها زر «استفسر عبر إنستغرام» أكثر خلال آخر {days} يومًا. يُحسب كل زائر مرة واحدة يوميًا لكل قطعة.',
+  'mostAsked.count_one': 'استفسار واحد',
+  'mostAsked.count_other': '{count} استفسارات',
+  'mostAsked.unavailable': 'معروضة كغير متوفرة',
   'products.photos.label': 'الصور',
   'products.photos.help':
     'الصورة الأولى هي صورة الغلاف. الصور مشتركة بين اللغات الثلاث، لذا تُرفع كل صورة مرة واحدة.',
@@ -278,7 +284,6 @@ export const ar: AdminDictionary = {
   'media.error.process': 'تعذّرت معالجة الصورة. يرجى تجربة ملف آخر.',
   'media.error.inUse': 'هذه الصورة ما زالت مستخدمة في {list}. أزلها من هناك أولًا، ثم احذفها.',
   'media.ref.product': 'المنتج "{name}"',
-  'media.ref.versions': 'سجل إصدارات المنتج',
   'media.ref.logo': 'شعار المتجر',
   'media.card.noDescription': 'بلا وصف',
   'media.preview.label': 'الصورة',

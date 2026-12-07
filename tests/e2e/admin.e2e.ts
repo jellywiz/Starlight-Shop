@@ -806,6 +806,113 @@ test.describe('admin journeys (A02, A05, A15, A21)', () => {
     await removeDocuments(page, 'products', byName(name))
   })
 
+  test('a photo removed from a piece can be deleted; enquiries show as Most asked about; reset stays off without email', async ({
+    page,
+  }, testInfo) => {
+    await login(page)
+    const headers = { Origin: new URL(page.url()).origin }
+    const name = `Asked ${testInfo.project.name}`
+    const alt = `e2e-removed-${testInfo.project.name}`
+    await removeDocuments(
+      page,
+      'products',
+      `where[name.en][equals]=${encodeURIComponent(name)}&draft=true`,
+    )
+    await removeMedia(page, alt)
+    const upload = await page.request.post('/api/media', {
+      headers,
+      multipart: {
+        file: { name: 'piece.png', mimeType: 'image/png', buffer: await samplePng() },
+        _payload: JSON.stringify({ altText: alt }),
+      },
+    })
+    expect(upload.ok()).toBe(true)
+    const photo = (await upload.json()).doc.id as number
+    const keep = (
+      await (await page.request.get('/api/media?limit=1&depth=0&sort=id', { headers })).json()
+    ).docs[0].id as number
+    const category = (
+      await (await page.request.get('/api/categories?limit=1&depth=0', { headers })).json()
+    ).docs[0].id as number
+    const created = await page.request.post('/api/products', {
+      headers,
+      data: {
+        name: { ckb: `${name} ckb`, ar: `${name} ar`, en: name },
+        description: { ckb: 'وەسف', ar: 'وصف', en: 'Description' },
+        category,
+        photos: [photo, keep],
+        priceIqd: 20000,
+        isAvailable: true,
+        _status: 'published',
+      },
+    })
+    expect(created.ok()).toBe(true)
+    const product = (await created.json()).doc as { id: number; slug: string }
+
+    // In use on the site: deleting is refused and names the piece.
+    let deleted = await page.request.delete(`/api/media/${photo}`, { headers })
+    expect(deleted.ok()).toBe(false)
+    expect(JSON.stringify(await deleted.json())).toContain(name)
+
+    // Removed from the piece (an older saved copy still has it): deleting now works.
+    const updated = await page.request.patch(`/api/products/${product.id}`, {
+      headers,
+      data: { photos: [keep], _status: 'published' },
+    })
+    expect(updated.ok()).toBe(true)
+    deleted = await page.request.delete(`/api/media/${photo}`, { headers })
+    expect(deleted.ok()).toBe(true)
+    expect((await page.request.get(`/en/products/${product.slug}`)).status()).toBe(200)
+
+    // A visitor taps "Enquire on Instagram": counted once a day per browser.
+    const visitor = await page.context().browser()!.newContext()
+    const shop = await visitor.newPage()
+    await shop.goto(`/en/products/${product.slug}`)
+    await shop.route('https://www.instagram.com/**', (route) => route.abort())
+    const counted = shop.waitForResponse((r) => r.url().endsWith('/api/enquiry'))
+    const enquire = shop.locator('#product-actions').getByTestId('enquire-link')
+    await enquire.click()
+    expect((await counted).status()).toBe(204)
+    let again = false
+    shop.on('request', (r) => {
+      if (r.url().endsWith('/api/enquiry')) again = true
+    })
+    await enquire.click()
+    await shop.waitForTimeout(500)
+    expect(again).toBe(false)
+    await visitor.close()
+    // Requests from elsewhere are ignored; nobody can read the counts.
+    expect(
+      (
+        await page.request.post('/api/enquiry', {
+          headers: { Origin: 'https://evil.example' },
+          data: { slugs: [product.slug] },
+        })
+      ).status(),
+    ).toBe(204)
+    expect((await page.request.get('/api/enquiry-taps', { headers })).status()).toBe(403)
+
+    await page.goto('/admin')
+    const asked = page.locator('.sl-most-asked')
+    await expect(asked.getByRole('heading', { name: 'Most asked about' })).toBeVisible()
+    await expect(
+      asked.getByRole('link', { name: new RegExp(`${name}[\\s\\S]*1 enquiry$`) }),
+    ).toBeVisible()
+
+    // Without email set up, "Forgot password?" stays off.
+    const forgot = await page.request.post('/api/users/forgot-password', {
+      headers,
+      data: { email: 'dev@example.com' },
+    })
+    expect(forgot.status()).toBe(403)
+
+    await removeDocuments(
+      page,
+      'products',
+      `where[name.en][equals]=${encodeURIComponent(name)}&draft=true`,
+    )
+  })
+
   test('categories are arranged with Change order instead of numbers (A11)', async ({
     page,
   }, testInfo) => {

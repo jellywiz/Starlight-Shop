@@ -236,8 +236,9 @@ Object identifiers are preserved, so restored records reconnect to their files.
 
 ## Password recovery
 
-Email delivery is not configured, so "Forgot password" is hidden and disabled. The
-maintainer resets a password with database access:
+Once `RESEND_API_KEY` is set (docs/deployment.md "Forgot password emails"), the owner
+taps **Forgot password?** on the sign-in page and gets a link by email. Without it, or if
+the email does not arrive, the maintainer resets a password with database access:
 
 ```bash
 OWNER_EMAIL=owner@example.com pnpm owner:reset-password:live

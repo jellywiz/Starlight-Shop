@@ -153,6 +153,12 @@ export const ckb: AdminDictionary = {
   'featured.homeWarning':
     '{count} پارچە دیاری کراون، بەڵام پەڕەی سەرەکی تەنها نوێترین {places} پیشان دەدات.',
   'featured.seeThem': 'پارچە دیارەکان ببینە',
+  'mostAsked.title': 'زۆرترین پرسیار لەسەرکراو',
+  'mostAsked.help':
+    'ئەو پارچانەی لە {days} ڕۆژی ڕابردوودا زۆرترین جار دوگمەی «لە ئینستاگرام پرسیار بکە» یان لێ دراوە. هەر سەردانکەرێک ڕۆژی یەک جار بۆ هەر پارچەیەک دەژمێردرێت.',
+  'mostAsked.count_one': '{count} پرسیار',
+  'mostAsked.count_other': '{count} پرسیار',
+  'mostAsked.unavailable': 'وەک بەردەست نییە پیشان دەدرێت',
   'products.photos.label': 'وێنەکان',
   'products.photos.help':
     'وێنەی یەکەم وێنەی بەرگە. وێنەکان بۆ هەر سێ زمانەکە هاوبەشن، بۆیە هەر وێنەیەک تەنها یەک جار بار دەکرێت.',
@@ -289,7 +295,6 @@ export const ckb: AdminDictionary = {
   'media.error.process': 'وێنەکە ئامادە نەکرا. تکایە فایلێکی تر تاقی بکەرەوە.',
   'media.error.inUse': 'ئەم وێنەیە هێشتا لە {list} بەکاردێت. سەرەتا لەوێ لایببە، ئینجا بیسڕەوە.',
   'media.ref.product': 'بەرهەمی «{name}»',
-  'media.ref.versions': 'مێژووی وەشانەکانی بەرهەم',
   'media.ref.logo': 'لۆگۆی فرۆشگا',
   'media.card.noDescription': 'بێ وەسف',
   'media.preview.label': 'وێنە',

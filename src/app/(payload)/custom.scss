@@ -1791,11 +1791,7 @@ html[data-theme='dark'] .sl-attention__clear {
   color: var(--sl-heading);
 }
 
-/* Password reset by email is not available (spec section 12): hide the link. */
-.login__form > a[href$='/forgot'],
-.login__form > a[href*='/forgot?'] {
-  display: none;
-}
+/* "Forgot password?" is hidden while no email is set up: ResetLinkVisibility.tsx. */
 
 .login .form-submit .btn {
   width: 100%;

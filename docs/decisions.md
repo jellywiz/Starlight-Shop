@@ -532,6 +532,20 @@ Netlify, and both are now handled:
   (catalogue in any sort, featured, "more from this category") shows it after the
   available ones. Search results keep pure relevance: someone typing a piece's exact name
   wants that piece. The product page still states availability either way.
+- **Old photos can be deleted; forgot-password email; most asked about** (2026-12-07,
+  owner decision). A photo can now be deleted unless a product's published content or
+  latest saved draft, or the shop logo, uses it (the message names which); older saved
+  copies no longer block it (P2-15), and the database drops their link on its own.
+  **Forgot password?** works through Resend's free plan once `RESEND_API_KEY` is on the
+  host (hidden and refused otherwise, as before); reset requests share the sign-in
+  throttle, the link works for one hour, and the email is in all three languages.
+  **Most asked about** on the admin home lists the pieces whose "Enquire on Instagram"
+  was tapped most in the last 30 days: an anonymous count per piece per day (no cookies,
+  no IP address, nothing about the visitor), each browser counting a piece at most once
+  a day, only from the site's own pages. This relaxes spec section 8's "no tracking" for
+  that one aggregate count, by the owner's choice; the Instagram link itself is
+  unchanged. New table `enquiry_taps` (migration `20261207_115900_enquiry_taps`); the
+  site keeps working if the count fails.
 - **Admin time-savers** (2026-12-07, owner decision). On the product form:
   **Translate the whole product** (Gemini or Claude) fills every empty language of the
   name, description and details in one tap, each field from the language she wrote most
