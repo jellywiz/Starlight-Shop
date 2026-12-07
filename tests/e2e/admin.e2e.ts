@@ -157,6 +157,62 @@ test.describe('admin journeys (A02, A05, A15, A21)', () => {
     await removeCategories(page, 'e2e-brooches')
   })
 
+  test('Suggest writes the name and description from the photos, and can be undone', async ({
+    page,
+  }) => {
+    await login(page)
+    // A new product has no photos yet: a hint instead of the button.
+    await page.goto('/admin/collections/products/create')
+    const suggest = page.getByTestId('suggest')
+    await expect(suggest).toContainText('Add a photo')
+    await expect(suggest.getByRole('button')).toHaveCount(0)
+
+    await page.goto('/admin/collections/products?limit=1')
+    await page.locator('table tbody tr a').first().click()
+    await expect(page.locator('#field-name__en')).not.toHaveValue('')
+    const name = {
+      ckb: await page.locator('#field-name__ckb').inputValue(),
+      en: await page.locator('#field-name__en').inputValue(),
+    }
+
+    // The real endpoint opens the photos, then needs a Gemini key (none in tests).
+    await suggest.getByRole('button', { name: 'Suggest new wording from the photos' }).click()
+    await expect(suggest.getByRole('status')).toContainText('not switched on yet')
+
+    // Gemini is stood in for from here: the test checks the form, not Google.
+    const requests: { photos: unknown[]; written?: string; category?: unknown }[] = []
+    await page.route('**/api/suggest-product', async (route) => {
+      requests.push(route.request().postDataJSON())
+      await route.fulfill({
+        json: {
+          suggestion: {
+            name: { ckb: 'ناوی نوێ', ar: 'اسم مقترح', en: 'Suggested name' },
+            description: { ckb: 'وەسفی نوێ', ar: 'وصف مقترح', en: 'Suggested description.' },
+          },
+        },
+      })
+    })
+    // Only the empty boxes are filled.
+    await page.locator('#field-name__ar').fill('')
+    await page.locator('#field-description__en').fill('')
+    await suggest
+      .getByRole('button', { name: 'Suggest name and description from the photos' })
+      .click()
+    await expect(page.locator('#field-name__ar')).toHaveValue('اسم مقترح')
+    await expect(page.locator('#field-description__en')).toHaveValue('Suggested description.')
+    await expect(page.locator('#field-name__en')).toHaveValue(name.en)
+    await expect(page.locator('#field-name__ckb')).toHaveValue(name.ckb)
+    expect(requests[0].photos.length).toBeGreaterThan(0)
+    expect(requests[0].category).toBeTruthy()
+    expect(requests[0].written).toContain(name.ckb)
+    await expect(suggest.getByRole('status')).toContainText('Please read and correct it')
+
+    // Undo puts back what was there.
+    await suggest.getByRole('button', { name: 'Undo' }).click()
+    await expect(page.locator('#field-name__ar')).toHaveValue('')
+    await expect(page.locator('#field-description__en')).toHaveValue('')
+  })
+
   test('Translate fills the other languages from the one written, and can be undone', async ({
     page,
   }) => {

@@ -1,6 +1,7 @@
 import { PublishChecklist as PublishChecklist_836f2d0338a8704d6c480eb5ebb465be } from '@/components/admin/PublishChecklist'
 import { TranslateButton as TranslateButton_2b20f02041d8ff74ea7cde5845aeaee1 } from '@/components/admin/TranslateButton'
 import { PhotoGrid as PhotoGrid_41c42b7326d8fd3ca2e53dff9e0e0792 } from '@/components/admin/PhotoGrid'
+import { SuggestFromPhotos as SuggestFromPhotos_04d5dd24c1bb920174b2a565a9561f50 } from '@/components/admin/SuggestFromPhotos'
 import { PriceIqdCell as PriceIqdCell_1aaec7e750ec8631e83fadcb37e798bf } from '@/components/admin/PriceIqdCell'
 import { PriceIqdField as PriceIqdField_41e41064ad91e5adf463da783a1e9727 } from '@/components/admin/PriceIqdField'
 import { AvailableSwitchCell as AvailableSwitchCell_d988edceb8550dd724012d8d3c31d75b } from '@/components/admin/QuickSwitchCell'
@@ -24,6 +25,7 @@ export const importMap = {
   "@/components/admin/PublishChecklist#PublishChecklist": PublishChecklist_836f2d0338a8704d6c480eb5ebb465be,
   "@/components/admin/TranslateButton#TranslateButton": TranslateButton_2b20f02041d8ff74ea7cde5845aeaee1,
   "@/components/admin/PhotoGrid#PhotoGrid": PhotoGrid_41c42b7326d8fd3ca2e53dff9e0e0792,
+  "@/components/admin/SuggestFromPhotos#SuggestFromPhotos": SuggestFromPhotos_04d5dd24c1bb920174b2a565a9561f50,
   "@/components/admin/PriceIqdCell#PriceIqdCell": PriceIqdCell_1aaec7e750ec8631e83fadcb37e798bf,
   "@/components/admin/PriceIqdField#PriceIqdField": PriceIqdField_41e41064ad91e5adf463da783a1e9727,
   "@/components/admin/QuickSwitchCell#AvailableSwitchCell": AvailableSwitchCell_d988edceb8550dd724012d8d3c31d75b,

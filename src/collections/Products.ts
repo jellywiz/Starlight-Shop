@@ -169,6 +169,15 @@ export const Products: CollectionConfig = {
             components: { beforeInput: ['@/components/admin/PhotoGrid#PhotoGrid'] },
           },
         },
+        {
+          // Gemini drafts the name and description from the photos (no data).
+          name: 'suggestFromPhotos',
+          type: 'ui',
+          admin: {
+            components: { Field: '@/components/admin/SuggestFromPhotos#SuggestFromPhotos' },
+            disableListColumn: true,
+          },
+        },
       ],
     },
     {

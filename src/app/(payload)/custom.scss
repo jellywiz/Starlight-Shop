@@ -2209,3 +2209,13 @@ html[data-theme='dark'] .sl-attention__clear {
 .sl-translate__error {
   color: var(--theme-error-500);
 }
+
+/* "Suggest name and description from the photos" under the product photos: the same quiet
+   pill as Translate, a touch of the brand colour so it is found. */
+.sl-suggest {
+  margin-top: calc(var(--base) * 0.6);
+}
+
+.sl-suggest__button {
+  border-color: var(--sl-primary, var(--theme-elevation-400));
+}

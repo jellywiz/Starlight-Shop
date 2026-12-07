@@ -32,7 +32,7 @@ Netlify site is lost" below).
 
 ## Translate button (one-time setup, free)
 
-The admin's Translate button uses Google Gemini on the Gemini API free tier: no card and
+The admin's Translate and "Suggest from the photos" buttons use Google Gemini on the Gemini API free tier: no card and
 no billing account, available in Iraq. Until the key is set, the button says translation
 is not switched on.
 

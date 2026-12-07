@@ -66,6 +66,20 @@ export const en = {
   'translate.error.quota':
     'The free translation allowance for today is used up. Please type the translation, or try again tomorrow.',
   'translate.error.failed': 'The translation did not work this time. Please try again.',
+  'suggest.button': 'Suggest name and description from the photos',
+  'suggest.replace': 'Suggest new wording from the photos',
+  'suggest.fillsHelp': 'Fills the empty name and description boxes in every language.',
+  'suggest.replaceHelp': 'Replaces the name and description in every language (you can undo).',
+  'suggest.needPhoto': 'Add a photo, and a name and description can be written for you from it.',
+  'suggest.working': 'Looking at the photos…',
+  'suggest.done': 'Written from the photos. Please read and correct it before publishing.',
+  'suggest.error.notConfigured':
+    "Suggestions are not switched on yet. They need a free key on the website's hosting (see “Translate button” in the operations notes).",
+  'suggest.error.quota':
+    'The free allowance for today is used up. Please write it yourself, or try again tomorrow.',
+  'suggest.error.noPhoto':
+    'The photos could not be opened. Wait until they finish uploading, then try again.',
+  'suggest.error.failed': 'That did not work this time. Please try again.',
   'products.photos.label': 'Photos',
   'products.photos.help':
     'The first photo is the cover. Photos are shared by all three languages, so each image is uploaded once.',

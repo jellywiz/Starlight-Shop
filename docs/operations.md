@@ -68,6 +68,14 @@ in its draft). Edits saved as a draft but not yet published stay private.
 (with what each still needs), published products with unpublished changes, pieces shown as
 Unavailable (with an Available switch beside each) and the latest edits.
 
+**Suggest the name and description from the photos.** Add the photos first, then tap
+**Suggest name and description from the photos** under them. It writes a short name and
+description in all three languages into the empty boxes (or, when all are filled,
+**Suggest new wording** replaces them). Pick the category first for better wording; if
+you type a name or a note (e.g. "925 silver") first, it uses it. **Undo** puts back
+what was there. It never knows the real metal, stones or weight, so add those yourself,
+and read everything before publishing. Same free daily allowance as Translate.
+
 **Translate button.** Under every name and text that has Kurdish, Arabic and English boxes:
 write in one language and tap **Translate from …** to fill the empty ones. If all three
 are filled and you change one, **Redo the others from …** replaces the other two. **Undo**

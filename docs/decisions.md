@@ -532,6 +532,18 @@ Netlify, and both are now handled:
   (catalogue in any sort, featured, "more from this category") shows it after the
   available ones. Search results keep pure relevance: someone typing a piece's exact name
   wants that piece. The product page still states availability either way.
+- **Suggest the name and description from the photos** (2026-12-07). Under a product's
+  photos: Gemini (same free key as Translate) looks at the cover and the next photo, plus
+  the category and anything she already wrote, and drafts a short name and a 2–3 sentence
+  description in Kurdish, Arabic and English in one request. It fills only empty boxes;
+  with every box filled the button offers new wording for all, and Undo puts back what
+  was there. Nothing is saved, and the checklist still needs all languages before
+  publishing, so a human always reads it. The instructions forbid claiming the metal or
+  its purity, real gemstones, weight, size or price ("gold-tone", "stones" instead)
+  unless her own notes say so: a wrong claim on a jewellery listing is worse than a
+  missing one. The server fetches the 640 px copies (small and fast) by media id; the
+  browser never sends image data or URLs. Only two photos: more adds time, not accuracy.
+  Shared Gemini code: `src/lib/gemini.ts`.
 - **Translate button in the admin** (2026-12-02). Under every Kurdish / Arabic / English
   field: write in any one language, tap "Translate from …", and the empty languages are
   filled. When all three are filled the button only appears for the language just typed
