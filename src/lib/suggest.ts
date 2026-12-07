@@ -93,6 +93,8 @@ export async function suggestFromPhotos(args: {
       required: ['name', 'description'],
     },
     temperature: 0.4,
+    // Reading photos and writing six texts can take a while on the free tier.
+    timeoutMs: 40_000,
     accept: (answer) => {
       const name = translatedAt(answer, 'name', LIMITS.name)
       const description = translatedAt(answer, 'description', LIMITS.description)

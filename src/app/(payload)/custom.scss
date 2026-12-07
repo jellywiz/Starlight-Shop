@@ -2219,3 +2219,14 @@ html[data-theme='dark'] .sl-attention__clear {
 .sl-suggest__button {
   border-color: var(--sl-primary, var(--theme-elevation-400));
 }
+
+/* What went wrong (Gemini's answer), small, for whoever looks after the site. */
+.sl-translate__detail {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--theme-elevation-500);
+  overflow-wrap: anywhere;
+  direction: ltr;
+  text-align: start;
+}

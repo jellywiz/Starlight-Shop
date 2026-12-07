@@ -17,7 +17,7 @@ type Status =
   | { state: 'idle' }
   | { state: 'working' }
   | { state: 'done'; previous: Partial<Record<Key, string>> }
-  | { state: 'error'; message: string }
+  | { state: 'error'; message: string; detail?: string }
 
 const text = (value: unknown) => (typeof value === 'string' ? value : '')
 
@@ -89,6 +89,7 @@ export function SuggestFromPhotos() {
       const body = (await response.json().catch(() => null)) as {
         suggestion?: Record<Group, Record<Locale, string>>
         error?: string
+        detail?: string
       } | null
       const suggestion = body?.suggestion
       if (!response.ok || !suggestion) {
@@ -100,7 +101,12 @@ export function SuggestFromPhotos() {
               : body?.error === 'NO_PHOTO'
                 ? 'suggest.error.noPhoto'
                 : 'suggest.error.failed'
-        setStatus({ state: 'error', message: t(key) })
+        setStatus({
+          state: 'error',
+          message: t(key),
+          // What went wrong, for whoever looks after the site (never the key).
+          detail: body?.detail || (body ? undefined : `HTTP ${response.status}`),
+        })
         return
       }
       const previous: Partial<Record<Key, string>> = {}
@@ -158,7 +164,10 @@ export function SuggestFromPhotos() {
             </button>
           </>
         ) : status.state === 'error' ? (
-          <span className="sl-translate__error">{status.message}</span>
+          <>
+            <span className="sl-translate__error">{status.message}</span>
+            {status.detail ? <small className="sl-translate__detail">{status.detail}</small> : null}
+          </>
         ) : null}
       </p>
     </div>

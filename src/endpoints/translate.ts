@@ -51,8 +51,9 @@ export const translateEndpoint: Endpoint = {
       return Response.json({ translations }, { status: 200, headers: NO_STORE })
     } catch (error) {
       if (error instanceof TranslateError) {
+        req.payload.logger.warn(`[translate] ${error.code}: ${error.detail}`)
         return Response.json(
-          { error: error.code },
+          { error: error.code, detail: error.detail },
           { status: STATUS[error.code], headers: NO_STORE },
         )
       }

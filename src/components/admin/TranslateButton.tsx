@@ -11,7 +11,7 @@ type Status =
   | { state: 'idle' }
   | { state: 'working'; from: Locale }
   | { state: 'done'; filled: Locale[]; previous: Partial<Record<Locale, string>> }
-  | { state: 'error'; message: string }
+  | { state: 'error'; message: string; detail?: string }
 
 const text = (value: unknown) => (typeof value === 'string' ? value : '')
 
@@ -90,6 +90,7 @@ export function TranslateButton({ path }: { path: string }) {
       const body = (await response.json().catch(() => null)) as {
         translations?: Partial<Record<Locale, string>>
         error?: string
+        detail?: string
       } | null
       if (!response.ok || !body?.translations) {
         const key =
@@ -98,7 +99,12 @@ export function TranslateButton({ path }: { path: string }) {
             : body?.error === 'QUOTA'
               ? 'translate.error.quota'
               : 'translate.error.failed'
-        setStatus({ state: 'error', message: t(key) })
+        setStatus({
+          state: 'error',
+          message: t(key),
+          // What went wrong, for whoever looks after the site (never the key).
+          detail: body?.detail || (body ? undefined : `HTTP ${response.status}`),
+        })
         return
       }
       const previous: Partial<Record<Locale, string>> = {}
@@ -166,7 +172,10 @@ export function TranslateButton({ path }: { path: string }) {
             </button>
           </>
         ) : status.state === 'error' ? (
-          <span className="sl-translate__error">{status.message}</span>
+          <>
+            <span className="sl-translate__error">{status.message}</span>
+            {status.detail ? <small className="sl-translate__detail">{status.detail}</small> : null}
+          </>
         ) : null}
       </p>
     </div>

@@ -73,6 +73,23 @@ describe('translateText (the admin Translate button, Gemini)', () => {
     }
   })
 
+  it('says what each model answered, for the screen and the log', async () => {
+    const error = await run(
+      gemini(
+        {
+          status: 429,
+          body: { error: { status: 'RESOURCE_EXHAUSTED', message: 'Quota exceeded' } },
+        },
+        answer({ nope: 1 }),
+      ),
+    ).catch((e: unknown) => e)
+    expect(error).toBeInstanceOf(TranslateError)
+    expect((error as TranslateError).detail).toBe(
+      'model-a: HTTP 429 RESOURCE_EXHAUSTED Quota exceeded | model-b: answer incomplete: {"nope":1}',
+    )
+    expect((error as TranslateError).detail).not.toContain('test-key')
+  })
+
   it('explains each failure', async () => {
     await expect(run(gemini(answer({})), null)).rejects.toMatchObject({ code: 'NOT_CONFIGURED' })
     const badKey = gemini({

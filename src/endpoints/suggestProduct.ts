@@ -113,7 +113,12 @@ export const suggestProductEndpoint: Endpoint = {
     }
 
     const loaded = await Promise.all(
-      photos.slice(0, SUGGEST_PHOTOS).map((id) => loadPhoto(req, id)),
+      photos.slice(0, SUGGEST_PHOTOS).map((id) =>
+        loadPhoto(req, id).catch((error: unknown) => {
+          req.payload.logger.warn(`[suggest] photo ${String(id)} not loaded: ${String(error)}`)
+          return null
+        }),
+      ),
     )
     const images = loaded.filter((photo) => photo !== null)
     if (images.length === 0) {
@@ -130,8 +135,9 @@ export const suggestProductEndpoint: Endpoint = {
       return Response.json({ suggestion }, { status: 200, headers: NO_STORE })
     } catch (error) {
       if (error instanceof GeminiError) {
+        req.payload.logger.warn(`[suggest] ${error.code}: ${error.detail}`)
         return Response.json(
-          { error: error.code },
+          { error: error.code, detail: error.detail },
           { status: STATUS[error.code], headers: NO_STORE },
         )
       }
