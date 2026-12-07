@@ -36,26 +36,54 @@ describe('Most asked about (enquiry counts)', () => {
 })
 
 describe('Forgot password email', () => {
-  const saved = { key: process.env.RESEND_API_KEY, from: process.env.EMAIL_FROM }
+  const NAMES = ['RESEND_API_KEY', 'EMAIL_FROM', 'SMTP_USER', 'SMTP_PASS', 'SMTP_HOST', 'SMTP_PORT']
+  const saved = Object.fromEntries(NAMES.map((name) => [name, process.env[name]]))
+  const set = (values: Record<string, string>) => {
+    for (const name of NAMES) process.env[name] = values[name] ?? ''
+  }
   afterEach(() => {
-    process.env.RESEND_API_KEY = saved.key
-    process.env.EMAIL_FROM = saved.from
+    for (const name of NAMES) process.env[name] = saved[name]
   })
 
-  it('is switched on only by the Resend key; the sender defaults to Resend’s test address', () => {
-    process.env.RESEND_API_KEY = ''
+  it('is off with no email set up', () => {
+    set({})
     expect(emailSettings()).toBeNull()
     expect(passwordResetEnabled()).toBe(false)
-    process.env.RESEND_API_KEY = 're_test'
-    process.env.EMAIL_FROM = ''
+  })
+
+  it('Resend alone: its test sender unless a domain address is given', () => {
+    set({ RESEND_API_KEY: 're_test' })
     expect(emailSettings()).toEqual({
+      kind: 'resend',
       apiKey: 're_test',
       fromAddress: DEFAULT_FROM_ADDRESS,
       fromName: 'Starlight Jewellery',
     })
-    process.env.EMAIL_FROM = 'shop@example.com'
+    set({ RESEND_API_KEY: 're_test', EMAIL_FROM: 'shop@example.com' })
     expect(emailSettings()?.fromAddress).toBe('shop@example.com')
     expect(passwordResetEnabled()).toBe(true)
+  })
+
+  it('Gmail wins over Resend, sends as the Gmail account, and ignores the spaces Google shows', () => {
+    set({
+      RESEND_API_KEY: 're_test',
+      SMTP_USER: 'shop@gmail.com',
+      SMTP_PASS: 'abcd efgh ijkl mnop',
+    })
+    expect(emailSettings()).toEqual({
+      kind: 'smtp',
+      host: 'smtp.gmail.com',
+      port: 465,
+      user: 'shop@gmail.com',
+      pass: 'abcdefghijklmnop',
+      fromAddress: 'shop@gmail.com',
+      fromName: 'Starlight Jewellery',
+    })
+    // Half set up is not set up.
+    set({ SMTP_USER: 'shop@gmail.com' })
+    expect(emailSettings()).toBeNull()
+    set({ SMTP_USER: 'a@b.c', SMTP_PASS: 'x', SMTP_HOST: 'smtp.example.com', SMTP_PORT: '587' })
+    expect(emailSettings()).toMatchObject({ host: 'smtp.example.com', port: 587 })
   })
 
   it('has the link in Kurdish, Arabic and English, safely written', () => {

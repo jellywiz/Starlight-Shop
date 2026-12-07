@@ -1,6 +1,7 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { resendAdapter } from '@payloadcms/email-resend'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { uniqueIndex } from '@payloadcms/db-postgres/drizzle/pg-core'
@@ -79,16 +80,36 @@ export default buildConfig({
     // No third-party requests from the admin (Gravatar would leak the owner's email hash).
     avatar: 'default',
   },
-  // "Forgot password?" emails only (src/lib/email.ts); none until RESEND_API_KEY is set.
-  ...(mail
+  // "Forgot password?" emails only (src/lib/email.ts): Gmail (or other SMTP) or Resend;
+  // none until one is set on the host.
+  ...(mail?.kind === 'smtp'
     ? {
-        email: resendAdapter({
-          apiKey: mail.apiKey,
+        email: nodemailerAdapter({
           defaultFromAddress: mail.fromAddress,
           defaultFromName: mail.fromName,
+          // No connection at start-up (every cold start would pay for it); a wrong
+          // password shows when an email is sent, in the log and to the person asking.
+          skipVerify: true,
+          transportOptions: {
+            host: mail.host,
+            port: mail.port,
+            secure: mail.port === 465,
+            auth: { user: mail.user, pass: mail.pass },
+            connectionTimeout: 10_000,
+            greetingTimeout: 10_000,
+            socketTimeout: 20_000,
+          },
         }),
       }
-    : {}),
+    : mail?.kind === 'resend'
+      ? {
+          email: resendAdapter({
+            apiKey: mail.apiKey,
+            defaultFromAddress: mail.fromAddress,
+            defaultFromName: mail.fromName,
+          }),
+        }
+      : {}),
   collections: [
     Products,
     Categories,

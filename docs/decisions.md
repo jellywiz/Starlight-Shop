@@ -536,8 +536,11 @@ Netlify, and both are now handled:
   owner decision). A photo can now be deleted unless a product's published content or
   latest saved draft, or the shop logo, uses it (the message names which); older saved
   copies no longer block it (P2-15), and the database drops their link on its own.
-  **Forgot password?** works through Resend's free plan once `RESEND_API_KEY` is on the
-  host (hidden and refused otherwise, as before); reset requests share the sign-in
+  **Forgot password?** emails any admin through a Gmail account's app password
+  (`SMTP_USER`, `SMTP_PASS`; free, about 500 a day, no domain), chosen over Resend because
+  Resend's free test sender only reaches the address its account was made with, and
+  there are several admins (Resend still works with `RESEND_API_KEY` and a verified
+  domain; Gmail wins when both are set). Hidden and refused with neither, as before; reset requests share the sign-in
   throttle, the link works for one hour, and the email is in all three languages.
   **Most asked about** on the admin home lists the pieces whose "Enquire on Instagram"
   was tapped most in the last 30 days: an anonymous count per piece per day (no cookies,

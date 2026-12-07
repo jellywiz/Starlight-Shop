@@ -1,28 +1,62 @@
 /**
- * Email for "Forgot password?" only, through Resend's free plan (3,000 emails a month).
- * Switched on by RESEND_API_KEY on the host; without it there is no email and the reset
- * link stays hidden (recovery is then the maintainer script, docs/operations.md).
+ * Email for "Forgot password?" only. Two ways, set once on the host, both free:
  *
- * EMAIL_FROM is the sender address. Until a domain is verified in Resend, only
- * "onboarding@resend.dev" works, and it can only send to the email address the Resend
- * account was created with, so the account must be created with the owner's sign-in email
- * (docs/deployment.md).
+ *  - Gmail (preferred): SMTP_USER = a Gmail address, SMTP_PASS = its 16-letter "app
+ *    password". Sends to ANY admin's address, about 500 emails a day, no domain needed.
+ *    (SMTP_HOST / SMTP_PORT for another provider; default smtp.gmail.com:465.)
+ *  - Resend: RESEND_API_KEY. Without a verified domain (EMAIL_FROM) its test sender only
+ *    reaches the address the Resend account was made with, so it suits one admin only.
+ *
+ * Gmail wins when both are set. With neither, there is no email and the reset link stays
+ * hidden (recovery is then the maintainer script, docs/operations.md).
  */
-export type EmailSettings = { apiKey: string; fromAddress: string; fromName: string }
+export type EmailSettings =
+  | {
+      kind: 'smtp'
+      host: string
+      port: number
+      user: string
+      pass: string
+      fromAddress: string
+      fromName: string
+    }
+  | { kind: 'resend'; apiKey: string; fromAddress: string; fromName: string }
 
 export const DEFAULT_FROM_ADDRESS = 'onboarding@resend.dev'
+export const DEFAULT_SMTP_HOST = 'smtp.gmail.com'
+export const DEFAULT_SMTP_PORT = 465
 export const FROM_NAME = 'Starlight Jewellery'
 
+const read = (name: string) => process.env[name]?.trim() || undefined
+
 export function emailSettings(): EmailSettings | null {
-  const apiKey = process.env.RESEND_API_KEY?.trim()
-  if (!apiKey) {
-    return null
+  const user = read('SMTP_USER')
+  // Google shows app passwords in groups of four ("abcd efgh ijkl mnop"); spaces are not
+  // part of it.
+  const pass = read('SMTP_PASS')?.replace(/\s+/g, '')
+  if (user && pass) {
+    const port = Number(read('SMTP_PORT') ?? DEFAULT_SMTP_PORT)
+    return {
+      kind: 'smtp',
+      host: read('SMTP_HOST') ?? DEFAULT_SMTP_HOST,
+      port: Number.isInteger(port) && port > 0 ? port : DEFAULT_SMTP_PORT,
+      user,
+      pass,
+      // Gmail sends as the signed-in account whatever is written here.
+      fromAddress: read('EMAIL_FROM') ?? user,
+      fromName: FROM_NAME,
+    }
   }
-  return {
-    apiKey,
-    fromAddress: process.env.EMAIL_FROM?.trim() || DEFAULT_FROM_ADDRESS,
-    fromName: FROM_NAME,
+  const apiKey = read('RESEND_API_KEY')
+  if (apiKey) {
+    return {
+      kind: 'resend',
+      apiKey,
+      fromAddress: read('EMAIL_FROM') ?? DEFAULT_FROM_ADDRESS,
+      fromName: FROM_NAME,
+    }
   }
+  return null
 }
 
 export const passwordResetEnabled = (): boolean => emailSettings() !== null

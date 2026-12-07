@@ -70,22 +70,31 @@ The buttons use Claude Haiku 5.5, then Sonnet 5.5; set `ANTHROPIC_MODEL` to try 
 model first. A drafted product (name and description in three languages) costs a
 fraction of a cent with Haiku.
 
-## Forgot password emails (Resend, free)
+## Forgot password emails (Gmail, free)
 
-"Forgot password?" on the sign-in page appears only once `RESEND_API_KEY` is set. The
-email (Kurdish, Arabic and English) has a link that works for one hour.
+"Forgot password?" on the sign-in page appears only once email is set up. The email
+(Kurdish, Arabic and English) goes to whichever admin asked, with a link that works for
+one hour. Set it up once with a Gmail account (the shop's, or one made for the site); it
+can then email **every** admin, about 500 emails a day, free, no domain needed.
 
-1. Sign up at <https://resend.com> **with the owner's admin sign-in email address**. Until
-   a domain of our own is verified, Resend's test sender (`onboarding@resend.dev`) can
-   only send to the address the account was made with.
-2. **API Keys** → Create API key, permission **Sending access**.
-3. Netlify → Environment variables: add `RESEND_API_KEY`, marked as a secret.
+1. Sign in to that Gmail account → <https://myaccount.google.com/security> → turn on
+   **2-Step Verification** (app passwords need it).
+2. <https://myaccount.google.com/apppasswords> → name it "Starlight site" → **Create**.
+   Google shows a 16-letter password once (spaces do not matter).
+3. Netlify → Environment variables, both marked as secret:
+   - `SMTP_USER` — the Gmail address.
+   - `SMTP_PASS` — the 16-letter app password (not the Gmail password).
 4. Trigger a deploy (or let the next push do it), then on `/admin/login` tap **Forgot
-   password?**, enter her email, and check the inbox (and Spam the first time).
+   password?**, enter an admin's email, and check that inbox (and Spam the first time).
 
-With a domain later: verify it in Resend, then set `EMAIL_FROM` (e.g.
-`hello@example.com`) so the email can go to any address. Requests are limited with the
-sign-in attempts (10 per 15 minutes per network) and to one email per address per minute.
+The email comes from that Gmail address, named "Starlight Jewellery". Changing the Gmail
+password signs out app passwords: create a new one and update `SMTP_PASS`. Requests are
+limited with the sign-in attempts (10 per 15 minutes per network) and to one email per
+address per minute. Another provider's SMTP works too (`SMTP_HOST`, `SMTP_PORT`).
+
+`RESEND_API_KEY` (Resend) also works, but without a verified domain of our own its test
+sender only reaches the address the Resend account was made with, so it suits one admin
+only. When both are set, Gmail is used.
 
 ## Maintainer commands against the live site
 
@@ -252,7 +261,7 @@ Supabase, untouched. To rebuild (about fifteen minutes):
    - `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` — the secret is shown once at creation, so
      create a new key pair (Storage → Settings → S3 access keys) and delete the old one.
    - `MEDIA_PUBLIC_BASE_URL` — `https://<project-ref>.supabase.co/storage/v1/object/public/product-images`.
-   - `RESEND_API_KEY` (optional) — see "Forgot password emails" below.
+   - `SMTP_USER`, `SMTP_PASS` (optional) — see "Forgot password emails" below.
 4. Deploy, then check: `/en` shows the products with their photos, `/admin` login works,
    a test photo upload succeeds (delete it afterwards), a product page opens after
    Publish.
