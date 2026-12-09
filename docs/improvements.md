@@ -181,9 +181,13 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
       everything, and there's no throttle on `/api/<collection>`; `/api/media` lists photos of
       unpublished products (`Media.ts:179`). Set `maxDepth: 2` and a default limit, and deny
       anonymous REST reads except the two public endpoints. **Effort: S**
-- [ ] **P2-13 Security headers.** `next.config.ts` has no HSTS or CSP. Add HSTS and a CSP
-      (`frame-ancestors 'self'; object-src 'none'; base-uri 'self'`, storage domain in
-      `img-src`), using report-only first for `/admin`. **Effort: M**
+- [x] **P2-13 Security headers.** _Done 2026-12-09:_ HSTS (one year, this host only) and a
+      Content Security Policy from `src/lib/security-headers.ts`: enforced on the site,
+      report-only on `/admin` (only `frame-ancestors`, `object-src` and `base-uri` are
+      enforced there). The storage origin from `MEDIA_PUBLIC_BASE_URL` goes in `img-src`, so
+      it must be set at build time (it already is on Netlify). Next step: enforce the full
+      policy on `/admin` once the browser console shows no `[Report Only]` warnings.
+      **Effort: M**
 - [ ] **P2-14 CI / release gaps.** `.github/workflows/ci.yml`: no check that migrations match
       the config, no `pnpm audit`, no Dependabot; deploys aren't gated on `pnpm migrate`
       (`netlify.toml`). **Effort: M**
@@ -381,3 +385,4 @@ The admin already works there; these make it feel built for a finger and for her
 | 2026-12-07 | P2-15, forgot password, most asked about | `a91f28d`     | Old photos deletable unless in current use; "Forgot password?" emails any admin via a Gmail app password (`SMTP_USER`/`SMTP_PASS`) or Resend; anonymous "Enquire on Instagram" counts per piece per day shown as Most asked about on the admin home. **Migration** `20261207_115900_enquiry_taps` (new table only)                                                                                                                                     |
 | 2026-12-07 | Forgot password for every admin          | `bace5a0`     | Gmail app password (SMTP) as the free sender that reaches every admin; Resend kept as the alternative. No migration                                                                                                                                                                                                                                                                                                                                    |
 | 2026-12-09 | P2-12                                    | `8e068aa`     | Generated REST API owner-only (403 for anyone else; site reads and the three catalogue endpoints unchanged); photo files via `/api/media/file` only for published products and the logo; `maxDepth: 2`; non-owner REST reads capped at 50 rows; `/api` limited to 60 requests a minute per network for non-owners. Unit, integration (incl. real REST handler) and all 123 browser journeys pass. No migration                                         |
+| 2026-12-09 | Security headers (P2-13)                 | `515a2cd`     | HSTS, Content Security Policy (enforced on the site, report-only on the admin), Cross-Origin-Opener-Policy and a tighter Permissions-Policy. Product photos, the AI buttons and Adjust photo checked with no policy warnings. No migration                                                                                                                                                                                                             |
