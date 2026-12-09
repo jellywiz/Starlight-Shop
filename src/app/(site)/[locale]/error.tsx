@@ -7,7 +7,7 @@ import { useEffect } from 'react'
 import { DEFAULT_LOCALE, isLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionary'
 import { CATALOG_UNAVAILABLE_DIGEST } from '@/lib/catalog/types'
-import { SHOP_DEFAULTS } from '@/lib/shop'
+import { SHOP_DEFAULTS, instagramChatUrl } from '@/lib/shop'
 
 /**
  * Translated error page with the confirmed contact destination (spec section 9). Uses
@@ -44,7 +44,7 @@ export default function ErrorPage({
           {dict.unavailable.retry}
         </button>
         <a
-          href={SHOP_DEFAULTS.instagramUrl}
+          href={instagramChatUrl(SHOP_DEFAULTS.instagramUrl)}
           className="btn-secondary"
           target="_blank"
           rel="noopener noreferrer external"

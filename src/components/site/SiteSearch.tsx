@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
   type FormEvent,
+  type FocusEvent as ReactFocusEvent,
   type KeyboardEvent as ReactKeyboardEvent,
   useEffect,
   useId,
@@ -12,6 +13,7 @@ import {
 } from 'react'
 
 import type { Locale } from '@/i18n/config'
+import { type PluralForms, selectPlural } from '@/i18n/plural'
 import { formatIqd } from '@/lib/catalog/dinar'
 import type { CatalogItem, CatalogResult } from '@/lib/catalog/types'
 
@@ -24,6 +26,10 @@ export type SearchLabels = {
   noMatches: string
   close: string
   loading: string
+  /** Shown (and announced) when the suggestions could not be loaded. */
+  failed: string
+  /** Announced when suggestions arrive, e.g. "3 suggestions. Use the up and down arrows…". */
+  count: PluralForms
   /** Currency template, e.g. "IQD {amount}". */
   currencyFormat: string
 }
@@ -54,6 +60,11 @@ type Suggestions =
  * matching pieces appear underneath (from the public catalogue API, the same ranking as
  * the catalogue) and open with a tap, an arrow key or Enter; Enter without a choice runs
  * the full search. Without JavaScript the form is a plain search of the catalogue.
+ *
+ * Accessibility (P2-9): an ARIA 1.2 combobox. Focus stays in the field; the suggestions are
+ * not tab stops, so Tab leaves the search, and leaving it (Tab, a tap elsewhere) closes the
+ * list. A status line outside the list announces "searching", how many suggestions there are,
+ * "no matches" or a failure, which is also shown in the list.
  */
 export function SiteSearch({ locale, labels }: { locale: Locale; labels: SearchLabels }) {
   const router = useRouter()
@@ -130,6 +141,15 @@ export function SiteSearch({ locale, labels }: { locale: Locale; labels: SearchL
     }
   }, [trimmed, locale])
 
+  // Focus leaving the field (Tab to the search button or beyond, or a screen reader's own
+  // navigation) closes the list; the phone overlay stays until it is closed or tapped outside.
+  const onBlur = (event: ReactFocusEvent<HTMLInputElement>) => {
+    const next = event.relatedTarget as Node | null
+    if (!next || !document.getElementById(listId)?.contains(next)) {
+      close()
+    }
+  }
+
   // A tap or click anywhere else closes the list (and the phone overlay).
   useEffect(() => {
     if (!listOpen && !open) {
@@ -197,6 +217,20 @@ export function SiteSearch({ locale, labels }: { locale: Locale; labels: SearchL
 
   const optionId = (index: number) => `${id}-option-${index}`
 
+  const statusText =
+    suggestions.state === 'loading'
+      ? labels.loading
+      : suggestions.state === 'failed'
+        ? labels.failed
+        : suggestions.state === 'ready'
+          ? items.length === 0
+            ? labels.noMatches
+            : selectPlural(labels.count, items.length, locale).replace(
+                '{count}',
+                String(items.length),
+              )
+          : ''
+
   return (
     <div
       ref={rootRef}
@@ -254,11 +288,17 @@ export function SiteSearch({ locale, labels }: { locale: Locale; labels: SearchL
             value={query}
             onChange={(event) => {
               setQuery(event.target.value)
+              if (event.target.value.trim().length < MIN_QUERY) {
+                // Forget the last answer, so starting a new search never flashes it.
+                controller.current?.abort()
+                setSuggestions({ state: 'idle' })
+              }
               // The highlighted suggestion belonged to the previous text.
               setActive(-1)
               setListOpen(true)
             }}
             onFocus={() => setListOpen(true)}
+            onBlur={onBlur}
             onKeyDown={onKeyDown}
             maxLength={120}
             autoComplete="off"
@@ -268,7 +308,7 @@ export function SiteSearch({ locale, labels }: { locale: Locale; labels: SearchL
             aria-autocomplete="list"
             aria-expanded={showList}
             aria-controls={listId}
-            aria-activedescendant={active >= 0 ? optionId(active) : undefined}
+            aria-activedescendant={showList && active >= 0 ? optionId(active) : undefined}
             className="w-full min-w-0 rounded-full bg-surface-2 py-2 ps-4 pe-11 text-base text-ink ring-1 ring-line ring-inset placeholder:text-ink-muted focus:bg-surface focus:ring-2 focus:ring-focus focus:outline-none sm:text-sm"
           />
           <button
@@ -283,13 +323,19 @@ export function SiteSearch({ locale, labels }: { locale: Locale; labels: SearchL
             role="listbox"
             aria-label={labels.suggestions}
             hidden={!showList}
+            aria-busy={suggestions.state === 'loading'}
             className="site-search__list"
+            // Choosing with the mouse or a finger must not take focus from the field first,
+            // or the blur would close the list before the choice lands.
+            onPointerDown={(event) => event.preventDefault()}
+            onMouseDown={(event) => event.preventDefault()}
           >
             {items.map((item, index) => (
               <Link
                 key={item.id}
                 id={optionId(index)}
                 role="option"
+                tabIndex={-1}
                 aria-selected={active === index}
                 href={`/${locale}/products/${item.slug}`}
                 className={`site-search__option${active === index ? ' site-search__option--active' : ''}`}
@@ -330,6 +376,7 @@ export function SiteSearch({ locale, labels }: { locale: Locale; labels: SearchL
               <Link
                 id={optionId(items.length)}
                 role="option"
+                tabIndex={-1}
                 aria-selected={active === items.length}
                 href={catalogueUrl(trimmed)}
                 className={`site-search__option site-search__option--all${active === items.length ? ' site-search__option--active' : ''}`}
@@ -346,12 +393,24 @@ export function SiteSearch({ locale, labels }: { locale: Locale; labels: SearchL
               </Link>
             ) : null}
             {suggestions.state === 'ready' && items.length === 0 ? (
-              <p className="px-3 py-2 text-xs text-ink-soft">{labels.noMatches}</p>
+              <p role="presentation" className="px-3 py-2 text-xs text-ink-soft">
+                {labels.noMatches}
+              </p>
             ) : null}
-            <p className="sr-only" aria-live="polite">
-              {suggestions.state === 'loading' ? labels.loading : ''}
-            </p>
+            {suggestions.state === 'failed' ? (
+              <p
+                role="presentation"
+                className="px-3 py-2 text-xs text-danger-700"
+                data-testid="search-suggestions-failed"
+              >
+                {labels.failed}
+              </p>
+            ) : null}
           </div>
+          {/* Outside the list, so it is heard even while the list is hidden. */}
+          <p className="sr-only" aria-live="polite" aria-atomic="true" data-testid="search-status">
+            {showList ? statusText : ''}
+          </p>
         </div>
       </form>
     </div>

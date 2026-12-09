@@ -144,7 +144,7 @@ export async function HomeView({ locale, cityId }: { locale: Locale; cityId: num
               {/* On phones Instagram is reached from every product page and the contact
                   block further down; the first screen keeps a single button. */}
               <InstagramLink
-                href={settings.instagramUrl}
+                href={settings.instagramChatUrl}
                 label={dict.home.instagramAction}
                 dict={dict}
                 className="btn-secondary hidden px-6 py-3 text-base sm:inline-flex"
@@ -261,7 +261,7 @@ export async function HomeView({ locale, cityId }: { locale: Locale; cityId: num
             loadFailed={citiesFailed}
             initialCityId={initialCity?.id ?? null}
             initialNotListed={initialNotListed}
-            instagramUrl={settings.instagramUrl}
+            instagramUrl={settings.instagramChatUrl}
           />
         </div>
       </section>
@@ -293,7 +293,7 @@ export async function HomeView({ locale, cityId }: { locale: Locale; cityId: num
         </div>
         <div className="relative mt-6 flex flex-wrap items-center gap-3 md:mt-0 md:flex-col md:items-start">
           <InstagramLink
-            href={settings.instagramUrl}
+            href={settings.instagramChatUrl}
             label={dict.home.instagramAction}
             dict={dict}
           />

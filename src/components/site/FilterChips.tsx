@@ -3,7 +3,7 @@ import Link from 'next/link'
 import type { Locale } from '@/i18n/config'
 import { type Dictionary, t } from '@/i18n/dictionary'
 import { formatIqdAmount } from '@/lib/catalog/dinar'
-import { type CatalogQuery, catalogPath } from '@/lib/catalog/params'
+import { type CatalogQuery, catalogPath, withoutSearch } from '@/lib/catalog/params'
 import type { CatalogFilters } from '@/lib/catalog/types'
 
 type Chip = { key: string; label: string; href: string }
@@ -28,7 +28,8 @@ export function FilterChips({
     chips.push({
       key: 'q',
       label: t(dict.catalog.searchQueryLabel, { query: query.q }),
-      href: without({ q: '', sort: 'newest' }),
+      // A chosen sort (price, newest) stays; only "relevance" belongs to the search (P2-10).
+      href: catalogPath(locale, withoutSearch(query)),
     })
   }
   if (query.category) {

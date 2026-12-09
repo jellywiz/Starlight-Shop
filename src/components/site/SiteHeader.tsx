@@ -83,6 +83,8 @@ export function SiteHeader({
             noMatches: dict.search.noMatches,
             close: dict.search.close,
             loading: dict.search.loading,
+            failed: dict.search.failed,
+            count: dict.search.count,
             currencyFormat: dict.common.currencyFormat,
           }}
         />

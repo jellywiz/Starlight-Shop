@@ -22,6 +22,7 @@ type Props = {
   initialCityId?: number | null
   /** True when the URL named a city that is no longer active. */
   initialNotListed?: boolean
+  /** Where "Message us" goes: the shop's Instagram chat link (ig.me). */
   instagramUrl: string
   /** Keep the chosen city in `/${locale}?city=<id>#delivery` (home page only). */
   syncUrl?: boolean

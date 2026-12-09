@@ -243,3 +243,18 @@ export function catalogPath(locale: Locale, query: Partial<CatalogQuery> & { q?:
   const params = catalogSearchParams(query).toString()
   return `/${locale}/products${params ? `?${params}` : ''}`
 }
+
+/**
+ * The query once the search text is removed (the search chip): back to the first page, and
+ * the visitor's chosen sort kept. Only "relevance" belongs to the search; it becomes
+ * "newest", the default without one (P2-10).
+ */
+export function withoutSearch(query: CatalogQuery): CatalogQuery {
+  return {
+    ...query,
+    q: '',
+    normalizedQ: '',
+    page: 1,
+    sort: query.sort === 'relevance' ? 'newest' : query.sort,
+  }
+}

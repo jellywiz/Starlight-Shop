@@ -17,6 +17,12 @@ export type PublicShopSettings = {
   instagramUrl: string
   /** Visible, copyable handle derived from the URL, e.g. "@sl_.jewellery". */
   instagramHandle: string
+  /**
+   * Opens a chat with the shop straight away (Instagram's own ig.me link), derived from the
+   * profile URL. Used by every "Enquire" and "Message us" button; the profile URL stays for
+   * links that are about the account itself (footer handle, "Open our profile").
+   */
+  instagramChatUrl: string
   aboutText: string | null
   logo: { url: string; width: number; height: number } | null
   defaultLocale: Locale
@@ -55,4 +61,18 @@ export function instagramHandleFromUrl(url: string): string {
   } catch {
     return url
   }
+}
+
+/**
+ * "https://www.instagram.com/sl_.jewellery/" -> "https://ig.me/m/sl_.jewellery": Instagram's
+ * documented direct-message link, which opens the conversation with the account in the app
+ * (or on instagram.com) instead of its profile, one step fewer for a visitor about to ask.
+ * Nothing is prefilled. Falls back to the profile URL when no username can be read.
+ */
+export function instagramChatUrl(profileUrl: string): string {
+  if (!isInstagramProfileUrl(profileUrl)) {
+    return profileUrl
+  }
+  const username = new URL(profileUrl.trim()).pathname.replace(/^\/+|\/+$/g, '')
+  return `https://ig.me/m/${username}`
 }

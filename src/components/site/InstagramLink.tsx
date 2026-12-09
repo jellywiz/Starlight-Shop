@@ -11,8 +11,8 @@ export function InstagramIcon({ className = 'h-5 w-5' }: { className?: string })
 }
 
 /**
- * The Instagram action (spec section 8): a normal HTTPS link to the confirmed profile,
- * opened in a new tab with rel protection and an explicit "opens Instagram" hint. No
+ * The Instagram action (spec section 8): a normal HTTPS link to the shop's Instagram chat
+ * (ig.me) or, where the button is about the account, its confirmed profile; opened in a new tab with rel protection and an explicit "opens Instagram" hint. No
  * message prefilling, no API, no tracking.
  */
 export function InstagramLink({

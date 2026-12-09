@@ -61,8 +61,10 @@ function countEnquiry(slugs: string[]) {
 /**
  * "Enquire on Instagram" that also puts the product's link on the clipboard, so the
  * visitor only has to paste it into the message (the shop then knows which piece they
- * mean). Still a plain link to the confirmed profile: no message prefilling and no
- * Instagram API (spec section 8). Without JavaScript it is an ordinary link.
+ * mean). A plain link to the shop's Instagram chat (`ig.me/m/<handle>`, derived from the
+ * confirmed profile), so the conversation opens straight away instead of the profile: no
+ * message prefilling and no Instagram API (spec section 8). Without JavaScript it is an
+ * ordinary link.
  *
  * `countSlugs`: the pieces this tap asks about, counted anonymously for the owner's
  * "Most asked about" (src/lib/enquiries.ts), at most once a day per piece per browser.

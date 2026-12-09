@@ -16,6 +16,7 @@ import type { Locale } from '@/i18n/config'
 import type { Dictionary } from '@/i18n/dictionary'
 import { parseIqd } from '@/lib/catalog/dinar'
 import { MAX_QUERY_LENGTH, type CatalogError, type RawCatalogParams } from '@/lib/catalog/params'
+import { type FieldValues, catalogUrl } from '@/lib/catalog/form-url'
 import type { CatalogFilters as FilterOptions } from '@/lib/catalog/types'
 
 type Props = {
@@ -29,18 +30,6 @@ type Props = {
 }
 
 const DEBOUNCE_MS = 300
-
-/** What the form shows; every field is a string exactly as the visitor sees it. */
-type FieldValues = {
-  q: string
-  category: string
-  min: string
-  max: string
-  availability: string
-  sort: string
-}
-
-const FIELD_NAMES = ['q', 'category', 'min', 'max', 'availability', 'sort'] as const
 
 /** What Clear all shows: every field empty (availability "all"). */
 const EMPTY_FIELDS: FieldValues = {
@@ -63,9 +52,17 @@ function fieldsFromRaw(raw: RawCatalogParams): FieldValues {
   }
 }
 
-/** The sort the form shows when none is in the URL: relevance while searching, else newest. */
+/**
+ * The sort the form shows: the chosen one, or relevance while searching, else newest.
+ * "Relevance" without a search (the search box was just emptied) shows as newest, which
+ * is what the results use (P2-10).
+ */
 function effectiveSort(values: FieldValues): string {
-  return values.sort || (values.q.trim() ? 'relevance' : 'newest')
+  const searching = Boolean(values.q.trim())
+  if (!values.sort || (values.sort === 'relevance' && !searching)) {
+    return searching ? 'relevance' : 'newest'
+  }
+  return values.sort
 }
 
 /**
@@ -87,30 +84,6 @@ function priceProblem(values: FieldValues): CatalogError | null {
     return { code: 'INVALID_PRICE_RANGE', field: 'range' }
   }
   return null
-}
-
-/** Builds the canonical catalog URL, dropping empty values, defaults and the page. */
-function catalogUrl(values: FieldValues, locale: Locale): string {
-  const params = new URLSearchParams()
-  const q = values.q.trim()
-  for (const key of FIELD_NAMES) {
-    const trimmed = values[key].trim()
-    if (!trimmed) {
-      continue
-    }
-    if (key === 'availability' && trimmed === 'all') {
-      continue
-    }
-    if (key === 'sort' && (trimmed === 'newest' || trimmed === 'relevance')) {
-      // Defaults are omitted; relevance applies automatically when searching.
-      if ((q && trimmed === 'relevance') || (!q && trimmed === 'newest')) {
-        continue
-      }
-    }
-    params.append(key, trimmed)
-  }
-  const qs = params.toString()
-  return `/${locale}/products${qs ? `?${qs}` : ''}`
 }
 
 /**

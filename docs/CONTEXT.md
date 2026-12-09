@@ -16,8 +16,9 @@ website plus a private admin panel.
 - **Trilingual:** Sorani Kurdish (`ckb`, default, RTL), Arabic (`ar`, RTL), English (`en`).
   Every public URL starts with the locale: `/ckb/products/<slug>`.
 - **No cart or checkout.** Visitors browse, see prices in Iraqi dinars (IQD, whole
-  numbers) and delivery fees per city, then message the shop on Instagram. "Saved pieces"
-  (favourites) can be sent as a list on Instagram.
+  numbers) and delivery fees per city, then message the shop on Instagram ("Enquire" opens
+  the chat directly through an `ig.me` link). "Saved pieces" (favourites) can be sent as a
+  list on Instagram.
 - **One owner** runs everything from the admin at `/admin`, mostly on an iPhone or iPad.
   The admin itself is available in English, Arabic and Kurdish.
 - Scale is small: about 100 products. Everything runs on free plans.
@@ -50,6 +51,7 @@ src/lib/catalog/           search normalisation, IQD handling, queries, ranking,
 src/lib/ai/                Gemini and Claude clients for the admin AI buttons
 src/lib/security-headers.ts HSTS and Content Security Policy (enforced on site, report-only on /admin)
 src/lib/public-api.ts      owner-only lock on generated REST routes, page-size cap, published photo file check
+src/content/               site text kept in code: "Before you message us" Q&A (draft answers hidden live)
 src/i18n/                  locale config, site dictionaries, admin dictionaries
 src/components/site|admin  public UI and admin customisations
 src/migrations/            committed migrations; never edit one that has been applied
@@ -126,14 +128,16 @@ None — PRs #1 (`P2-12`), #2 (`CONTEXT.md`), #3 (`P2-2`, `P2-5`) and #4 (`P2-13
 with the admin time-savers, password reset and enquiry-count commits, are all merged on
 `main`.
 
+Open: the shop-experience PR (P2-9, P2-10, P2-16, P2-17, P2-18) from
+`claude/project-thread-23pztn`.
+
 ## Open backlog (docs/improvements.md)
 
-Done: P0, all of P1, P2-1 through P2-6, P2-12, P2-13, P2-15, P3-9, P3-11, P3-12, all UI
+Done: P0, all of P1, P2-1 through P2-6, P2-9, P2-10, P2-12, P2-13, P2-15, P2-16, P2-17, P2-18, P3-9, P3-11, P3-12, all UI
 (U1-U15) and admin items A1-A14. Still open:
 
 - **P2 visitors:** P2-7 slideshow (pause off-screen, bigger dots, cross-fade), P2-8 gallery
-  zoom fixes (RTL arrow keys, trackpad pinch, swipe follow), P2-9 search suggestion
-  accessibility, P2-10 removing the search chip resets the sort.
+  zoom fixes (RTL arrow keys, trackpad pinch, swipe follow).
 - **P2 admin and reliability:** P2-11 hook queries should pass `req` (transactions, pool
   of 3), P2-14 CI gaps (migration drift check, `pnpm audit`, Dependabot).
 - **P3 polish:** accessibility and metadata polish, phone menu closing, theme toggle icon,

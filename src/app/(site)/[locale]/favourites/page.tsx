@@ -53,7 +53,7 @@ export default async function FavouritesPage({ params }: Props) {
       <FavouritesList
         locale={locale}
         dict={dict}
-        instagramUrl={settings.instagramUrl}
+        instagramUrl={settings.instagramChatUrl}
         productBase={canonicalUrl(locale, 'products')}
       />
     </div>

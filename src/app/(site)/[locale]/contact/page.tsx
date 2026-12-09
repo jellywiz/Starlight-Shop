@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { CopyButton } from '@/components/site/CopyButton'
+import { BeforeYouMessage } from '@/components/site/BeforeYouMessage'
 import { InstagramLink } from '@/components/site/InstagramLink'
 import { isLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionary'
@@ -67,9 +68,15 @@ export default async function ContactPage({ params }: Props) {
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <InstagramLink
+            href={settings.instagramChatUrl}
+            label={dict.home.instagramAction}
+            dict={dict}
+          />
+          <InstagramLink
             href={settings.instagramUrl}
             label={dict.contact.openProfile}
             dict={dict}
+            className="btn-secondary"
           />
           <CopyButton
             value={settings.instagramHandle}
@@ -94,6 +101,12 @@ export default async function ContactPage({ params }: Props) {
           </Link>
         </p>
       </section>
+      <BeforeYouMessage
+        locale={locale}
+        dict={dict}
+        headingId="contact-before-message"
+        className="card p-6 sm:p-8"
+      />
       <p className="text-sm text-ink-muted">{dict.contact.note}</p>
     </div>
   )
