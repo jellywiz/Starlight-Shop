@@ -6,6 +6,7 @@ import {
   blockedMessage,
   clientAddress,
   decide,
+  limitKey,
   networkKey,
 } from '@/lib/login-throttle'
 
@@ -63,5 +64,16 @@ describe('login throttle per network', () => {
       'Too many sign-in attempts from this network. Please wait 15 minutes and try again.',
     )
     expect(blockedMessage(10_000)).toMatch(/wait 1 minute and/)
+  })
+})
+
+describe('other limits sharing the table', () => {
+  it('keys carry their scope, never the raw address or email, and never clash with sign-in keys', () => {
+    const key = limitKey('reset-email', 'owner@example.com', 'secret')
+    expect(key).toMatch(/^reset-email:[0-9a-f]{40}$/)
+    expect(key).not.toContain('owner')
+    expect(limitKey('enquiry', 'owner@example.com', 'secret')).not.toBe(key)
+    // Sign-in keys have no colon, so pruning can tell the kinds apart.
+    expect(networkKey('203.0.113.7', 'secret')).not.toContain(':')
   })
 })

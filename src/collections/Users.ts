@@ -6,7 +6,15 @@ import { adminLabel, adminText, requestLanguage } from '@/i18n/admin'
 import { SIMPLE_DOCUMENT_VIEW } from '@/lib/admin'
 import { passwordResetEnabled, RESET_LINK_HOURS, RESET_SUBJECT, resetEmailHtml } from '@/lib/email'
 import { siteUrl } from '@/lib/env'
-import { blockedMessage, clearLoginAttempts, registerLoginAttempt } from '@/lib/login-throttle'
+import {
+  blockedMessage,
+  clearLoginAttempts,
+  registerLoginAttempt,
+  takeAllowance,
+} from '@/lib/login-throttle'
+
+/** Reset emails to one address (any network): at most this many per hour. */
+export const RESET_EMAILS_PER_HOUR = 3
 
 /**
  * Administrators. One owner role at launch (spec sections 6, 7 and 12).
@@ -29,9 +37,9 @@ export const Users: CollectionConfig = {
   auth: {
     maxLoginAttempts: 100,
     lockTime: 15 * 60 * 1000,
-    // 30 days (owner decision 2026-11-19): the owner works from her own iPad and should not
-    // have to sign in every day. Sign-in attempts are throttled per network (above).
-    tokenExpiration: 30 * 24 * 60 * 60,
+    // 7 days (security review 2026-12-09; was 30 days from 2026-11-19): a lost or shared
+    // device stays signed in for a week at most, and she signs in about once a week.
+    tokenExpiration: 7 * 24 * 60 * 60,
     forgotPassword: {
       expiration: RESET_LINK_HOURS * 60 * 60 * 1000,
       generateEmailSubject: () => RESET_SUBJECT,
@@ -60,12 +68,31 @@ export const Users: CollectionConfig = {
   },
   hooks: {
     beforeOperation: [
-      async ({ operation, req }) => {
+      async ({ args, operation, req }) => {
         if (operation === 'login' || (operation === 'forgotPassword' && passwordResetEnabled())) {
           const retryAfterMs = await registerLoginAttempt(req)
           if (retryAfterMs !== null) {
             throw new APIError(
               blockedMessage(retryAfterMs, requestLanguage(req)),
+              429,
+              undefined,
+              true,
+            )
+          }
+        }
+        if (operation === 'forgotPassword' && passwordResetEnabled()) {
+          // Per address too, so nobody can flood an admin's inbox from many networks. The
+          // answer is the same for every address, so it reveals nothing about accounts.
+          const email = String((args as { data?: { email?: unknown } }).data?.email ?? '')
+            .trim()
+            .toLowerCase()
+          const allowed = await takeAllowance(req.payload, 'reset-email', email, {
+            max: RESET_EMAILS_PER_HOUR,
+            windowMs: 60 * 60 * 1000,
+          })
+          if (allowed === 0) {
+            throw new APIError(
+              blockedMessage(60 * 60 * 1000, requestLanguage(req)),
               429,
               undefined,
               true,

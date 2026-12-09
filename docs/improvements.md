@@ -160,12 +160,12 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
 - [x] **P2-9 Search suggestions accessibility.** `SiteSearch.tsx`: - Options are tab stops (`:285-326`). - The list doesn't close on blur (`:134-147`). - The live region is inside the hidden list (`:347`). - Failed loads show nothing (`:120-123`). - Stale suggestions flash (`:97-99`).
 
       **Effort: M**
-      _Done 2026-12-09:_ options are `tabindex="-1"` (focus stays in the field, Tab leaves);
-      the list closes when focus leaves the field, and a mouse or finger choice no longer
-      blurs it first; a polite status outside the list says "searching", how many
-      suggestions there are, "no matches" or that loading failed, and a failure is also shown
-      in the list ("Search for …" still works); going under two letters forgets the last
-      answer, so a new search never flashes old pieces.
+          _Done 2026-12-09:_ options are `tabindex="-1"` (focus stays in the field, Tab leaves);
+          the list closes when focus leaves the field, and a mouse or finger choice no longer
+          blurs it first; a polite status outside the list says "searching", how many
+          suggestions there are, "no matches" or that loading failed, and a failure is also shown
+          in the list ("Search for …" still works); going under two letters forgets the last
+          answer, so a new search never flashes old pieces.
 
 - [x] **P2-10 Removing the search chip resets the chosen sort.** `FilterChips.tsx:31`. Reset only
       `relevance`. Also drop `sort=relevance` from URLs without a query
@@ -375,6 +375,23 @@ The admin already works there; these make it feel built for a finger and for her
       photos with a finger and the keyboard covering the Save bar. Owner, about 10 minutes;
       step-by-step list: `docs/ipad-check.md`.
 
+## Security review (9 December 2026, live site, read-only)
+
+No serious issue found. Fixed:
+
+- [x] **S1 Reset emails limited per address** (3 an hour, any network). The docs claimed a
+      per-address limit that was missing. _Done 2026-12-09._
+- [x] **S2 "Most asked about" counts limited per network** (once per piece a day, 30 a day),
+      so faked enquiries cannot inflate it or load the database. _Done 2026-12-09._
+- [x] **S3 Sign-in lasts 7 days** instead of 30 (a lost device). _Done 2026-12-09._
+- [x] **S4 Production refuses the example `PAYLOAD_SECRET`** (the repository is public).
+      _Done 2026-12-09._
+
+Left as they are: anyone can lock an account for 15 minutes with 100 wrong passwords from
+many networks; the site's script policy allows inline scripts (Next.js); an unused
+`/api/users/verify/…` answers 500 instead of 404; package advisories only in dev or
+Windows tools.
+
 ## Already done well (keep it this way)
 
 - RTL handled carefully (logical insets, mirrored swipes, LTR-isolated prices), and reduced
@@ -420,5 +437,6 @@ The admin already works there; these make it feel built for a finger and for her
 | 2026-12-09 | P2-12                                    | `8e068aa`     | Generated REST API owner-only (403 for anyone else; site reads and the three catalogue endpoints unchanged); photo files via `/api/media/file` only for published products and the logo; `maxDepth: 2`; non-owner REST reads capped at 50 rows; `/api` limited to 60 requests a minute per network for non-owners. Unit, integration (incl. real REST handler) and all 123 browser journeys pass. No migration                                         |
 | 2026-12-09 | Security headers (P2-13)                 | `515a2cd`     | HSTS, Content Security Policy (enforced on the site, report-only on the admin), Cross-Origin-Opener-Policy and a tighter Permissions-Policy. Product photos, the AI buttons and Adjust photo checked with no policy warnings. No migration                                                                                                                                                                                                             |
 | 2026-12-09 | P2-2, P2-5                               | `0a6f0e9`     | Product structured data gets an Offer (IQD price, availability incl. made to order) and a BreadcrumbList so Google can show prices; `/about`, `/contact`, `/favourites`, `/products…` without a language redirect (308, query kept) to `/ckb/…`. No migration                                                                                                                                                                                          |
-| 2026-12-09 | P2-13 follow-up                          | `57f9c89`     | HSTS only sent when deployed (Netlify), like `upgrade-insecure-requests`, so a local run behind a self-signed HTTPS proxy never pins it. No migration |
-| 2026-12-09 | P2-16, P2-17, P2-18, P2-9, P2-10            | `fdf4dff`     | Enquire and Message us open the Instagram chat (ig.me) instead of the profile; "Before you message us" questions on product pages and Contact with the owner's answers (cash, 2–3 days, no returns, care); the Products link and Back return to the same filtered results and scroll position; search suggestions accessible by keyboard and screen reader, close on blur, show failures; removing the search keeps the chosen sort. No migration |
+| 2026-12-09 | P2-13 follow-up                          | `57f9c89`     | HSTS only sent when deployed (Netlify), like `upgrade-insecure-requests`, so a local run behind a self-signed HTTPS proxy never pins it. No migration                                                                                                                                                                                                                                                                                                  |
+| 2026-12-09 | P2-16, P2-17, P2-18, P2-9, P2-10         | `fdf4dff`     | Enquire and Message us open the Instagram chat (ig.me) instead of the profile; "Before you message us" questions on product pages and Contact with the owner's answers (cash, 2–3 days, no returns, care); the Products link and Back return to the same filtered results and scroll position; search suggestions accessible by keyboard and screen reader, close on blur, show failures; removing the search keeps the chosen sort. No migration      |
+| 2026-12-09 | S1–S4 security review                    | (this commit) | Reset emails 3/hour per address; enquiry counts once per piece per network per day and 30/day; 7-day sign-in; example secret refused in production. No migration                                                                                                                                                                                                                                                                                       |

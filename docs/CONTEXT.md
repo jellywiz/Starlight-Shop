@@ -25,16 +25,16 @@ website plus a private admin panel.
 
 ## Stack
 
-| Piece       | What                                                                                                               |
-| ----------- | ------------------------------------------------------------------------------------------------------------------ |
-| App         | Next.js 16 (App Router, TypeScript), React 19, Tailwind CSS 4                                                      |
-| CMS / admin | Payload CMS 3.93 at `/admin` (pinned; see decisions.md for why)                                                    |
-| Database    | PostgreSQL 17, schema `starlight`. Embedded locally, Supabase in prod                                              |
-| Photos      | Supabase Storage via Payload's S3 adapter (local disk in development)                                              |
-| Hosting     | Netlify (serverless functions), code on GitHub                                                                     |
-| Tooling     | Node 22+, pnpm 10, Vitest (unit + integration), Playwright (e2e), CI on GitHub Actions                             |
+| Piece       | What                                                                                                                                                         |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| App         | Next.js 16 (App Router, TypeScript), React 19, Tailwind CSS 4                                                                                                |
+| CMS / admin | Payload CMS 3.93 at `/admin` (pinned; see decisions.md for why)                                                                                              |
+| Database    | PostgreSQL 17, schema `starlight`. Embedded locally, Supabase in prod                                                                                        |
+| Photos      | Supabase Storage via Payload's S3 adapter (local disk in development)                                                                                        |
+| Hosting     | Netlify (serverless functions), code on GitHub                                                                                                               |
+| Tooling     | Node 22+, pnpm 10, Vitest (unit + integration), Playwright (e2e), CI on GitHub Actions                                                                       |
 | Admin AI    | Translate (per field or whole product), "Suggest from photos" and Instagram post text: Gemini free tier first, Claude as fallback. Never saves automatically |
-| Email       | Optional "Forgot password?" emails to any admin via Gmail app password (`SMTP_USER`/`SMTP_PASS`) or Resend (`RESEND_API_KEY`) |
+| Email       | Optional "Forgot password?" emails to any admin via Gmail app password (`SMTP_USER`/`SMTP_PASS`) or Resend (`RESEND_API_KEY`)                                |
 
 ## Where things are
 
@@ -111,7 +111,8 @@ browser job that seeds a database, builds, serves and runs every Playwright jour
 - The admin is restyled for phone and iPad (task-based home with "Needs attention" and
   anonymous "Most asked about" enquiry counts, simplified forms, whole-product translation,
   Instagram caption helper, "Make a similar piece").
-- Login is throttled per network; sessions last 30 days.
+- Login is throttled per network; sessions last 7 days. Reset emails: 3 an hour per
+  address; enquiry counts: once per piece per network per day, 30 a day.
 - Generated Payload REST routes (`/api/<collection>`, `/api/globals/*`) are owner-only
   (403 for visitors); visitors use the pages and `/api/catalog`, `/api/favourites`,
   `/api/delivery-cities` and `POST /api/enquiry`. Non-owner `/api` requests are capped at

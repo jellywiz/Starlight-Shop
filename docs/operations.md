@@ -13,8 +13,8 @@ right to left for Arabic and Kurdish. The choice is remembered on that device (i
 the account page, under Language). Product content is unaffected: every product still has
 its Kurdish, Arabic and English name on the same form.
 
-**Staying signed in.** After signing in, the admin stays signed in for 30 days on that
-device. Use the sign-out button at the bottom of the menu on a shared or borrowed device.
+**Staying signed in.** After signing in, the admin stays signed in for 7 days on that
+device (then signs in again). Use the sign-out button at the bottom of the menu on a shared or borrowed device.
 
 **Admin as an app on the iPad.** Open `/admin` in Safari → Share → **Add to Home Screen**.
 The Starlight icon then opens the admin full screen, without Safari's address bar.

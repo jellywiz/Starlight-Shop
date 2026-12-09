@@ -100,6 +100,77 @@ export async function registerLoginAttempt(req: PayloadRequest): Promise<number 
   return null
 }
 
+/**
+ * Other limits share the same table (no new table, no migration): "reset emails per
+ * address", "enquiries per network" and so on. Their keys start with the scope name and a
+ * colon (`reset-email:<hash>`), which login keys never contain, so each kind is pruned by its
+ * own window. The window is at most LONGEST_LIMIT_WINDOW_MS.
+ */
+export const LONGEST_LIMIT_WINDOW_MS = 24 * 60 * 60 * 1000
+
+export function limitKey(scope: string, id: string, secret: string): string {
+  return `${scope}:${createHmac('sha256', secret).update(`${scope}:${id}`).digest('hex').slice(0, 40)}`
+}
+
+/**
+ * How many of `amount` uses are allowed now (0 to `amount`), and records them. For
+ * example `takeAllowance(payload, 'reset-email', email, { max: 3, windowMs: HOUR })`
+ * returns 1 for the first three emails to an address in an hour, then 0. Fails closed: if
+ * the count cannot be read or written, nothing is allowed.
+ */
+export async function takeAllowance(
+  payload: Payload,
+  scope: string,
+  id: string,
+  { max, windowMs, amount = 1 }: { max: number; windowMs: number; amount?: number },
+): Promise<number> {
+  const key = limitKey(scope, id, payload.secret)
+  const now = Date.now()
+  try {
+    const found = await payload.find({
+      collection: LOGIN_THROTTLE_SLUG,
+      where: { key: { equals: key } },
+      limit: 1,
+      depth: 0,
+      pagination: false,
+      overrideAccess: true,
+    })
+    const existing = found.docs[0]
+    const start = existing ? Date.parse(existing.windowStart) : NaN
+    const windowOpen = Number.isFinite(start) && now - start < windowMs
+    const used = existing && windowOpen ? existing.attempts : 0
+    const allowed = Math.max(0, Math.min(amount, max - used))
+    if (allowed === 0) {
+      return 0
+    }
+    const next = {
+      attempts: used + allowed,
+      windowStart: windowOpen ? existing!.windowStart : new Date(now).toISOString(),
+    }
+    if (existing) {
+      await payload.update({
+        collection: LOGIN_THROTTLE_SLUG,
+        id: existing.id,
+        data: next,
+        depth: 0,
+        overrideAccess: true,
+      })
+    } else {
+      await payload.create({
+        collection: LOGIN_THROTTLE_SLUG,
+        data: { key, ...next },
+        depth: 0,
+        overrideAccess: true,
+      })
+      await pruneExpired(payload, now)
+    }
+    return allowed
+  } catch (error) {
+    payload.logger.warn(`[limit] ${scope}: not counted, refused: ${String(error)}`)
+    return 0
+  }
+}
+
 /** A successful sign-in clears its network's count. */
 export async function clearLoginAttempts(req: PayloadRequest): Promise<void> {
   const payload = req.payload
@@ -110,11 +181,28 @@ export async function clearLoginAttempts(req: PayloadRequest): Promise<void> {
   })
 }
 
-/** Keeps the table tiny: rows whose window ended are no longer needed. */
+/**
+ * Keeps the table tiny: sign-in rows whose 15-minute window ended, and other limits' rows
+ * older than the longest window (takeAllowance).
+ */
 async function pruneExpired(payload: Payload, now: number): Promise<void> {
   await payload.delete({
     collection: LOGIN_THROTTLE_SLUG,
-    where: { windowStart: { less_than: new Date(now - LOGIN_WINDOW_MS).toISOString() } },
+    where: {
+      or: [
+        {
+          and: [
+            { windowStart: { less_than: new Date(now - LOGIN_WINDOW_MS).toISOString() } },
+            { key: { not_like: ':' } },
+          ],
+        },
+        {
+          windowStart: {
+            less_than: new Date(now - LONGEST_LIMIT_WINDOW_MS).toISOString(),
+          },
+        },
+      ],
+    },
     overrideAccess: true,
   })
 }

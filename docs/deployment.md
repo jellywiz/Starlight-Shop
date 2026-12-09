@@ -89,8 +89,8 @@ can then email **every** admin, about 500 emails a day, free, no domain needed.
 
 The email comes from that Gmail address, named "Starlight Jewellery". Changing the Gmail
 password signs out app passwords: create a new one and update `SMTP_PASS`. Requests are
-limited with the sign-in attempts (10 per 15 minutes per network) and to one email per
-address per minute. Another provider's SMTP works too (`SMTP_HOST`, `SMTP_PORT`).
+limited with the sign-in attempts (10 per 15 minutes per network) and to 3 emails per
+address per hour, whichever network asks. Another provider's SMTP works too (`SMTP_HOST`, `SMTP_PORT`).
 
 `RESEND_API_KEY` (Resend) also works, but without a verified domain of our own its test
 sender only reaches the address the Resend account was made with, so it suits one admin

@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { MAX_LOGIN_ATTEMPTS_PER_NETWORK } from '@/lib/login-throttle'
+import { RESET_EMAILS_PER_HOUR } from '@/collections/Users'
+import { MAX_LOGIN_ATTEMPTS_PER_NETWORK, takeAllowance } from '@/lib/login-throttle'
 
 import { createOwner, expectFailure, resetDatabase, testPayload } from './helpers'
 
@@ -61,5 +62,52 @@ describe('sign-in throttle per network (P1-1)', () => {
     await expect(
       payload.find({ collection: 'login-throttle', overrideAccess: false }),
     ).rejects.toThrow()
+  })
+
+  it('other limits share the table: allowances, windows and pruning that keeps them', async () => {
+    const payload = await testPayload()
+    const opts = { max: 3, windowMs: 60 * 60 * 1000 }
+    expect(await takeAllowance(payload, 'test-limit', 'a', { ...opts, amount: 2 })).toBe(2)
+    expect(await takeAllowance(payload, 'test-limit', 'a', { ...opts, amount: 5 })).toBe(1)
+    expect(await takeAllowance(payload, 'test-limit', 'a', opts)).toBe(0)
+    expect(await takeAllowance(payload, 'test-limit', 'b', opts)).toBe(1)
+    // A new sign-in row prunes old sign-in rows, but not this hour-long limit.
+    await expectFailure(() => login('192.0.2.200', 'wrong-password-123'))
+    expect(await takeAllowance(payload, 'test-limit', 'a', opts)).toBe(0)
+  })
+
+  it('reset emails to one address are limited whichever network asks', async () => {
+    const payload = await testPayload()
+    const saved = { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+    process.env.SMTP_USER = 'shop@example.com'
+    process.env.SMTP_PASS = 'app-password'
+    try {
+      const ask = (ip: string) =>
+        payload.forgotPassword({
+          collection: 'users',
+          data: { email: EMAIL },
+          disableEmail: true,
+          req: fromNetwork(ip),
+        })
+      for (let i = 0; i < RESET_EMAILS_PER_HOUR; i += 1) {
+        await ask(`192.0.2.${10 + i}`)
+      }
+      expect(await expectFailure(() => ask('192.0.2.99'))).toMatch(/too many/i)
+      // Another address is unaffected.
+      await payload.forgotPassword({
+        collection: 'users',
+        data: { email: 'someone-else@example.com' },
+        disableEmail: true,
+        req: fromNetwork('192.0.2.98'),
+      })
+    } finally {
+      for (const [name, value] of [
+        ['SMTP_USER', saved.user],
+        ['SMTP_PASS', saved.pass],
+      ] as const) {
+        if (value === undefined) delete process.env[name]
+        else process.env[name] = value
+      }
+    }
   })
 })

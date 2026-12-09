@@ -526,7 +526,17 @@ Netlify, and both are now handled:
   from the bucket). `maxDepth` is 2. Everything else under `/api` that isn't the owner is
   limited to 60 requests a minute per network, in memory per server instance like the
   catalogue's 120.
-- **The owner stays signed in for 30 days** (2026-11-19, owner decision). The admin session
+- **Security review fixes** (2026-12-09, owner decision after a read-only test of the live
+  site; no serious issue found). Reset emails: at most 3 an hour per address from any
+  network (the docs had claimed a per-address limit that did not exist), on top of the 10
+  per 15 minutes per network. "Most asked about" counting: a network adds at most one count
+  per piece per day and 30 a day in all, so a script faking the Origin header cannot
+  inflate it or make the database do much. Both reuse the sign-in throttle table with
+  scoped, hashed keys (no migration). Sign-in lasts **7 days** instead of 30, so a lost
+  device stays signed in a week at most (supersedes the 30-day entry below). Production
+  refuses the public example `PAYLOAD_SECRET` from `.env.example`.
+- **The owner stays signed in for 30 days** (2026-11-19, owner decision; **now 7 days**, see
+  "Security review fixes" above). The admin session
   was 8 hours, so on her iPad she signed in almost every day. With sign-in attempts limited
   per network, 30 days on her own device is the better balance. Signing out ends it at once.
 - **The admin speaks English, Arabic and Sorani Kurdish** (2026-11-19, owner decision). The

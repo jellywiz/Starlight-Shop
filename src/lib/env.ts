@@ -37,6 +37,10 @@ export function payloadSecret(): string {
   if (isProduction && secret.length < 32) {
     throw new Error('PAYLOAD_SECRET must be at least 32 characters in production')
   }
+  // The example value in .env.example is public (the repository is public).
+  if (isProduction && /^change-?me/i.test(secret)) {
+    throw new Error('PAYLOAD_SECRET is still the example value from .env.example')
+  }
   return secret
 }
 
