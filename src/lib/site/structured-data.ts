@@ -7,12 +7,16 @@ import { siteUrl } from '@/lib/env'
 
 const SCHEMA = 'https://schema.org/'
 
-/** Sold out, made after ordering, or ready now; matches the badge on the page. */
+/**
+ * Sold out, made after ordering, or ready now; matches the badge on the page. Google does
+ * not accept schema.org's `MadeToOrder`, so a made-to-order piece is `BackOrder`: it can be
+ * ordered now and arrives later.
+ */
 function availability(product: ProductDetail): string {
   if (!product.isAvailable) {
     return `${SCHEMA}OutOfStock`
   }
-  return product.details.madeToOrder ? `${SCHEMA}MadeToOrder` : `${SCHEMA}InStock`
+  return product.details.madeToOrder ? `${SCHEMA}BackOrder` : `${SCHEMA}InStock`
 }
 
 /**
