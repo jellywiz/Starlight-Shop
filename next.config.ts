@@ -3,8 +3,16 @@ import type { NextConfig } from 'next'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
+import { securityHeaders } from './src/lib/security-headers'
+
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+
+const security = securityHeaders({
+  mediaBaseUrl: process.env.MEDIA_PUBLIC_BASE_URL,
+  dev: process.env.NODE_ENV !== 'production',
+  https: Boolean(process.env.NETLIFY),
+})
 
 const nextConfig: NextConfig = {
   // Product images are served as pregenerated variants straight from storage; the
@@ -23,15 +31,11 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
-      {
-        source: '/(.*)',
-        headers: [
-          { key: 'X-Content-Type-Options', value: 'nosniff' },
-          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
-          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-        ],
-      },
+      // Security headers (src/lib/security-headers.ts): the admin's full CSP is
+      // report-only for now.
+      { source: '/((?!admin(?:/|$)).*)', headers: security.site },
+      { source: '/admin', headers: security.admin },
+      { source: '/admin/:path*', headers: security.admin },
       {
         // Long-lived caching for versioned brand assets (logo, favicons).
         source: '/brand/(.*)',

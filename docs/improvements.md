@@ -172,9 +172,13 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
       everything, and there's no throttle on `/api/<collection>`; `/api/media` lists photos of
       unpublished products (`Media.ts:179`). Set `maxDepth: 2` and a default limit, and deny
       anonymous REST reads except the two public endpoints. **Effort: S**
-- [ ] **P2-13 Security headers.** `next.config.ts` has no HSTS or CSP. Add HSTS and a CSP
-      (`frame-ancestors 'self'; object-src 'none'; base-uri 'self'`, storage domain in
-      `img-src`), using report-only first for `/admin`. **Effort: M**
+- [x] **P2-13 Security headers.** _Done 2026-12-09:_ HSTS (one year, this host only) and a
+      Content Security Policy from `src/lib/security-headers.ts`: enforced on the site,
+      report-only on `/admin` (only `frame-ancestors`, `object-src` and `base-uri` are
+      enforced there). The storage origin from `MEDIA_PUBLIC_BASE_URL` goes in `img-src`, so
+      it must be set at build time (it already is on Netlify). Next step: enforce the full
+      policy on `/admin` once the browser console shows no `[Report Only]` warnings.
+      **Effort: M**
 - [ ] **P2-14 CI / release gaps.** `.github/workflows/ci.yml`: no check that migrations match
       the config, no `pnpm audit`, no Dependabot; deploys aren't gated on `pnpm migrate`
       (`netlify.toml`). **Effort: M**
@@ -366,3 +370,4 @@ The admin already works there; these make it feel built for a finger and for her
 | 2026-12-07 | Suggest from photos | `df83666` | Fix attempt after a live failure: up to 40 s per Gemini model (all models within 52 s, under the host's 60 s), and the error now shows what Gemini answered (also logged) instead of only "did not work" |
 | 2026-12-07 | Gemini and Claude buttons | `b5e3e71` | Every Translate and Suggest button comes as Gemini and Claude; the tapped one is tried first and the other answers when it fails; the message names who wrote it. Gemini Flash-Lite first (Flash did not answer within 60 s on the free tier; Suggest 42 s → 5 s, Translate 26 s → 1 s), one retry when busy, and a Sorani word and spelling guide (necklace was ملکەچ, ring أنگوستیلە). Needs `ANTHROPIC_API_KEY` on Netlify for Claude. No migration |
 | 2026-12-07 | Adjust photo | `fbfdc5a` | Free in-browser photo editor before upload: Auto-improve, brighter/darker, warmer (gold)/cooler (silver), more colour, turn, square/4:5, straighten, hold to compare. AI editing not used (Claude cannot edit images; Gemini image models are paid only). No migration |
+| 2026-12-09 | Security headers | (this commit) | HSTS, Content Security Policy (enforced on the site, report-only on the admin), Cross-Origin-Opener-Policy and a tighter Permissions-Policy. Product photos, the AI buttons and Adjust photo checked with no policy warnings. No migration |
