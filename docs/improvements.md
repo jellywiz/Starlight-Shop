@@ -180,14 +180,14 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
       confirmed profile URL in Shop settings (`instagramChatUrl` in `lib/shop.ts`). The footer
       handle and "Open our Instagram profile" on Contact still go to the profile. No
       prefilling, no API.
-- [ ] **P2-17 "Before you message us" answers.** _Built 2026-12-09, waiting for the owner's
-      answers:_ four questions (how to pay, delivery time, exchanges/returns, care) on every
-      product page and on Contact (`components/site/BeforeYouMessage.tsx`), each opening on
-      its own (`<details>`, works without JavaScript). The text is in
-      `src/content/before-you-message.ts`. The answers are placeholders marked `draft: true`:
-      shown with a "Placeholder" tag locally and on deploy previews, **never on the live
-      site** (`STARLIGHT_SHOW_DRAFT_ANSWERS`, set from Netlify's `CONTEXT` in
-      `next.config.ts`). Tick this off once the real answers are in all three languages.
+- [x] **P2-17 "Before you message us" answers.** _Done 2026-12-09:_ four questions (how to
+      pay, delivery time, returns, care) on every product page and on Contact
+      (`components/site/BeforeYouMessage.tsx`), each opening on its own (`<details>`, works
+      without JavaScript), with the owner's answers: cash on delivery, 2–3 days, no returns,
+      keep away from water and perfume and store dry. The text is in
+      `src/content/before-you-message.ts`; an entry marked `draft: true` is shown with a
+      "Placeholder" tag locally and on previews and left out of the live site
+      (`STARLIGHT_SHOW_DRAFT_ANSWERS`, set from Netlify's `CONTEXT` in `next.config.ts`).
 - [x] **P2-18 Back to the catalogue keeps filters and place.** _Done 2026-12-09:_ the catalogue
       remembers the page being looked at (filters, sort, page) and the scroll position in
       sessionStorage (`lib/site/catalogue-return.ts`, `CatalogueMemory`); the "Products" link
@@ -421,4 +421,4 @@ The admin already works there; these make it feel built for a finger and for her
 | 2026-12-09 | Security headers (P2-13)                 | `515a2cd`     | HSTS, Content Security Policy (enforced on the site, report-only on the admin), Cross-Origin-Opener-Policy and a tighter Permissions-Policy. Product photos, the AI buttons and Adjust photo checked with no policy warnings. No migration                                                                                                                                                                                                             |
 | 2026-12-09 | P2-2, P2-5                               | `0a6f0e9`     | Product structured data gets an Offer (IQD price, availability incl. made to order) and a BreadcrumbList so Google can show prices; `/about`, `/contact`, `/favourites`, `/products…` without a language redirect (308, query kept) to `/ckb/…`. No migration                                                                                                                                                                                          |
 | 2026-12-09 | P2-13 follow-up                          | `57f9c89`     | HSTS only sent when deployed (Netlify), like `upgrade-insecure-requests`, so a local run behind a self-signed HTTPS proxy never pins it. No migration |
-| 2026-12-09 | P2-16, P2-17, P2-18, P2-9, P2-10            | `fdf4dff`     | Enquire and Message us open the Instagram chat (ig.me) instead of the profile; "Before you message us" questions on product pages and Contact (placeholder answers, hidden on the live site until the owner confirms them); the Products link and Back return to the same filtered results and scroll position; search suggestions accessible by keyboard and screen reader, close on blur, show failures; removing the search keeps the chosen sort. No migration |
+| 2026-12-09 | P2-16, P2-17, P2-18, P2-9, P2-10            | `fdf4dff`     | Enquire and Message us open the Instagram chat (ig.me) instead of the profile; "Before you message us" questions on product pages and Contact with the owner's answers (cash, 2–3 days, no returns, care); the Products link and Back return to the same filtered results and scroll position; search suggestions accessible by keyboard and screen reader, close on blur, show failures; removing the search keeps the chosen sort. No migration |

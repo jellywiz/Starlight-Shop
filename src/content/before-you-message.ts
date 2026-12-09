@@ -29,13 +29,11 @@ export const BEFORE_YOU_MESSAGE: QuestionAndAnswer[] = [
       ar: 'كيف أدفع؟',
       en: 'How do I pay?',
     },
-    // PLACEHOLDER: waiting for the owner's answer (cash on delivery? transfer? deposit?).
     answer: {
-      ckb: '[PLACEHOLDER] وەڵامی خاوەنی دوکان لێرە دادەنرێت.',
-      ar: '[PLACEHOLDER] سيُضاف جواب المتجر هنا.',
-      en: '[PLACEHOLDER] The shop’s answer about payment goes here (for example cash on delivery).',
+      ckb: 'بە پارەی نەقد، کاتێک پارچەکەت پێدەگات پارە دەدەیت.',
+      ar: 'نقدًا عند الاستلام: تدفع عندما تصلك القطعة.',
+      en: 'In cash, when your piece is delivered.',
     },
-    draft: true,
   },
   {
     id: 'delivery-time',
@@ -44,28 +42,24 @@ export const BEFORE_YOU_MESSAGE: QuestionAndAnswer[] = [
       ar: 'كم يستغرق التوصيل؟',
       en: 'How long does delivery take?',
     },
-    // PLACEHOLDER: waiting for the owner's answer (days per city; made-to-order pieces).
     answer: {
-      ckb: '[PLACEHOLDER] وەڵامی خاوەنی دوکان لێرە دادەنرێت.',
-      ar: '[PLACEHOLDER] سيُضاف جواب المتجر هنا.',
-      en: '[PLACEHOLDER] The shop’s answer about delivery times goes here.',
+      ckb: 'گەیاندن ٢ بۆ ٣ ڕۆژی پێدەچێت.',
+      ar: 'يستغرق التوصيل من يومين إلى ثلاثة أيام.',
+      en: 'Delivery takes 2–3 days.',
     },
-    draft: true,
   },
   {
-    id: 'exchanges',
+    id: 'returns',
     question: {
-      ckb: 'دەتوانم پارچەیەک بگۆڕمەوە یان بیگەڕێنمەوە؟',
-      ar: 'هل يمكنني استبدال القطعة أو إرجاعها؟',
-      en: 'Can I exchange or return a piece?',
+      ckb: 'دەتوانم پارچەیەک بگەڕێنمەوە؟',
+      ar: 'هل يمكنني إرجاع القطعة؟',
+      en: 'Can I return a piece?',
     },
-    // PLACEHOLDER: waiting for the owner's answer (exchanges, returns, time limit).
     answer: {
-      ckb: '[PLACEHOLDER] وەڵامی خاوەنی دوکان لێرە دادەنرێت.',
-      ar: '[PLACEHOLDER] سيُضاف جواب المتجر هنا.',
-      en: '[PLACEHOLDER] The shop’s answer about exchanges and returns goes here.',
+      ckb: 'ببورە، پارچەکان ناگەڕێنرێنەوە. پێش داواکردن سەیری وێنە و وردەکارییەکان بکە، و هەر پرسیارێکت هەیە لە ئینستاگرام لێمان بپرسە.',
+      ar: 'عذرًا، لا نقبل الإرجاع. تحقّق من الصور والتفاصيل قبل الطلب، واسألنا على إنستغرام عن أي شيء.',
+      en: 'Sorry, we don’t accept returns. Please check the photos and details before you order, and ask us anything on Instagram.',
     },
-    draft: true,
   },
   {
     id: 'care',
@@ -74,13 +68,11 @@ export const BEFORE_YOU_MESSAGE: QuestionAndAnswer[] = [
       ar: 'كيف أعتني بقطعتي؟',
       en: 'How do I look after my piece?',
     },
-    // PLACEHOLDER: waiting for the owner's answer (water, perfume, storage).
     answer: {
-      ckb: '[PLACEHOLDER] وەڵامی خاوەنی دوکان لێرە دادەنرێت.',
-      ar: '[PLACEHOLDER] سيُضاف جواب المتجر هنا.',
-      en: '[PLACEHOLDER] The shop’s care advice goes here.',
+      ckb: 'دووری بخەرەوە لە ئاو و بۆن (عەتر)، و لە شوێنێکی وشک و جیا هەڵیبگرە.',
+      ar: 'أبعدها عن الماء والعطر، واحفظها في مكان جاف وبشكل منفصل.',
+      en: 'Keep it away from water and perfume, and store it somewhere dry, on its own.',
     },
-    draft: true,
   },
 ]
 

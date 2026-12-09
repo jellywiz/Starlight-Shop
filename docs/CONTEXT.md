@@ -129,17 +129,15 @@ with the admin time-savers, password reset and enquiry-count commits, are all me
 `main`.
 
 Open: the shop-experience PR (P2-9, P2-10, P2-16, P2-17, P2-18) from
-`claude/project-thread-23pztn`; P2-17 needs the owner's real answers before its placeholders
-can go live.
+`claude/project-thread-23pztn`.
 
 ## Open backlog (docs/improvements.md)
 
-Done: P0, all of P1, P2-1 through P2-6, P2-9, P2-10, P2-12, P2-13, P2-15, P2-16, P2-18, P3-9, P3-11, P3-12, all UI
+Done: P0, all of P1, P2-1 through P2-6, P2-9, P2-10, P2-12, P2-13, P2-15, P2-16, P2-17, P2-18, P3-9, P3-11, P3-12, all UI
 (U1-U15) and admin items A1-A14. Still open:
 
 - **P2 visitors:** P2-7 slideshow (pause off-screen, bigger dots, cross-fade), P2-8 gallery
-  zoom fixes (RTL arrow keys, trackpad pinch, swipe follow), P2-17 the owner's real answers
-  for "Before you message us" (placeholders hidden on the live site until then).
+  zoom fixes (RTL arrow keys, trackpad pinch, swipe follow).
 - **P2 admin and reliability:** P2-11 hook queries should pass `req` (transactions, pool
   of 3), P2-14 CI gaps (migration drift check, `pnpm audit`, Dependabot).
 - **P3 polish:** accessibility and metadata polish, phone menu closing, theme toggle icon,

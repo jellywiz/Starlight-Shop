@@ -1030,8 +1030,8 @@ test.describe('public catalogue journeys (A01, A07, A10, A11, A22, A24)', () => 
       const question = section.getByText('How do I pay?')
       await expect(question).toBeVisible()
       await question.click()
-      // Placeholder answers are marked (and never built into the live site).
-      await expect(section.locator('details[open]')).toContainText('Placeholder')
+      await expect(section.locator('details[open]')).toContainText('In cash')
+      await expect(section).not.toContainText('Placeholder')
     }
     await page.goto(`/ckb/products/${SAMPLE_SLUG}`)
     await expect(
