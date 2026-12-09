@@ -30,11 +30,42 @@ function copyNow(text: string): boolean {
   return copied
 }
 
+/** Iraq's day (UTC+3), matching src/lib/enquiries.ts. */
+const today = () => new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString().slice(0, 10)
+
+/** Sends the tap for counting without delaying the visit to Instagram; never fails. */
+function countEnquiry(slugs: string[]) {
+  try {
+    const day = today()
+    const fresh = slugs.filter((slug) => {
+      const key = `sl-enquired:${slug}`
+      if (localStorage.getItem(key) === day) {
+        return false
+      }
+      localStorage.setItem(key, day)
+      return true
+    })
+    if (fresh.length > 0) {
+      void fetch('/api/enquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slugs: fresh }),
+        keepalive: true,
+      }).catch(() => undefined)
+    }
+  } catch {
+    // Storage blocked (private mode): not counted.
+  }
+}
+
 /**
  * "Enquire on Instagram" that also puts the product's link on the clipboard, so the
  * visitor only has to paste it into the message (the shop then knows which piece they
- * mean). Still a plain link to the confirmed profile: no message prefilling, no API, no
- * tracking (spec section 8). Without JavaScript it is an ordinary link.
+ * mean). Still a plain link to the confirmed profile: no message prefilling and no
+ * Instagram API (spec section 8). Without JavaScript it is an ordinary link.
+ *
+ * `countSlugs`: the pieces this tap asks about, counted anonymously for the owner's
+ * "Most asked about" (src/lib/enquiries.ts), at most once a day per piece per browser.
  */
 export function EnquireLink({
   href,
@@ -44,6 +75,7 @@ export function EnquireLink({
   opensInNewTab,
   className,
   toastPlacement = 'above',
+  countSlugs = [],
 }: {
   href: string
   label: string
@@ -52,6 +84,7 @@ export function EnquireLink({
   opensInNewTab: string
   className: string
   toastPlacement?: 'above' | 'below'
+  countSlugs?: string[]
 }) {
   const [copied, setCopied] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -83,6 +116,7 @@ export function EnquireLink({
         rel="noopener noreferrer external"
         data-testid="enquire-link"
         onClick={() => {
+          countEnquiry(countSlugs)
           if (copyNow(copyValue)) {
             showCopied()
             return
