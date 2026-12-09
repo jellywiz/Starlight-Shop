@@ -261,6 +261,13 @@ schema; the old `dler` schema, if present in a local database, is simply left un
   runs `revalidateAfterChange`/`revalidateAfterDelete` so city or fee edits in the admin
   immediately invalidate cached product pages, and a city-query outage triggers
   `dropFromCacheAfterResponse` so a failed city lookup is never cached.
+- **Prices in search results** (2026-12-09). The owner asked for Google to show prices, so
+  the product page's structured data now includes an `Offer` (price in IQD, availability,
+  new condition) and a `BreadcrumbList`, replacing spec section 15's "no offers". Still no
+  brand, SKU, ratings, shipping or return details: only what the page shows.
+- **Addresses without a language** (2026-12-09). `/about`, `/contact`, `/favourites`,
+  `/products` and `/products/<slug>` redirect (308, query kept) to the `ckb` version
+  instead of showing 404. Any other first segment still gets the translated 404.
 
 ## Visual design (agreed with the owner)
 

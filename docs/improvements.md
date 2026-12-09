@@ -126,7 +126,8 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
 - [x] **P2-1 Language switcher hidden on phones/iPad.** _Done 2026-11-19 as U10._ `SiteHeader.tsx:86-103`: Arabic and English
       visitors land on Kurdish with no visible switch. Show a compact language button in the
       mobile header. **Effort: S**
-- [ ] **P2-2 Bare paths 404.** `src/proxy.ts:15-18`: `/about`, `/products/x` without a locale show 404. Redirect known routes to `/{default}/…` with a 308. **Effort: S**
+- [x] **P2-2 Bare paths 404.** `src/proxy.ts:15-18`: `/about`, `/products/x` without a locale show 404. Redirect known routes to `/{default}/…` with a 308. **Effort: S**
+      _Done 2026-12-09:_ `/about`, `/contact`, `/favourites`, `/products` and `/products/…` get a 308 to `/ckb/…` with the query kept (`src/proxy.ts`). It uses the built-in default (`ckb`), not the admin's Default language setting, because the proxy has no database; `/` still follows the setting.
 - [x] **P2-3 `/` waits on the database just to redirect.** `src/app/(root)/page.tsx:5-10`
       (`force-dynamic`). This is the Instagram-bio entry URL. Redirect in the proxy or cache
       the default locale. **Effort: S–M**
@@ -136,9 +137,12 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
       `ProductView` embeds `DeliveryFees` (`syncUrl={false}`, `compact`) in a separate card
       beneath `#product-actions`; cities load in `Promise.all` on the product page and preview
       route, and `DeliveryCities` runs `revalidateAfterChange`/`revalidateAfterDelete`._
-- [ ] **P2-5 Product JSON-LD has no `offers`/breadcrumb.** `ProductView.tsx:19-30`. Add price,
+- [x] **P2-5 Product JSON-LD has no `offers`/breadcrumb.** `ProductView.tsx:19-30`. Add price,
       `IQD`, availability and a `BreadcrumbList` so Google shows the price (needs owner
       sign-off; the spec said no offers). **Effort: S**
+      _Done 2026-12-09 (owner asked for it):_ `src/lib/site/structured-data.ts`. The offer has
+      the price in IQD, `InStock` / `OutOfStock` / `MadeToOrder` and `NewCondition`; no offer when
+      the price is 0. A `BreadcrumbList` matches the visible breadcrumb plus the product.
 - [x] **P2-6 Wrong images are loaded first.** - Home grid gives 2 below-the-fold cards `fetchpriority=high` (`(home)/page.tsx:195`). - The hidden zoom-dialog photo loads eagerly at high priority on every product page
       (`ProductGallery.tsx:434-439`).
       _Done 2026-12-02 (F4):_ no eager card on the home page; the closed dialog's photo loads when opened.
