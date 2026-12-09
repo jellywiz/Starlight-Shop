@@ -63,12 +63,16 @@ export function securityHeaders(options: SecurityHeaderOptions = {}) {
   const csp = contentSecurityPolicy(options)
   const common: Header[] = [
     // One year on this host only: subdomains of a custom domain may not all be on HTTPS.
-    { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
+    // Only when deployed, so a local run behind a self-signed HTTPS proxy never pins it.
+    ...(options.https ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000' }] : []),
     { key: 'X-Content-Type-Options', value: 'nosniff' },
     { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
     { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
     // Photo uploads use a plain file picker, which needs no camera permission.
-    { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()' },
+    {
+      key: 'Permissions-Policy',
+      value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+    },
     { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
   ]
   return {

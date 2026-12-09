@@ -32,7 +32,10 @@ describe('security headers', () => {
   })
 
   it('enforces the full policy on the site and only reports it on the admin', () => {
-    const { site, admin } = securityHeaders({ mediaBaseUrl: 'https://cdn.example.com' })
+    const { site, admin } = securityHeaders({
+      mediaBaseUrl: 'https://cdn.example.com',
+      https: true,
+    })
     expect(value(site, 'Strict-Transport-Security')).toBe('max-age=31536000')
     expect(value(site, 'Content-Security-Policy')).toContain('img-src')
     expect(value(site, 'Content-Security-Policy-Report-Only')).toBeUndefined()
@@ -40,5 +43,9 @@ describe('security headers', () => {
       "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
     )
     expect(value(admin, 'Content-Security-Policy-Report-Only')).toContain('img-src')
+  })
+
+  it('sends HSTS only when deployed over HTTPS', () => {
+    expect(value(securityHeaders().site, 'Strict-Transport-Security')).toBeUndefined()
   })
 })
