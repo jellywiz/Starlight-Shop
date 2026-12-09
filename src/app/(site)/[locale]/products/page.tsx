@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { CatalogFilters } from '@/components/site/CatalogFilters'
+import { CatalogueMemory } from '@/components/site/CatalogueMemory'
 import { CatalogUnavailable } from '@/components/site/CatalogUnavailable'
 import { FilterChips } from '@/components/site/FilterChips'
 import { Pagination } from '@/components/site/Pagination'
@@ -130,6 +131,7 @@ export default async function ProductsPage({ params, searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
+      <CatalogueMemory locale={locale} />
       <h1 className="text-2xl font-bold text-heading sm:text-3xl">
         {currentCategory?.name ?? dict.catalog.heading}
       </h1>

@@ -29,6 +29,12 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   poweredByHeader: false,
+  env: {
+    // "Before you message us" placeholder answers (src/content/before-you-message.ts) stay
+    // off the live site: hidden in Netlify's production build, shown in previews and locally.
+    STARLIGHT_SHOW_DRAFT_ANSWERS:
+      process.env.NETLIFY === 'true' && process.env.CONTEXT === 'production' ? 'false' : 'true',
+  },
   // Do not write AGENTS.md / CLAUDE.md into the repository on every `next dev`.
   agentRules: false,
   experimental: {

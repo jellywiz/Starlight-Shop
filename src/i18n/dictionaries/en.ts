@@ -216,7 +216,7 @@ export const en = {
     copyHandle: 'Copy handle',
     copied: 'Copied',
     howToHeading: 'How to enquire',
-    step1: 'Open our Instagram profile and use Message.',
+    step1: 'Tap “Message us on Instagram”: a chat with us opens straight away.',
     step2: 'Copy the product link from the product page and paste it into your message.',
     step3: 'Tell us your city. Delivery fees by city are listed on the home page.',
     deliveryLink: 'See delivery fees',
@@ -244,6 +244,17 @@ export const en = {
     noMatches: 'No matches yet — try another word.',
     close: 'Close search',
     loading: 'Searching…',
+    failed: 'Suggestions could not be loaded. Press Enter to search all products.',
+    count: p({
+      zero: 'No suggestions',
+      one: '1 suggestion. Use the up and down arrows to choose.',
+      other: '{count} suggestions. Use the up and down arrows to choose.',
+    }),
+  },
+  faq: {
+    heading: 'Before you message us',
+    lead: 'Quick answers to what people usually ask first.',
+    draftTag: 'Placeholder',
   },
   favourites: {
     title: 'Saved pieces',

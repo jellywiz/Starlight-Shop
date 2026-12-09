@@ -243,6 +243,16 @@ schema; the old `dler` schema, if present in a local database, is simply left un
 
 ## Instagram and delivery UI
 
+- **Enquire opens the chat** (2026-12-09). "Enquire on Instagram", "Send my list" and
+  "Message us on Instagram" link to `https://ig.me/m/<handle>`, Instagram's own link that
+  opens the conversation with the account (in the app, or on instagram.com), derived from the
+  confirmed profile URL; links about the account itself (footer handle, "Open our Instagram
+  profile") still go to the profile. Still no prefilling, API or tracking (spec section 8).
+- **"Before you message us" text lives in a file, not the admin** (2026-12-09). The four
+  questions and answers are in `src/content/before-you-message.ts` (no migration needed).
+  Unconfirmed answers are marked `draft: true` and are left out of Netlify production builds,
+  so placeholder text never reaches customers. Moving them into Shop settings later is
+  possible if the owner wants to edit them from the phone.
 - The Instagram action is a plain HTTPS link to the confirmed profile with
   `rel="noopener noreferrer external"`, `target="_blank"` and an "opens Instagram" hint. No
   prefilling, API or tracking. "Copy product link" copies the canonical URL built from

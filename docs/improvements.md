@@ -157,13 +157,42 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
 
       **Effort: S–M**
 
-- [ ] **P2-9 Search suggestions accessibility.** `SiteSearch.tsx`: - Options are tab stops (`:285-326`). - The list doesn't close on blur (`:134-147`). - The live region is inside the hidden list (`:347`). - Failed loads show nothing (`:120-123`). - Stale suggestions flash (`:97-99`).
+- [x] **P2-9 Search suggestions accessibility.** `SiteSearch.tsx`: - Options are tab stops (`:285-326`). - The list doesn't close on blur (`:134-147`). - The live region is inside the hidden list (`:347`). - Failed loads show nothing (`:120-123`). - Stale suggestions flash (`:97-99`).
 
       **Effort: M**
+      _Done 2026-12-09:_ options are `tabindex="-1"` (focus stays in the field, Tab leaves);
+      the list closes when focus leaves the field, and a mouse or finger choice no longer
+      blurs it first; a polite status outside the list says "searching", how many
+      suggestions there are, "no matches" or that loading failed, and a failure is also shown
+      in the list ("Search for …" still works); going under two letters forgets the last
+      answer, so a new search never flashes old pieces.
 
-- [ ] **P2-10 Removing the search chip resets the chosen sort.** `FilterChips.tsx:31`. Reset only
+- [x] **P2-10 Removing the search chip resets the chosen sort.** `FilterChips.tsx:31`. Reset only
       `relevance`. Also drop `sort=relevance` from URLs without a query
       (`CatalogFilters.tsx:80-85`). **Effort: S**
+      _Done 2026-12-09:_ `withoutSearch` (`lib/catalog/params.ts`) keeps price and newest
+      sorts; the form's URL builder moved to `lib/catalog/form-url.ts` and never writes
+      `sort=relevance` without a search (the sort box shows "newest" then).
+
+- [x] **P2-16 Enquire opens the Instagram chat, not the profile.** _Done 2026-12-09:_ every
+      "Enquire on Instagram", "Send my list" and "Message us on Instagram" button links to
+      `https://ig.me/m/<handle>` (Instagram's documented chat link), derived from the
+      confirmed profile URL in Shop settings (`instagramChatUrl` in `lib/shop.ts`). The footer
+      handle and "Open our Instagram profile" on Contact still go to the profile. No
+      prefilling, no API.
+- [ ] **P2-17 "Before you message us" answers.** _Built 2026-12-09, waiting for the owner's
+      answers:_ four questions (how to pay, delivery time, exchanges/returns, care) on every
+      product page and on Contact (`components/site/BeforeYouMessage.tsx`), each opening on
+      its own (`<details>`, works without JavaScript). The text is in
+      `src/content/before-you-message.ts`. The answers are placeholders marked `draft: true`:
+      shown with a "Placeholder" tag locally and on deploy previews, **never on the live
+      site** (`STARLIGHT_SHOW_DRAFT_ANSWERS`, set from Netlify's `CONTEXT` in
+      `next.config.ts`). Tick this off once the real answers are in all three languages.
+- [x] **P2-18 Back to the catalogue keeps filters and place.** _Done 2026-12-09:_ the catalogue
+      remembers the page being looked at (filters, sort, page) and the scroll position in
+      sessionStorage (`lib/site/catalogue-return.ts`, `CatalogueMemory`); the "Products" link
+      in a piece's breadcrumb (`BackToCatalogue`) returns there, and the browser's Back button
+      scrolls back too. Without a catalogue seen in the tab it is the full list.
 
 ### Owner / admin / reliability
 
@@ -392,3 +421,4 @@ The admin already works there; these make it feel built for a finger and for her
 | 2026-12-09 | Security headers (P2-13)                 | `515a2cd`     | HSTS, Content Security Policy (enforced on the site, report-only on the admin), Cross-Origin-Opener-Policy and a tighter Permissions-Policy. Product photos, the AI buttons and Adjust photo checked with no policy warnings. No migration                                                                                                                                                                                                             |
 | 2026-12-09 | P2-2, P2-5                               | `0a6f0e9`     | Product structured data gets an Offer (IQD price, availability incl. made to order) and a BreadcrumbList so Google can show prices; `/about`, `/contact`, `/favourites`, `/products…` without a language redirect (308, query kept) to `/ckb/…`. No migration                                                                                                                                                                                          |
 | 2026-12-09 | P2-13 follow-up                          | `57f9c89`     | HSTS only sent when deployed (Netlify), like `upgrade-insecure-requests`, so a local run behind a self-signed HTTPS proxy never pins it. No migration |
+| 2026-12-09 | P2-16, P2-17, P2-18, P2-9, P2-10            | (this commit) | Enquire and Message us open the Instagram chat (ig.me) instead of the profile; "Before you message us" questions on product pages and Contact (placeholder answers, hidden on the live site until the owner confirms them); the Products link and Back return to the same filtered results and scroll position; search suggestions accessible by keyboard and screen reader, close on blur, show failures; removing the search keeps the chosen sort. No migration |

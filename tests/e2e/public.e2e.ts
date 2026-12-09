@@ -2,6 +2,10 @@ import { expect, test, type Page } from '@playwright/test'
 
 const SAMPLE_SLUG = 'sample-star-necklace'
 const INSTAGRAM = 'https://www.instagram.com/sl_.jewellery/'
+/** "Enquire" and "Message us" open the chat with the shop directly (ig.me), not the profile. */
+const INSTAGRAM_CHAT = 'https://ig.me/m/sl_.jewellery'
+/** Instagram itself is stubbed: no external traffic from the journeys. */
+const INSTAGRAM_HOSTS = /^https:\/\/(www\.instagram\.com|ig\.me)\//
 
 const width = (page: Page) => page.viewportSize()?.width ?? 1280
 /** Below Tailwind's `md` the catalogue filters live in a dialog behind a Filters button. */
@@ -53,11 +57,11 @@ test.describe('public catalogue journeys (A01, A07, A10, A11, A22, A24)', () => 
       page.getByTestId('product-pricing').getByText(/delivery|IQD .*\+|total/i),
     ).toHaveCount(0)
 
-    // The page's own action and, on small screens, the one in the bottom bar: both are the
-    // confirmed profile, opened in a new tab, never an automated message.
+    // The page's own action and, on small screens, the one in the bottom bar: both open the
+    // chat with the confirmed account in a new tab, never an automated message.
     const enquire = page.getByRole('main').getByRole('link', { name: /Enquire on Instagram/ })
     for (const link of await enquire.all()) {
-      await expect(link).toHaveAttribute('href', INSTAGRAM)
+      await expect(link).toHaveAttribute('href', INSTAGRAM_CHAT)
       await expect(link).toHaveAttribute('target', '_blank')
       await expect(link).toHaveAttribute('rel', /noopener/)
     }
@@ -332,8 +336,13 @@ test.describe('public catalogue journeys (A01, A07, A10, A11, A22, A24)', () => 
     await expect(saved.nth(1)).toContainText(name)
 
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await context.route(INSTAGRAM_HOSTS, (route) =>
+      route.fulfill({ status: 200, contentType: 'text/html', body: '<p>Instagram</p>' }),
+    )
+    const send = page.getByRole('link', { name: /Send my list on Instagram/ })
+    await expect(send).toHaveAttribute('href', INSTAGRAM_CHAT)
     const popup = page.waitForEvent('popup')
-    await page.getByRole('link', { name: /Send my list on Instagram/ }).click()
+    await send.click()
     await (await popup).close()
     await expect(page.getByTestId('enquire-copied')).toContainText('Your list is copied')
     const copied = await page.evaluate(() => navigator.clipboard.readText())
@@ -700,7 +709,7 @@ test.describe('public catalogue journeys (A01, A07, A10, A11, A22, A24)', () => 
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
     await page
       .context()
-      .route('https://www.instagram.com/**', (route) =>
+      .route(INSTAGRAM_HOSTS, (route) =>
         route.fulfill({ status: 200, contentType: 'text/html', body: '<p>Instagram</p>' }),
       )
     await page.evaluate(() => navigator.clipboard.writeText(''))
@@ -888,11 +897,14 @@ test.describe('public catalogue journeys (A01, A07, A10, A11, A22, A24)', () => 
     await expect(page.getByLabel('Your city')).toHaveValue('')
   })
 
-  test('contact page exposes the Instagram profile, the handle and the delivery link (A11)', async ({
+  test('contact page exposes the Instagram chat and profile, the handle and the delivery link (A11)', async ({
     page,
   }) => {
     await page.goto('/en/contact')
     await expect(page.getByText('@sl_.jewellery').first()).toBeVisible()
+    await expect(
+      page.getByRole('main').getByRole('link', { name: /Message us on Instagram/ }),
+    ).toHaveAttribute('href', INSTAGRAM_CHAT)
     await expect(
       page.getByRole('main').getByRole('link', { name: /Open our Instagram profile/ }),
     ).toHaveAttribute('href', INSTAGRAM)
@@ -901,6 +913,132 @@ test.describe('public catalogue journeys (A01, A07, A10, A11, A22, A24)', () => 
     ).toHaveAttribute('href', '/en#delivery')
     await expect(page.locator('iframe')).toHaveCount(0)
     await expect(page.locator('form')).toHaveCount(1) // only the header search form
+  })
+
+  test('a piece’s Products link and Back return to the same results and place', async ({
+    page,
+  }) => {
+    await page.goto('/en/products?sort=price-asc&availability=available')
+    const last = page.locator('article.product-card').last()
+    const name = (await last.getByRole('heading').textContent())?.trim() ?? ''
+    const link = last.getByRole('link', { name, exact: true }).first()
+    /** Brings the last piece into view, lets the spot be remembered, opens the piece. */
+    const openLast = async () => {
+      await link.scrollIntoViewIfNeeded()
+      // The page scrolls smoothly: wait until it has settled (and the spot was saved).
+      let y = -1
+      await expect
+        .poll(async () => {
+          const before = y
+          await page.waitForTimeout(150)
+          y = await page.evaluate(() => window.scrollY)
+          return y === before
+        })
+        .toBe(true)
+      await link.click()
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(name)
+      return y
+    }
+    const near = (y: number) =>
+      expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(y - 30)
+
+    let y = await openLast()
+    expect(y).toBeGreaterThan(0)
+
+    // The breadcrumb's Products goes back to the sorted, filtered list, where it was.
+    const crumb = page
+      .getByRole('navigation', { name: 'Breadcrumb' })
+      .getByTestId('back-to-catalogue')
+    await expect(crumb).toHaveAttribute(
+      'href',
+      '/en/products?sort=price-asc&availability=available',
+    )
+    await crumb.click()
+    await expect(page).toHaveURL(/\/en\/products\?sort=price-asc&availability=available$/)
+    await near(y)
+    expect(await page.evaluate(() => window.scrollY)).toBeLessThan(y + 30)
+
+    // The browser's Back button does the same.
+    y = await openLast()
+    await page.goBack()
+    await expect(page).toHaveURL(/sort=price-asc&availability=available$/)
+    await near(y)
+
+    // Coming from elsewhere (no catalogue seen in this tab) it is the full catalogue.
+    const fresh = await page.context().newPage()
+    await fresh.goto(`/en/products/${SAMPLE_SLUG}`)
+    await expect(fresh.getByTestId('back-to-catalogue')).toHaveAttribute('href', '/en/products')
+    await fresh.close()
+  })
+
+  test('removing the search chip keeps the chosen sort (P2-10)', async ({ page }) => {
+    await page.goto('/en/products?q=sample&sort=price-desc')
+    await page.getByRole('link', { name: 'Remove filter: Search: sample' }).click()
+    await expect(page).toHaveURL(/\/en\/products\?sort=price-desc$/)
+    // Relevance belongs to the search: without one the list is newest first.
+    await page.goto('/en/products?q=sample')
+    await page.getByRole('link', { name: /Remove filter: .*sample/ }).click()
+    await expect(page).toHaveURL(/\/en\/products$/)
+  })
+
+  test('search suggestions: Tab leaves, the list closes, failures say so (P2-9)', async ({
+    page,
+  }) => {
+    test.skip(width(page) < 640, 'The phone overlay has its own open and close journey above')
+    await page.goto('/en/about')
+    const header = page.getByRole('banner')
+    const input = header.getByRole('combobox', { name: 'Search products' })
+    const list = header.getByRole('listbox', { name: 'Suggestions' })
+    await input.click()
+    await input.pressSequentially('moon', { delay: 30 })
+    await expect(list.getByRole('option', { name: /Sample moon necklace/ })).toBeVisible()
+    // The count is announced from outside the list.
+    await expect(header.getByTestId('search-status')).toContainText(/suggestions?\./)
+    // Options are not tab stops: Tab leaves the search and closes the list.
+    for (const option of await list.getByRole('option').all()) {
+      await expect(option).toHaveAttribute('tabindex', '-1')
+    }
+    await input.press('ArrowDown')
+    await page.keyboard.press('Tab')
+    await expect(input).not.toBeFocused()
+    await expect(list).toBeHidden()
+    await expect(input).toHaveAttribute('aria-expanded', 'false')
+    await expect(input).not.toHaveAttribute('aria-activedescendant', /option-/)
+
+    // A click on a suggestion still opens it (the field keeps focus until then).
+    await input.click()
+    await expect(list).toBeVisible()
+    await list.getByRole('option', { name: /Sample moon necklace/ }).click()
+    await expect(page).toHaveURL(/\/en\/products\/sample-moon-necklace$/)
+
+    // When suggestions cannot be loaded, the list and the status say so; Enter still searches.
+    await page.route('**/api/catalog?*', (route) => route.fulfill({ status: 500, body: '' }))
+    await input.fill('')
+    await input.pressSequentially('star', { delay: 30 })
+    await expect(list.getByTestId('search-suggestions-failed')).toBeVisible()
+    await expect(header.getByTestId('search-status')).toContainText('could not be loaded')
+    await expect(list.getByRole('option', { name: 'Search for “star”' })).toBeVisible()
+    await input.press('Enter')
+    await expect(page).toHaveURL(/\/en\/products\?q=star$/)
+  })
+
+  test('product and contact pages answer what people ask before messaging', async ({ page }) => {
+    for (const path of [`/en/products/${SAMPLE_SLUG}`, '/en/contact']) {
+      await page.goto(path)
+      const section = page.getByTestId('before-you-message')
+      await expect(section.getByRole('heading', { name: 'Before you message us' })).toBeVisible()
+      const question = section.getByText('How do I pay?')
+      await expect(question).toBeVisible()
+      await question.click()
+      // Placeholder answers are marked (and never built into the live site).
+      await expect(section.locator('details[open]')).toContainText('Placeholder')
+    }
+    await page.goto(`/ckb/products/${SAMPLE_SLUG}`)
+    await expect(
+      page
+        .getByTestId('before-you-message')
+        .getByRole('heading', { name: 'پێش ئەوەی نامەمان بۆ بنێریت' }),
+    ).toBeVisible()
   })
 
   test('the header switch toggles dark mode, remembers it, and the site otherwise follows the device', async ({

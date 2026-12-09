@@ -868,7 +868,9 @@ test.describe('admin journeys (A02, A05, A15, A21)', () => {
     const visitor = await page.context().browser()!.newContext()
     const shop = await visitor.newPage()
     await shop.goto(`/en/products/${product.slug}`)
-    await shop.route('https://www.instagram.com/**', (route) => route.abort())
+    await shop
+      .context()
+      .route(/^https:\/\/(www\.instagram\.com|ig\.me)\//, (route) => route.abort())
     const counted = shop.waitForResponse((r) => r.url().endsWith('/api/enquiry'))
     const enquire = shop.locator('#product-actions').getByTestId('enquire-link')
     await enquire.click()

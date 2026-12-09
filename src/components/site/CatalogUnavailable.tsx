@@ -19,7 +19,11 @@ export function CatalogUnavailable({
       <h2 className="text-lg font-semibold text-heading">{dict.unavailable.heading}</h2>
       <p className="mt-2 text-ink-soft">{dict.unavailable.body}</p>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <InstagramLink href={settings.instagramUrl} label={dict.home.instagramAction} dict={dict} />
+        <InstagramLink
+          href={settings.instagramChatUrl}
+          label={dict.home.instagramAction}
+          dict={dict}
+        />
         <bdi dir="ltr" className="ltr-isolate text-sm font-medium text-emphasis">
           {settings.instagramHandle}
         </bdi>

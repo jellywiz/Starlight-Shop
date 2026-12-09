@@ -8,6 +8,7 @@ import type { Category, ShopSetting, User } from '@/payload-types'
 import {
   type PublicShopSettings,
   SHOP_DEFAULTS,
+  instagramChatUrl,
   instagramHandleFromUrl,
   isInstagramProfileUrl,
 } from '@/lib/shop'
@@ -494,6 +495,7 @@ function fallbackSettings(): PublicShopSettings {
     publicName: SHOP_DEFAULTS.publicName,
     instagramUrl: SHOP_DEFAULTS.instagramUrl,
     instagramHandle: instagramHandleFromUrl(SHOP_DEFAULTS.instagramUrl),
+    instagramChatUrl: instagramChatUrl(SHOP_DEFAULTS.instagramUrl),
     aboutText: null,
     logo: null,
     defaultLocale: 'ckb',
@@ -536,6 +538,7 @@ export const getShopSettings = cache(async function getShopSettings(
         publicName: text(doc.publicName) ?? fallback.publicName,
         instagramUrl,
         instagramHandle: instagramHandleFromUrl(instagramUrl),
+        instagramChatUrl: instagramChatUrl(instagramUrl),
         aboutText: text(doc.aboutText?.[locale]),
         logo: logoImage
           ? { url: logoImage.src, width: logoImage.width, height: logoImage.height }

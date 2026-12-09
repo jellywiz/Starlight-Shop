@@ -1,6 +1,8 @@
 import Link from 'next/link'
 
 import { AvailabilityBadge } from '@/components/site/AvailabilityBadge'
+import { BackToCatalogue } from '@/components/site/BackToCatalogue'
+import { BeforeYouMessage } from '@/components/site/BeforeYouMessage'
 import { CopyButton } from '@/components/site/CopyButton'
 import { DeliveryFees } from '@/components/site/DeliveryFees'
 import { EnquireLink } from '@/components/site/EnquireLink'
@@ -70,9 +72,9 @@ export function ProductView({
           </li>
           <li aria-hidden="true">/</li>
           <li>
-            <Link href={`/${locale}/products`} className="hover:underline">
+            <BackToCatalogue locale={locale} className="hover:underline">
               {dict.nav.products}
-            </Link>
+            </BackToCatalogue>
           </li>
           <li aria-hidden="true">/</li>
           <li>
@@ -126,7 +128,7 @@ export function ProductView({
           <div id="product-actions" className="flex flex-col gap-2">
             <div className="flex items-start gap-3">
               <EnquireLink
-                href={settings.instagramUrl}
+                href={settings.instagramChatUrl}
                 label={dict.product.enquire}
                 copyValue={canonical}
                 copiedLabel={dict.product.enquireCopied}
@@ -168,13 +170,19 @@ export function ProductView({
               dict={dict}
               cities={cities}
               loadFailed={citiesFailed}
-              instagramUrl={settings.instagramUrl}
+              instagramUrl={settings.instagramChatUrl}
               syncUrl={false}
               compact
             />
             {/* "Prices are in dinars; delivery is not included" belongs with the fees. */}
             <p className="mt-3 text-xs text-ink-muted">{dict.common.currencyNote}</p>
           </section>
+          <BeforeYouMessage
+            locale={locale}
+            dict={dict}
+            headingId="product-before-message"
+            className="card p-4 sm:p-5"
+          />
         </div>
       </div>
 
@@ -185,7 +193,7 @@ export function ProductView({
             <span className="truncate text-xs text-ink-soft">{product.name}</span>
           </div>
           <EnquireLink
-            href={settings.instagramUrl}
+            href={settings.instagramChatUrl}
             label={dict.product.enquire}
             copyValue={canonical}
             copiedLabel={dict.product.enquireCopied}
