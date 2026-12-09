@@ -2,7 +2,7 @@
 
 A short briefing for a developer or AI assistant picking up this repository. It says what
 the project is, where things live and what is in progress. Details live in the docs linked
-below. **Last updated: 9 December 2026** (main at `cc35483`).
+below. **Last updated: 9 December 2026** (main at `101bd80`).
 
 > **Keep this file current.** When a change lands that a newcomer would need to know about
 > (new stack piece, new env variable, a migration, an owner decision, a backlog item done
@@ -114,10 +114,11 @@ browser job that seeds a database, builds, serves and runs every Playwright jour
   (403 for visitors); visitors use the pages and `/api/catalog`, `/api/favourites`,
   `/api/delivery-cities` and `POST /api/enquiry`. Non-owner `/api` requests are capped at
   60/min per network, 50 rows and `maxDepth: 2`.
-- Security headers: HSTS and an enforced CSP on the public site; baseline CSP enforced
-  plus full CSP in report-only mode on `/admin`.
-- Product pages emit JSON-LD `Product` with an IQD `Offer` (availability, made to order)
-  and `BreadcrumbList`; bare paths (`/about`, `/products/...`) 308-redirect to `/ckb/...`.
+- Security headers: HSTS (only when deployed) and an enforced CSP on the public site;
+  baseline CSP enforced plus full CSP in report-only mode on `/admin`.
+- Product pages emit JSON-LD `Product` with an IQD `Offer` (made to order is `BackOrder`,
+  as Google rejects `MadeToOrder`) and `BreadcrumbList`; bare paths (`/about`,
+  `/products/...`) 308-redirect to `/ckb/...`.
 
 ## Work in flight (as of 9 December 2026)
 
