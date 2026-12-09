@@ -32,21 +32,24 @@ website plus a private admin panel.
 | Photos      | Supabase Storage via Payload's S3 adapter (local disk in development)                                              |
 | Hosting     | Netlify (serverless functions), code on GitHub                                                                     |
 | Tooling     | Node 22+, pnpm 10, Vitest (unit + integration), Playwright (e2e), CI on GitHub Actions                             |
-| Admin AI    | Translate and "Suggest from photos" buttons: Gemini free tier first, Claude as fallback. Never saves automatically |
+| Admin AI    | Translate (per field or whole product), "Suggest from photos" and Instagram post text: Gemini free tier first, Claude as fallback. Never saves automatically |
+| Email       | Optional "Forgot password?" emails to any admin via Gmail app password (`SMTP_USER`/`SMTP_PASS`) or Resend (`RESEND_API_KEY`) |
 
 ## Where things are
 
 ```
 src/app/(site)/[locale]/   public pages: home, products, product, about, contact, favourites, city
-src/app/(payload)/         Payload admin + REST routes, admin theme (custom.scss)
+src/app/(payload)/         Payload admin + REST routes (wrapped with /api rate limit), admin theme
 src/app/(root)/            "/" cached redirect to the default language, cache-drop route
-src/proxy.ts               request routing: "/" rewrite, ?city= rewrite, unknown paths -> 404
-src/collections/           Products, Categories, DeliveryCities (slug "cities"), Media, Users, ...
+src/proxy.ts               request routing: "/" rewrite, ?city= rewrite, bare sections -> 308, unknown -> 404
+src/collections/           Products, Categories, DeliveryCities ("cities"), Media, Users, LoginThrottle, EnquiryTaps
 src/globals/ShopSettings.ts shop name, logo, Instagram URL, intro text, default language
-src/endpoints/             custom API: /api/catalog, /api/delivery-cities, /api/favourites, AI helpers
+src/endpoints/             custom API: /api/catalog, /api/delivery-cities, /api/favourites, /api/enquiry, AI helpers
 src/hooks/                 publication rules, slugs, cache revalidation
 src/lib/catalog/           search normalisation, IQD handling, queries, ranking, publish checklist
 src/lib/ai/                Gemini and Claude clients for the admin AI buttons
+src/lib/security-headers.ts HSTS and Content Security Policy (enforced on site, report-only on /admin)
+src/lib/public-api.ts      owner-only lock on generated REST routes, page-size cap, published photo file check
 src/i18n/                  locale config, site dictionaries, admin dictionaries
 src/components/site|admin  public UI and admin customisations
 src/migrations/            committed migrations; never edit one that has been applied
@@ -74,8 +77,10 @@ browser job that seeds a database, builds, serves and runs every Playwright jour
 - **Migrations are run by hand before pushing**: `pnpm migrate:status:live`, then
   `pnpm migrate:live` (backs up first, asks for "yes"). Uses the git-ignored `.env.live`.
 - Production env variables live only in Netlify. The full list is in
-  docs/deployment.md ("Environment contract"). AI buttons need `GEMINI_API_KEY` and
-  optionally `ANTHROPIC_API_KEY`.
+  docs/deployment.md ("Environment contract"). `MEDIA_PUBLIC_BASE_URL` must be set at
+  **build** time (enforced in `next.config.ts`) so the Content Security Policy allows
+  product photos. AI buttons need `GEMINI_API_KEY` and optionally `ANTHROPIC_API_KEY`;
+  "Forgot password?" needs `SMTP_USER`/`SMTP_PASS` (or `RESEND_API_KEY`).
 - Rollback: republish an earlier deploy in Netlify. A rollback does not undo a migration,
   so migrations must stay backward compatible.
 
@@ -101,47 +106,41 @@ browser job that seeds a database, builds, serves and runs every Playwright jour
 - Light and dark themes on site and admin; photos always shown whole (never cropped) in
   4:5 frames over a blurred copy.
 - Photos are resized and can be adjusted in the browser before upload (3 MB limit).
-- The admin is restyled for phone and iPad (task-based home, simplified forms).
+- The admin is restyled for phone and iPad (task-based home with "Needs attention" and
+  anonymous "Most asked about" enquiry counts, simplified forms, whole-product translation,
+  Instagram caption helper, "Make a similar piece").
 - Login is throttled per network; sessions last 30 days.
+- Generated Payload REST routes (`/api/<collection>`, `/api/globals/*`) are owner-only
+  (403 for visitors); visitors use the pages and `/api/catalog`, `/api/favourites`,
+  `/api/delivery-cities` and `POST /api/enquiry`. Non-owner `/api` requests are capped at
+  60/min per network, 50 rows and `maxDepth: 2`.
+- Security headers: HSTS and an enforced CSP on the public site; baseline CSP enforced
+  plus full CSP in report-only mode on `/admin`.
+- Product pages emit JSON-LD `Product` with an IQD `Offer` (availability, made to order)
+  and `BreadcrumbList`; bare paths (`/about`, `/products/...`) 308-redirect to `/ckb/...`.
 
 ## Work in flight (as of 9 December 2026)
 
-These are not on `main` yet:
-
-1. **Public API lockdown (P2-12)**, [PR 1](https://github.com/jellywiz/Starlight-Shop/pull/1),
-   branch `claude/project-thread-el73nq`. Anonymous visitors get 403 on generated
-   `/api/<collection>` and `/api/globals/*` routes; the site's own `/api/catalog`,
-   `/api/favourites` and `/api/delivery-cities` keep working. Non-owners get at most 50
-   rows, `maxDepth` 2, and 60 `/api` requests a minute per network. Photos of unpublished
-   products can't be listed or downloaded. No migration.
-2. **Security headers (P2-13)**, committed but not pushed. HSTS and an enforced CSP on the
-   site, the same CSP in report-only mode on `/admin`, plus COOP and a stricter
-   Permissions-Policy. Needs `MEDIA_PUBLIC_BASE_URL` set at build time or product photos
-   are blocked.
-3. **Product price structured data and bare-path redirects (P2-5, P2-2)**, committed but
-   not pushed. Product JSON-LD gets an IQD `offers` block (availability, made to order)
-   and a breadcrumb; price 0 gets no offer. `/about`, `/products/...` and similar paths
-   without a locale redirect to `/ckb/...` (always Kurdish, not the admin's default
-   language setting).
-
-When any of these merges, move it out of this section and tick it in improvements.md.
+None — PRs #1 (`P2-12`), #2 (`CONTEXT.md`), #3 (`P2-2`, `P2-5`) and #4 (`P2-13`), along
+with the admin time-savers, password reset and enquiry-count commits, are all merged on
+`main`.
 
 ## Open backlog (docs/improvements.md)
 
-Done: P0, all of P1, all UI (U1-U15) and admin items A1-A14. Still open, besides the three
-in flight above:
+Done: P0, all of P1, P2-1 through P2-6, P2-12, P2-13, P2-15, P3-9, P3-11, P3-12, all UI
+(U1-U15) and admin items A1-A14. Still open:
 
 - **P2 visitors:** P2-7 slideshow (pause off-screen, bigger dots, cross-fade), P2-8 gallery
   zoom fixes (RTL arrow keys, trackpad pinch, swipe follow), P2-9 search suggestion
   accessibility, P2-10 removing the search chip resets the sort.
 - **P2 admin and reliability:** P2-11 hook queries should pass `req` (transactions, pool
-  of 3), P2-14 CI gaps (migration drift check, `pnpm audit`, Dependabot), P2-15 photos
-  that appear in old versions can't be deleted.
+  of 3), P2-14 CI gaps (migration drift check, `pnpm audit`, Dependabot).
 - **P3 polish:** accessibility and metadata polish, phone menu closing, theme toggle icon,
   `$&` in search text, slug query count, over-eager cache purges, cache header on
-  replaced photos, drafts count, cache-drop signature, featured-products limit.
+  replaced photos, cache-drop signature.
 - **A15:** the owner's real-iPad check (`docs/ipad-check.md`).
-- **Follow-up:** move to Payload 3.94+ after updating Node to 26.13.1 or newer.
+- **Follow-up:** enforce the full CSP on `/admin` once report-only runs clean; move to
+  Payload 3.94+ after updating Node to 26.13.1 or newer.
 
 ## Docs map
 
