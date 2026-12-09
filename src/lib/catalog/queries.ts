@@ -11,6 +11,7 @@ import {
   instagramHandleFromUrl,
   isInstagramProfileUrl,
 } from '@/lib/shop'
+import { FEATURED_ON_HOME } from '@/lib/catalog/featured'
 
 import { escapeLike, tokenize } from './normalize'
 import type { CatalogQuery } from './params'
@@ -296,7 +297,7 @@ export async function getProductsBySlugs(
   })
 }
 
-/** Up to eight explicitly featured published products for the home page. */
+/** Up to eight (FEATURED_ON_HOME) explicitly featured published products for the home page. */
 export const getFeaturedProducts = cache(async function getFeaturedProducts(
   locale: Locale,
 ): Promise<CatalogItem[]> {
@@ -306,7 +307,7 @@ export const getFeaturedProducts = cache(async function getFeaturedProducts(
       collection: 'products',
       where: { and: [PUBLISHED, { featured: { equals: true } }] },
       depth: 1,
-      limit: 8,
+      limit: FEATURED_ON_HOME,
       pagination: false,
       sort: NEWEST,
       ...CATALOG_READ_ARGS,

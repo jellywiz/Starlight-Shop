@@ -674,6 +674,245 @@ test.describe('admin journeys (A02, A05, A15, A21)', () => {
     await removeDocuments(page, 'products', `where[name.en][equals]=${encodeURIComponent(name)}`)
   })
 
+  test('whole-product translation, featured places, Instagram post text, similar piece and the waiting count', async ({
+    page,
+  }, testInfo) => {
+    await login(page)
+    const headers = { Origin: new URL(page.url()).origin }
+    const name = `Helpers ${testInfo.project.name}`
+    const byName = (n: string) => `where[name.en][equals]=${encodeURIComponent(n)}&draft=true`
+    await removeDocuments(page, 'products', byName(name))
+    const first = async (collection: string) =>
+      (await (await page.request.get(`/api/${collection}?limit=1&depth=0`, { headers })).json())
+        .docs[0].id as number
+    const created = await page.request.post('/api/products', {
+      headers,
+      data: {
+        name: { ckb: `${name} ckb`, ar: `${name} ar`, en: name },
+        description: { ckb: 'وەسف', ar: 'وصف', en: 'A pretty piece.' },
+        category: await first('categories'),
+        photos: [await first('media')],
+        priceIqd: 15000,
+        isAvailable: true,
+        featured: true,
+        _status: 'published',
+      },
+    })
+    expect(created.ok()).toBe(true)
+    const product = (await created.json()).doc as { id: number; slug: string }
+
+    // The AI services are stood in for: the test checks the admin, not Gemini or Claude.
+    const translations: { from: string; to: string[]; text: string }[] = []
+    await page.route('**/api/translate', async (route) => {
+      const body = route.request().postDataJSON() as (typeof translations)[number]
+      translations.push(body)
+      await route.fulfill({
+        json: {
+          translations: Object.fromEntries(body.to.map((l) => [l, `${body.text} (${l})`])),
+          provider: 'gemini',
+          fellBackFrom: null,
+        },
+      })
+    })
+    await page.route('**/api/caption', async (route) => {
+      const body = route.request().postDataJSON() as { languages: string[] }
+      await route.fulfill({
+        json: {
+          captions: Object.fromEntries(body.languages.map((l) => [l, `Lively ${l} ✨`])),
+          provider: 'claude',
+          fellBackFrom: 'gemini',
+        },
+      })
+    })
+
+    await page.goto(`/admin/collections/products/${product.id}`)
+    // Featured places: this piece counts as one of the eight.
+    await expect(page.getByTestId('featured-places')).toContainText(/of the 8 featured places/)
+
+    // Whole-product translation: empty the Arabic description and the English material.
+    await expect(page.getByTestId('translate-all')).toHaveCount(0)
+    await page.locator('#field-description__ar').fill('')
+    const all = page.getByTestId('translate-all')
+    await expect(all).toContainText('description')
+    await all.getByRole('button', { name: 'Translate the whole product Gemini' }).click()
+    await expect(page.locator('#field-description__ar')).toHaveValue('A pretty piece. (ar)')
+    expect(translations).toEqual([
+      { from: 'en', to: ['ar'], text: 'A pretty piece.', provider: 'gemini' },
+    ])
+    await expect(all.getByRole('status')).toContainText('Written by Gemini.')
+    await all.getByRole('button', { name: 'Undo' }).click()
+    await expect(page.locator('#field-description__ar')).toHaveValue('')
+    await page.locator('#field-description__ar').fill('وصف')
+
+    // Instagram post text: every language with its own price, then the link.
+    const caption = page.getByTestId('caption')
+    const text = caption.getByRole('textbox', { name: 'Post text for Instagram' })
+    await expect(text).toHaveValue(new RegExp(`^${name} ckb\\nوەسف\\n15,000 دینار\\n\\n`))
+    await expect(text).toHaveValue(/IQD 15,000/)
+    await expect(text).toHaveValue(new RegExp(`/ckb/products/${product.slug}$`))
+    await caption.getByRole('checkbox', { name: 'Arabic' }).click()
+    await expect(text).not.toHaveValue(/د\.ع/)
+    await caption.getByRole('button', { name: 'Write a livelier version Claude' }).click()
+    await expect(text).toHaveValue(
+      /^Lively ckb ✨\n15,000 دینار\n\nLively en ✨\nIQD 15,000\n\nhttp/,
+    )
+    await expect(caption.getByRole('status')).toContainText(
+      'Gemini did not answer, so Claude was used.',
+    )
+    await caption.getByRole('button', { name: 'Back to the plain text' }).click()
+    await expect(text).toHaveValue(new RegExp(`^${name} ckb`))
+    await caption.getByRole('button', { name: 'Copy the post text' }).click()
+    await expect(caption.getByRole('status')).toContainText(/Copied|could not be copied/)
+
+    // Similar piece: only from the saved piece; opens a private draft without photos.
+    const similar = page.getByTestId('similar')
+    await expect(similar).toContainText('Save your changes first')
+    await expect(similar.getByRole('button', { name: 'Make a similar piece' })).toBeDisabled()
+    await page.reload()
+    await similar.getByRole('button', { name: 'Make a similar piece' }).click()
+    await expect(page).not.toHaveURL(new RegExp(`/products/${product.id}$`))
+    await expect(page).toHaveURL(/\/admin\/collections\/products\/\d+$/)
+    const copyId = Number(page.url().split('/').pop())
+    expect(copyId).not.toBe(product.id)
+    await expect(page.locator('#field-name__en')).toHaveValue(name)
+    const copy = await (
+      await page.request.get(`/api/products/${copyId}?depth=0&draft=true`, { headers })
+    ).json()
+    expect(copy).toMatchObject({
+      _status: 'draft',
+      isAvailable: false,
+      featured: false,
+      priceIqd: 15000,
+    })
+    expect(copy.photos ?? []).toEqual([])
+
+    // The home counts unpublished changes to a live piece as waiting to be published.
+    const draftChange = await page.request.patch(`/api/products/${product.id}?draft=true`, {
+      headers,
+      data: { priceIqd: 16000, _status: 'draft' },
+    })
+    expect(draftChange.ok()).toBe(true)
+    const versions = await (
+      await page.request.get(
+        '/api/products/versions?where[latest][equals]=true&where[version._status][equals]=draft&limit=0&depth=0',
+        { headers },
+      )
+    ).json()
+    await page.goto('/admin')
+    await expect(page.locator('.sl-home__lead')).toContainText(
+      `${versions.totalDocs} waiting to be published`,
+    )
+
+    await removeDocuments(page, 'products', byName(name))
+  })
+
+  test('a photo removed from a piece can be deleted; enquiries show as Most asked about; reset stays off without email', async ({
+    page,
+  }, testInfo) => {
+    await login(page)
+    const headers = { Origin: new URL(page.url()).origin }
+    const name = `Asked ${testInfo.project.name}`
+    const alt = `e2e-removed-${testInfo.project.name}`
+    await removeDocuments(
+      page,
+      'products',
+      `where[name.en][equals]=${encodeURIComponent(name)}&draft=true`,
+    )
+    await removeMedia(page, alt)
+    const upload = await page.request.post('/api/media', {
+      headers,
+      multipart: {
+        file: { name: 'piece.png', mimeType: 'image/png', buffer: await samplePng() },
+        _payload: JSON.stringify({ altText: alt }),
+      },
+    })
+    expect(upload.ok()).toBe(true)
+    const photo = (await upload.json()).doc.id as number
+    const keep = (
+      await (await page.request.get('/api/media?limit=1&depth=0&sort=id', { headers })).json()
+    ).docs[0].id as number
+    const category = (
+      await (await page.request.get('/api/categories?limit=1&depth=0', { headers })).json()
+    ).docs[0].id as number
+    const created = await page.request.post('/api/products', {
+      headers,
+      data: {
+        name: { ckb: `${name} ckb`, ar: `${name} ar`, en: name },
+        description: { ckb: 'وەسف', ar: 'وصف', en: 'Description' },
+        category,
+        photos: [photo, keep],
+        priceIqd: 20000,
+        isAvailable: true,
+        _status: 'published',
+      },
+    })
+    expect(created.ok()).toBe(true)
+    const product = (await created.json()).doc as { id: number; slug: string }
+
+    // In use on the site: deleting is refused and names the piece.
+    let deleted = await page.request.delete(`/api/media/${photo}`, { headers })
+    expect(deleted.ok()).toBe(false)
+    expect(JSON.stringify(await deleted.json())).toContain(name)
+
+    // Removed from the piece (an older saved copy still has it): deleting now works.
+    const updated = await page.request.patch(`/api/products/${product.id}`, {
+      headers,
+      data: { photos: [keep], _status: 'published' },
+    })
+    expect(updated.ok()).toBe(true)
+    deleted = await page.request.delete(`/api/media/${photo}`, { headers })
+    expect(deleted.ok()).toBe(true)
+    expect((await page.request.get(`/en/products/${product.slug}`)).status()).toBe(200)
+
+    // A visitor taps "Enquire on Instagram": counted once a day per browser.
+    const visitor = await page.context().browser()!.newContext()
+    const shop = await visitor.newPage()
+    await shop.goto(`/en/products/${product.slug}`)
+    await shop.route('https://www.instagram.com/**', (route) => route.abort())
+    const counted = shop.waitForResponse((r) => r.url().endsWith('/api/enquiry'))
+    const enquire = shop.locator('#product-actions').getByTestId('enquire-link')
+    await enquire.click()
+    expect((await counted).status()).toBe(204)
+    let again = false
+    shop.on('request', (r) => {
+      if (r.url().endsWith('/api/enquiry')) again = true
+    })
+    await enquire.click()
+    await shop.waitForTimeout(500)
+    expect(again).toBe(false)
+    await visitor.close()
+    // Requests from elsewhere are ignored; nobody can read the counts.
+    expect(
+      (
+        await page.request.post('/api/enquiry', {
+          headers: { Origin: 'https://evil.example' },
+          data: { slugs: [product.slug] },
+        })
+      ).status(),
+    ).toBe(204)
+    expect((await page.request.get('/api/enquiry-taps', { headers })).status()).toBe(403)
+
+    await page.goto('/admin')
+    const asked = page.locator('.sl-most-asked')
+    await expect(asked.getByRole('heading', { name: 'Most asked about' })).toBeVisible()
+    await expect(
+      asked.getByRole('link', { name: new RegExp(`${name}[\\s\\S]*1 enquiry$`) }),
+    ).toBeVisible()
+
+    // Without email set up, "Forgot password?" stays off.
+    const forgot = await page.request.post('/api/users/forgot-password', {
+      headers,
+      data: { email: 'dev@example.com' },
+    })
+    expect(forgot.status()).toBe(403)
+
+    await removeDocuments(
+      page,
+      'products',
+      `where[name.en][equals]=${encodeURIComponent(name)}&draft=true`,
+    )
+  })
+
   test('categories are arranged with Change order instead of numbers (A11)', async ({
     page,
   }, testInfo) => {

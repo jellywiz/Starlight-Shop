@@ -127,7 +127,13 @@ async function sanitizeUpload(req: PayloadRequest): Promise<void> {
 
 type Reference = { collection: string; label: string }
 
-/** Returns every product (draft, published or version snapshot) and setting that still uses this file. */
+/**
+ * Returns every product and setting that uses this file now: a product's published
+ * content, its latest saved draft, and the shop logo. Older saved copies of a product do
+ * not block deletion (P2-15): the database drops their link to the photo on its own
+ * (`_products_v_rels` ON DELETE CASCADE), so a photo she removed from a piece can be
+ * deleted without leaving anything broken on the site.
+ */
 async function findReferences(
   req: PayloadRequest,
   mediaId: number | string,
@@ -136,32 +142,32 @@ async function findReferences(
   const refs: Reference[] = []
   const { payload } = req
 
-  const products = await payload.find({
-    collection: 'products',
-    where: { photos: { in: [mediaId] } },
-    depth: 0,
-    limit: 5,
-    pagination: false,
-    overrideAccess: true,
-    draft: true,
-  })
-  for (const doc of products.docs) {
+  const using = { photos: { in: [mediaId] } }
+  const [published, latest] = await Promise.all(
+    [false, true].map((draft) =>
+      payload.find({
+        collection: 'products',
+        where: using,
+        depth: 0,
+        limit: 5,
+        pagination: false,
+        overrideAccess: true,
+        draft,
+        select: { adminTitle: true, slug: true },
+      }),
+    ),
+  )
+  const seen = new Set<string>()
+  for (const doc of [...published.docs, ...latest.docs]) {
+    if (seen.has(String(doc.id))) {
+      continue
+    }
+    seen.add(String(doc.id))
     const label = doc.adminTitle || doc.slug || `id ${doc.id}`
     refs.push({
       collection: 'products',
       label: adminText(lang, 'media.ref.product', { name: label }),
     })
-  }
-
-  const versions = await payload.findVersions({
-    collection: 'products',
-    where: { 'version.photos': { in: [mediaId] } },
-    depth: 0,
-    limit: 1,
-    overrideAccess: true,
-  })
-  if (versions.totalDocs > 0 && refs.length === 0) {
-    refs.push({ collection: 'products', label: adminText(lang, 'media.ref.versions') })
   }
 
   const settings = await payload.findGlobal({
