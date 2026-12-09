@@ -32,6 +32,7 @@ import { payloadCkb } from '@/i18n/admin/payload-ckb'
 import { SCHEMA_NAME, withHandledConnectionFailure } from '@/lib/db'
 import { emailSettings } from '@/lib/email'
 import { databaseUri, env, payloadSecret, s3Settings, siteUrl } from '@/lib/env'
+import { lockCollectionApi, lockGlobalApi } from '@/lib/public-api'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -110,6 +111,8 @@ export default buildConfig({
           }),
         }
       : {}),
+  // The generated REST API is for the owner only; visitors use the pages and the bounded
+  // public endpoints below (P2-12, src/lib/public-api.ts, docs/decisions.md).
   collections: [
     Products,
     Categories,
@@ -119,8 +122,11 @@ export default buildConfig({
     Users,
     LoginThrottle,
     EnquiryTaps,
-  ],
-  globals: [ShopSettings],
+  ].map(lockCollectionApi),
+  globals: [ShopSettings].map(lockGlobalApi),
+  // No request, REST or server-side, populates relations deeper than two levels (the site
+  // reads at depth 0 or 1). Payload's default is 10.
+  maxDepth: 2,
   // Content translations are explicit per-language fields on one form (src/fields/translated.ts),
   // not Payload locales, so the admin has no locale switcher (docs/decisions.md).
   // The admin interface is in English, Arabic or Sorani Kurdish, chosen in the menu or on the
