@@ -142,6 +142,7 @@ export function ProductView({
                 label={dict.product.enquire}
                 copyValue={canonical}
                 copiedLabel={dict.product.enquireCopied}
+                countSlugs={[product.slug]}
                 opensInNewTab={dict.common.opensInNewTab}
                 className="btn-instagram px-6 py-3 text-base"
                 toastPlacement="below"
@@ -200,6 +201,7 @@ export function ProductView({
             label={dict.product.enquire}
             copyValue={canonical}
             copiedLabel={dict.product.enquireCopied}
+            countSlugs={[product.slug]}
             opensInNewTab={dict.common.opensInNewTab}
             className="btn-instagram shrink-0 px-5 py-2.5 text-sm"
           />

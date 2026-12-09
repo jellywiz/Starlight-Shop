@@ -68,6 +68,19 @@ in its draft). Edits saved as a draft but not yet published stay private.
 (with what each still needs), published products with unpublished changes, pieces shown as
 Unavailable (with an Available switch beside each) and the latest edits.
 
+**Time-savers on the product form.**
+
+- **Translate the whole product** (top of Basic details) fills every empty language at
+  once. Read the result before publishing; **Undo** puts everything back.
+- **Share and copy** (bottom): pick the languages, tap **Copy the post text** and paste
+  it into Instagram. **Write a livelier version** asks Gemini or Claude for warmer wording
+  with emojis and hashtags; the price and link are always added exactly. You can edit
+  the text in the box before copying; it is not saved.
+- **Make a similar piece** (bottom, on a saved product) opens a new private draft with
+  the same category, price, wording and details. Change the name, add its photos,
+  publish.
+- Under **Featured** you see how many of the home page's 8 featured places are used.
+
 **Adjust a photo before uploading.** After choosing a photo (in Photos or from a
 product's **Create New**), tap **Adjust photo**. Try **Auto-improve** first, then
 **Brighter**, **Warmer (gold)** or **Cooler (silver)** as needed; pick **Square** or
@@ -223,8 +236,10 @@ Object identifiers are preserved, so restored records reconnect to their files.
 
 ## Password recovery
 
-Email delivery is not configured, so "Forgot password" is hidden and disabled. The
-maintainer resets a password with database access:
+Once email is set up (`SMTP_USER` and `SMTP_PASS`, docs/deployment.md "Forgot password
+emails"), any admin taps **Forgot password?** on the sign-in page and gets a link by
+email. Without it, or if
+the email does not arrive, the maintainer resets a password with database access:
 
 ```bash
 OWNER_EMAIL=owner@example.com pnpm owner:reset-password:live

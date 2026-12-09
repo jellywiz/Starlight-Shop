@@ -446,6 +446,12 @@ body {
     grid-row: 3;
   }
 
+  /* Sharing and "similar piece" under both columns. */
+  .document-fields__fields > .sl-form-share {
+    grid-column: 1 / -1;
+    margin-block: 0 calc(var(--base) * 1);
+  }
+
   /* Half the width is too narrow for three names side by side: one per line, like the
      descriptions below them. */
   .sl-form-basic .row__fields {
@@ -1785,11 +1791,7 @@ html[data-theme='dark'] .sl-attention__clear {
   color: var(--sl-heading);
 }
 
-/* Password reset by email is not available (spec section 12): hide the link. */
-.login__form > a[href$='/forgot'],
-.login__form > a[href*='/forgot?'] {
-  display: none;
-}
+/* "Forgot password?" is hidden while no email is set up: ResetLinkVisibility.tsx. */
 
 .login .form-submit .btn {
   width: 100%;
@@ -1983,6 +1985,81 @@ html[data-theme='dark'] .sl-attention__clear {
 
 .sl-photo-prep--warning {
   border-color: color-mix(in srgb, var(--theme-warning-500) 50%, transparent);
+}
+
+/* "Translate the whole product", featured places, Instagram post text, similar piece. */
+.sl-translate-all {
+  margin-block: 0 calc(var(--base) * 1);
+  padding: calc(var(--base) * 0.7) calc(var(--base) * 0.8);
+  border-radius: var(--style-radius-m);
+  border: 1px dashed var(--sl-line);
+}
+
+.sl-translate-all__lead,
+.sl-caption__note {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  color: var(--sl-text-soft);
+}
+
+.sl-featured-places {
+  margin: calc(var(--base) * 0.4) 0 calc(var(--base) * 0.8);
+  font-size: 0.875rem;
+  color: var(--sl-text-soft);
+}
+
+.sl-featured-places--warn,
+.sl-home__warning {
+  color: var(--theme-warning-700, #8a5a00);
+  font-weight: 600;
+}
+
+.sl-home__warning {
+  margin: calc(var(--base) * 1) 0 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--style-radius-m);
+  background: color-mix(in srgb, #f2b630 16%, transparent);
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
+}
+
+.sl-caption,
+.sl-similar {
+  display: grid;
+  gap: 0.6rem;
+  margin-block-end: calc(var(--base) * 1);
+}
+
+.sl-caption__languages,
+.sl-caption__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sl-caption__text {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: var(--style-radius-m);
+  background: var(--theme-input-bg, var(--theme-elevation-0));
+  color: var(--theme-text);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  unicode-bidi: plaintext;
+  text-align: start;
+  resize: vertical;
+}
+
+.sl-similar {
+  justify-items: start;
+  padding-block-start: calc(var(--base) * 0.6);
+  border-block-start: 1px solid var(--sl-line);
 }
 
 /* "Adjust photo" under the chosen photo: big preview, finger-sized chips, plain sliders. */
