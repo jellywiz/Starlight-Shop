@@ -168,7 +168,16 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
       `Media.ts:130,144,155`. These run outside the save's transaction, use extra connections
       (the pool is 3), and races give raw database errors. Pass `req` everywhere and map
       unique-violation errors to friendly messages. **Effort: S**
-- [ ] **P2-12 The generated REST API is wide open.** There's no `maxDepth`, `?limit=0` returns
+- [x] **P2-12 The generated REST API is wide open.** _Done 2026-12-09:_ every
+      `/api/<collection>` and `/api/globals/<slug>` read now refuses anyone but the owner
+      (403); the site's own server-side reads and `/api/catalog`, `/api/favourites` and
+      `/api/delivery-cities` are unchanged (`src/lib/public-api.ts`, applied to every
+      collection in `payload.config.ts`, so new collections are covered too). Photo files
+      at `/api/media/file/…` (disk storage only) are served only for published products and
+      the logo. `maxDepth: 2`; non-owner REST reads are capped at 50 rows with no `limit=0`.
+      Everything under `/api` that isn't the owner or a catalogue endpoint is limited to 60
+      requests a minute per network (`src/lib/rest-throttle.ts`, 429). No migration.
+      Original finding: There's no `maxDepth`, `?limit=0` returns
       everything, and there's no throttle on `/api/<collection>`; `/api/media` lists photos of
       unpublished products (`Media.ts:179`). Set `maxDepth: 2` and a default limit, and deny
       anonymous REST reads except the two public endpoints. **Effort: S**
