@@ -44,7 +44,7 @@ describe('product structured data (P2-5)', () => {
       details: { material: null, colour: null, size: null, madeToOrder: true },
     })
     expect(productJsonLd(madeToOrder, 'en').offers?.availability).toBe(
-      'https://schema.org/MadeToOrder',
+      'https://schema.org/BackOrder',
     )
   })
 

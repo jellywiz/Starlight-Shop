@@ -141,7 +141,7 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
       `IQD`, availability and a `BreadcrumbList` so Google shows the price (needs owner
       sign-off; the spec said no offers). **Effort: S**
       _Done 2026-12-09 (owner asked for it):_ `src/lib/site/structured-data.ts`. The offer has
-      the price in IQD, `InStock` / `OutOfStock` / `MadeToOrder` and `NewCondition`; no offer when
+      the price in IQD, `InStock` / `OutOfStock` / `BackOrder` (made to order; Google rejects `MadeToOrder`) and `NewCondition`; no offer when
       the price is 0. A `BreadcrumbList` matches the visible breadcrumb plus the product.
 - [x] **P2-6 Wrong images are loaded first.** - Home grid gives 2 below-the-fold cards `fetchpriority=high` (`(home)/page.tsx:195`). - The hidden zoom-dialog photo loads eagerly at high priority on every product page
       (`ProductGallery.tsx:434-439`).
