@@ -36,6 +36,22 @@ export function originOf(url: string | undefined): string | null {
   }
 }
 
+/**
+ * Hosted builds must know the storage origin, or the enforced img-src would block every
+ * product photo. Throws (failing the build) instead of deploying such a policy.
+ */
+export function requireMediaOrigin(mediaBaseUrl: string | undefined): string {
+  const origin = originOf(mediaBaseUrl)
+  if (!origin) {
+    throw new Error(
+      'MEDIA_PUBLIC_BASE_URL is missing or not a valid URL at build time; the Content ' +
+        'Security Policy needs its origin so product photos can load. Make sure it is set ' +
+        'for Builds (not only Functions) on Netlify.',
+    )
+  }
+  return origin
+}
+
 /** Directives that are safe to enforce everywhere, the admin included. */
 const BASELINE = ["frame-ancestors 'self'", "object-src 'none'", "base-uri 'self'"]
 
@@ -63,12 +79,16 @@ export function securityHeaders(options: SecurityHeaderOptions = {}) {
   const csp = contentSecurityPolicy(options)
   const common: Header[] = [
     // One year on this host only: subdomains of a custom domain may not all be on HTTPS.
-    { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
+    // Only when deployed, so a local run behind a self-signed HTTPS proxy never pins it.
+    ...(options.https ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000' }] : []),
     { key: 'X-Content-Type-Options', value: 'nosniff' },
     { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
     { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
     // Photo uploads use a plain file picker, which needs no camera permission.
-    { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()' },
+    {
+      key: 'Permissions-Policy',
+      value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+    },
     { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
   ]
   return {
