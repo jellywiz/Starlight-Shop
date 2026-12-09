@@ -72,6 +72,12 @@ docs/                        setup, deployment, operations, acceptance, decision
 
 ## Documentation
 
+**New to the project (person or AI)? Start with [docs/CONTEXT.md](docs/CONTEXT.md)**, a short
+handoff briefing: what the shop is, stack, how to run and deploy, key decisions, work in
+flight and the open backlog. Update it in the same commit whenever a significant change
+lands.
+
+- [docs/CONTEXT.md](docs/CONTEXT.md) — handoff briefing for a new developer or AI assistant (keep it current)
 - [docs/setup-mac.md](docs/setup-mac.md) — developer setup from a clean Mac
 - [docs/deployment.md](docs/deployment.md) — GitHub, Supabase and Netlify setup, environment contract, release steps
 - [docs/operations.md](docs/operations.md) — owner daily guide (products, categories, city fees, Instagram), backups and restore, password recovery, quotas
