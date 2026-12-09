@@ -74,6 +74,7 @@ export interface Config {
     redirects: Redirect;
     users: User;
     'login-throttle': LoginThrottle;
+    'enquiry-taps': EnquiryTap;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -88,6 +89,7 @@ export interface Config {
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'login-throttle': LoginThrottleSelect<false> | LoginThrottleSelect<true>;
+    'enquiry-taps': EnquiryTapsSelect<false> | EnquiryTapsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -386,6 +388,19 @@ export interface LoginThrottle {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enquiry-taps".
+ */
+export interface EnquiryTap {
+  id: number;
+  key: string;
+  product?: (number | null) | Product;
+  day: string;
+  count: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -676,6 +691,18 @@ export interface LoginThrottleSelect<T extends boolean = true> {
   key?: T;
   attempts?: T;
   windowStart?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enquiry-taps_select".
+ */
+export interface EnquiryTapsSelect<T extends boolean = true> {
+  key?: T;
+  product?: T;
+  day?: T;
+  count?: T;
   updatedAt?: T;
   createdAt?: T;
 }

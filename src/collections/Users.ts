@@ -4,6 +4,8 @@ import { Forbidden, APIError } from 'payload'
 import { isOwnerUser, ownerOnly } from '@/access'
 import { adminLabel, adminText, requestLanguage } from '@/i18n/admin'
 import { SIMPLE_DOCUMENT_VIEW } from '@/lib/admin'
+import { passwordResetEnabled, RESET_LINK_HOURS, RESET_SUBJECT, resetEmailHtml } from '@/lib/email'
+import { siteUrl } from '@/lib/env'
 import { blockedMessage, clearLoginAttempts, registerLoginAttempt } from '@/lib/login-throttle'
 
 /**
@@ -11,8 +13,10 @@ import { blockedMessage, clearLoginAttempts, registerLoginAttempt } from '@/lib/
  *
  * - No public registration: Payload's "create first user" flow is blocked unless the
  *   request carries the `allowFirstUser` context set by scripts/create-owner.ts.
- * - Password reset by email is hidden and disabled until an email transport exists;
- *   recovery is the maintainer script (docs/operations.md).
+ * - "Forgot password?" works only when email is set up (RESEND_API_KEY, src/lib/email.ts);
+ *   otherwise it is hidden and refused, and recovery is the maintainer script
+ *   (docs/operations.md). A reset request counts as a sign-in attempt for the network
+ *   throttle below, so nobody can flood her inbox.
  * - Sign-in throttling is per network: 10 attempts per 15 minutes from one IP address
  *   (src/lib/login-throttle.ts), so a stranger who knows the owner's email can no longer
  *   lock her out. Payload's per-account lockout stays only as a high backstop against a
@@ -28,6 +32,12 @@ export const Users: CollectionConfig = {
     // 30 days (owner decision 2026-11-19): the owner works from her own iPad and should not
     // have to sign in every day. Sign-in attempts are throttled per network (above).
     tokenExpiration: 30 * 24 * 60 * 60,
+    forgotPassword: {
+      expiration: RESET_LINK_HOURS * 60 * 60 * 1000,
+      generateEmailSubject: () => RESET_SUBJECT,
+      generateEmailHTML: (args) =>
+        resetEmailHtml(`${siteUrl()}/admin/reset/${encodeURIComponent(args?.token ?? '')}`),
+    },
     cookies: {
       sameSite: 'Lax',
       secure: process.env.NODE_ENV === 'production',
@@ -51,7 +61,7 @@ export const Users: CollectionConfig = {
   hooks: {
     beforeOperation: [
       async ({ operation, req }) => {
-        if (operation === 'login') {
+        if (operation === 'login' || (operation === 'forgotPassword' && passwordResetEnabled())) {
           const retryAfterMs = await registerLoginAttempt(req)
           if (retryAfterMs !== null) {
             throw new APIError(
@@ -68,7 +78,7 @@ export const Users: CollectionConfig = {
         }
         if (
           (operation === 'forgotPassword' || operation === 'resetPassword') &&
-          process.env.ENABLE_PASSWORD_RESET !== 'true'
+          !passwordResetEnabled()
         ) {
           throw new APIError(
             adminText(requestLanguage(req), 'users.error.reset'),

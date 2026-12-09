@@ -10,6 +10,7 @@ import { SIMPLE_DOCUMENT_VIEW } from '@/lib/admin'
 import { MAX_IQD, isValidIqd } from '@/lib/catalog/dinar'
 import { validateSlug } from '@/lib/slug'
 import { productQuickSwitchEndpoint } from '@/endpoints/productQuickSwitch'
+import { productSimilarEndpoint } from '@/endpoints/productSimilar'
 
 /**
  * Internal (derived) fields are readable by the owner and by the server-side catalog
@@ -57,8 +58,9 @@ export const Products: CollectionConfig = {
     maxPerDoc: 10,
   },
   defaultSort: '-updatedAt',
-  // One-tap Available / Featured from the list (A9, src/endpoints/productQuickSwitch.ts).
-  endpoints: [productQuickSwitchEndpoint],
+  // One-tap Available / Featured from the list (A9, src/endpoints/productQuickSwitch.ts),
+  // and "Make a similar piece" (src/endpoints/productSimilar.ts).
+  endpoints: [productQuickSwitchEndpoint, productSimilarEndpoint],
   hooks: {
     beforeValidate: [productBeforeValidate],
     beforeChange: [productBeforeChange],
@@ -83,6 +85,15 @@ export const Products: CollectionConfig = {
       label: adminLabel('products.section.basic'),
       admin: { initCollapsed: false, className: 'sl-form-basic' },
       fields: [
+        {
+          // Fills every empty language of the whole product at once (no data).
+          name: 'translateAll',
+          type: 'ui',
+          admin: {
+            components: { Field: '@/components/admin/TranslateAll#TranslateAll' },
+            disableListColumn: true,
+          },
+        },
         translatedField({
           name: 'name',
           label: adminLabel('common.name'),
@@ -221,6 +232,39 @@ export const Products: CollectionConfig = {
           admin: {
             description: adminLabel('products.featured.help'),
             components: { Cell: '@/components/admin/QuickSwitchCell#FeaturedSwitchCell' },
+          },
+        },
+        {
+          // How many of the home page's featured places are used (P3-11; no data).
+          name: 'featuredPlaces',
+          type: 'ui',
+          admin: {
+            components: { Field: '@/components/admin/FeaturedPlaces#FeaturedPlaces' },
+            disableListColumn: true,
+          },
+        },
+      ],
+    },
+    {
+      // Post text for Instagram and "Make a similar piece" (no data).
+      type: 'collapsible',
+      label: adminLabel('products.section.share'),
+      admin: { initCollapsed: false, className: 'sl-form-share' },
+      fields: [
+        {
+          name: 'instagramCaption',
+          type: 'ui',
+          admin: {
+            components: { Field: '@/components/admin/InstagramCaption#InstagramCaption' },
+            disableListColumn: true,
+          },
+        },
+        {
+          name: 'similarPiece',
+          type: 'ui',
+          admin: {
+            components: { Field: '@/components/admin/SimilarPiece#SimilarPiece' },
+            disableListColumn: true,
           },
         },
       ],

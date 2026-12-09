@@ -1,6 +1,8 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
+import { resendAdapter } from '@payloadcms/email-resend'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { uniqueIndex } from '@payloadcms/db-postgres/drizzle/pg-core'
 import { s3Storage } from '@payloadcms/storage-s3'
@@ -20,11 +22,15 @@ import { Users } from '@/collections/Users'
 import { catalogEndpoint } from '@/endpoints/catalog'
 import { deliveryCitiesEndpoint } from '@/endpoints/deliveryCities'
 import { favouritesEndpoint } from '@/endpoints/favourites'
+import { EnquiryTaps } from '@/collections/EnquiryTaps'
+import { captionEndpoint } from '@/endpoints/caption'
+import { enquiryEndpoint } from '@/endpoints/enquiry'
 import { suggestProductEndpoint } from '@/endpoints/suggestProduct'
 import { translateEndpoint } from '@/endpoints/translate'
 import { ShopSettings } from '@/globals/ShopSettings'
 import { payloadCkb } from '@/i18n/admin/payload-ckb'
 import { SCHEMA_NAME, withHandledConnectionFailure } from '@/lib/db'
+import { emailSettings } from '@/lib/email'
 import { databaseUri, env, payloadSecret, s3Settings, siteUrl } from '@/lib/env'
 import { lockCollectionApi, lockGlobalApi } from '@/lib/public-api'
 
@@ -33,6 +39,7 @@ const dirname = path.dirname(filename)
 
 const s3 = s3Settings()
 const origin = siteUrl()
+const mail = emailSettings()
 
 export default buildConfig({
   serverURL: origin,
@@ -67,16 +74,55 @@ export default buildConfig({
         dashboard: { Component: '@/components/admin/Home#Home' },
       },
       afterNavLinks: ['@/components/admin/NavExtras#NavExtras'],
+      // Hides "Forgot password?" while email is not set up (src/lib/email.ts).
+      beforeLogin: ['@/components/admin/ResetLinkVisibility#ResetLinkVisibility'],
     },
     dateFormat: 'yyyy-MM-dd HH:mm',
     // No third-party requests from the admin (Gravatar would leak the owner's email hash).
     avatar: 'default',
   },
+  // "Forgot password?" emails only (src/lib/email.ts): Gmail (or other SMTP) or Resend;
+  // none until one is set on the host.
+  ...(mail?.kind === 'smtp'
+    ? {
+        email: nodemailerAdapter({
+          defaultFromAddress: mail.fromAddress,
+          defaultFromName: mail.fromName,
+          // No connection at start-up (every cold start would pay for it); a wrong
+          // password shows when an email is sent, in the log and to the person asking.
+          skipVerify: true,
+          transportOptions: {
+            host: mail.host,
+            port: mail.port,
+            secure: mail.port === 465,
+            auth: { user: mail.user, pass: mail.pass },
+            connectionTimeout: 10_000,
+            greetingTimeout: 10_000,
+            socketTimeout: 20_000,
+          },
+        }),
+      }
+    : mail?.kind === 'resend'
+      ? {
+          email: resendAdapter({
+            apiKey: mail.apiKey,
+            defaultFromAddress: mail.fromAddress,
+            defaultFromName: mail.fromName,
+          }),
+        }
+      : {}),
   // The generated REST API is for the owner only; visitors use the pages and the bounded
   // public endpoints below (P2-12, src/lib/public-api.ts, docs/decisions.md).
-  collections: [Products, Categories, DeliveryCities, Media, Redirects, Users, LoginThrottle].map(
-    lockCollectionApi,
-  ),
+  collections: [
+    Products,
+    Categories,
+    DeliveryCities,
+    Media,
+    Redirects,
+    Users,
+    LoginThrottle,
+    EnquiryTaps,
+  ].map(lockCollectionApi),
   globals: [ShopSettings].map(lockGlobalApi),
   // No request, REST or server-side, populates relations deeper than two levels (the site
   // reads at depth 0 or 1). Payload's default is 10.
@@ -97,6 +143,8 @@ export default buildConfig({
     favouritesEndpoint,
     translateEndpoint,
     suggestProductEndpoint,
+    captionEndpoint,
+    enquiryEndpoint,
   ],
   graphQL: {
     disable: true,

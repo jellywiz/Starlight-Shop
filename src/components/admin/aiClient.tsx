@@ -1,5 +1,6 @@
 'use client'
 
+import { useConfig } from '@payloadcms/ui'
 import React from 'react'
 
 import type { AdminKey } from '@/i18n/admin'
@@ -10,8 +11,11 @@ export { AI_PROVIDERS, PROVIDER_NAME, type AiProvider }
 /** What the AI endpoints answer when something goes wrong. */
 export type AiFailure = { error?: string; detail?: string }
 
-/** The message key for a failure; `prefix` is "translate" or "suggest". */
-export function aiErrorKey(prefix: 'translate' | 'suggest', error: string | undefined): AdminKey {
+/** The message key for a failure; `prefix` names the button's messages. */
+export function aiErrorKey(
+  prefix: 'translate' | 'suggest' | 'caption',
+  error: string | undefined,
+): AdminKey {
   switch (error) {
     case 'NOT_CONFIGURED':
       return `${prefix}.error.notConfigured`
@@ -45,4 +49,15 @@ export function answeredBy(
   return fellBackFrom
     ? t('ai.fellBack', { tried: PROVIDER_NAME[fellBackFrom], used: PROVIDER_NAME[provider] })
     : t('ai.by', { provider: PROVIDER_NAME[provider] })
+}
+
+/** The REST address the admin's own buttons call (`${serverURL}${api}/…`). */
+export function useApiBase(): { serverURL: string; api: string } {
+  const {
+    config: {
+      routes: { api },
+      serverURL,
+    },
+  } = useConfig()
+  return { serverURL, api }
 }

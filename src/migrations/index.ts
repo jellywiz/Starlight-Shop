@@ -1,11 +1,12 @@
-import * as migration_20260915_194057_initial from './20260915_194057_initial'
-import * as migration_20260916_102258_media_description_shared from './20260916_102258_media_description_shared'
-import * as migration_20260916_113912_translations_on_one_form from './20260916_113912_translations_on_one_form'
-import * as migration_20260916_195225_generated_addresses from './20260916_195225_generated_addresses'
-import * as migration_20261004_130717_blur_previews from './20261004_130717_blur_previews'
-import * as migration_20261119_053647_payload_3_93 from './20261119_053647_payload_3_93'
-import * as migration_20261119_063610_login_throttle from './20261119_063610_login_throttle'
-import * as migration_20261202_113532_product_details from './20261202_113532_product_details'
+import * as migration_20260915_194057_initial from './20260915_194057_initial';
+import * as migration_20260916_102258_media_description_shared from './20260916_102258_media_description_shared';
+import * as migration_20260916_113912_translations_on_one_form from './20260916_113912_translations_on_one_form';
+import * as migration_20260916_195225_generated_addresses from './20260916_195225_generated_addresses';
+import * as migration_20261004_130717_blur_previews from './20261004_130717_blur_previews';
+import * as migration_20261119_053647_payload_3_93 from './20261119_053647_payload_3_93';
+import * as migration_20261119_063610_login_throttle from './20261119_063610_login_throttle';
+import * as migration_20261202_113532_product_details from './20261202_113532_product_details';
+import * as migration_20261207_115900_enquiry_taps from './20261207_115900_enquiry_taps';
 
 export const migrations = [
   {
@@ -48,4 +49,9 @@ export const migrations = [
     down: migration_20261202_113532_product_details.down,
     name: '20261202_113532_product_details',
   },
-]
+  {
+    up: migration_20261207_115900_enquiry_taps.up,
+    down: migration_20261207_115900_enquiry_taps.down,
+    name: '20261207_115900_enquiry_taps'
+  },
+];
