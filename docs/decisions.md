@@ -228,8 +228,8 @@ schema; the old `dler` schema, if present in a local database, is simply left un
   for the then-live build and dropped by the next one.)
 - **Delivery cities** are the Payload collection `cities` (labelled "Delivery cities") so
   that the public fixed-projection endpoint can live at `GET /api/delivery-cities` without
-  colliding with Payload's generated `/api/<collection>` routes. Public reads (generated or
-  custom) are active-only. Duplicate normalized names are rejected per language by a hook
+  colliding with Payload's generated `/api/<collection>` routes (owner only since P2-12).
+  Public reads are active-only. Duplicate normalized names are rejected per language by a hook
   and by a database unique index on the localized table.
 - **Slugs** are derived once from the English name (numeric suffix on collision, since
   names need not be unique) and never change automatically; a first save in Sorani or
@@ -261,6 +261,13 @@ schema; the old `dler` schema, if present in a local database, is simply left un
   runs `revalidateAfterChange`/`revalidateAfterDelete` so city or fee edits in the admin
   immediately invalidate cached product pages, and a city-query outage triggers
   `dropFromCacheAfterResponse` so a failed city lookup is never cached.
+- **Prices in search results** (2026-12-09). The owner asked for Google to show prices, so
+  the product page's structured data now includes an `Offer` (price in IQD, availability,
+  new condition) and a `BreadcrumbList`, replacing spec section 15's "no offers". Still no
+  brand, SKU, ratings, shipping or return details: only what the page shows.
+- **Addresses without a language** (2026-12-09). `/about`, `/contact`, `/favourites`,
+  `/products` and `/products/<slug>` redirect (308, query kept) to the `ckb` version
+  instead of showing 404. Any other first segment still gets the translated 404.
 
 ## Visual design (agreed with the owner)
 
@@ -499,6 +506,16 @@ Netlify, and both are now handled:
   warning; on Netlify (`REQUIRE_S3_STORAGE=true`) the build fails instead.
 - `/api/catalog` and `/api/delivery-cities` share a best-effort in-memory throttle; the
   free hosting plan has no platform rate limiting.
+- **Public data API** (2026-12-09, P2-12). Payload's generated REST API (`/api/<collection>`,
+  `/api/globals/<slug>`) is for the owner's admin only: any other HTTP read gets 403.
+  Visitors' data comes from the pages and the three bounded endpoints (`/api/catalog`,
+  `/api/favourites`, `/api/delivery-cities`). The rule tells requests apart by Payload's
+  `req.payloadAPI` (`'REST'` over HTTP, `'local'` for the site's server-side reads), so the
+  site's published/active rules are untouched. Photo files through Payload's own file
+  route are served only for published products and the logo (production serves photos
+  from the bucket). `maxDepth` is 2. Everything else under `/api` that isn't the owner is
+  limited to 60 requests a minute per network, in memory per server instance like the
+  catalogue's 120.
 - **The owner stays signed in for 30 days** (2026-11-19, owner decision). The admin session
   was 8 hours, so on her iPad she signed in almost every day. With sign-in attempts limited
   per network, 30 days on her own device is the better balance. Signing out ends it at once.

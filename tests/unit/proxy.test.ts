@@ -29,6 +29,23 @@ describe('proxy', () => {
     expect(rewriteOf('/en/products?city=3')).toBeNull()
   })
 
+  it('sends site sections without a language to the default language, keeping the query', () => {
+    for (const [path, target] of [
+      ['/about', '/ckb/about'],
+      ['/contact', '/ckb/contact'],
+      ['/favourites', '/ckb/favourites'],
+      ['/products', '/ckb/products'],
+      ['/products?category=rings&sort=new', '/ckb/products?category=rings&sort=new'],
+      ['/products/silver-ring', '/ckb/products/silver-ring'],
+    ]) {
+      const response = proxy(request(path))
+      expect(response.status, path).toBe(308)
+      expect(response.headers.get('location'), path).toBe(`https://starlight.example${target}`)
+    }
+    // Look-alikes are not sections.
+    expect(rewriteOf('/aboutus')).toBe('https://starlight.example/ckb/~/aboutus')
+  })
+
   it('sends anything else to the default language catch-all, which answers 404', () => {
     expect(rewriteOf('/fr')).toBe('https://starlight.example/ckb/~/fr')
     expect(rewriteOf('/fr/products?x=1')).toBe('https://starlight.example/ckb/~/fr/products')

@@ -17,20 +17,8 @@ import { photoTransitionName } from '@/lib/site/transitions'
 import { catalogPath } from '@/lib/catalog/params'
 import type { CatalogItem, DeliveryCity, ProductDetail } from '@/lib/catalog/types'
 import { jsonLdScript } from '@/lib/site/metadata'
+import { productBreadcrumbJsonLd, productJsonLd } from '@/lib/site/structured-data'
 import type { PublicShopSettings } from '@/lib/shop'
-
-/** Truthful Product structured data: no brand, SKU, model, offers or ratings (spec section 15). */
-function productJsonLd(product: ProductDetail, locale: Locale) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: product.name,
-    category: product.category.name,
-    image: product.photos.map((p) => p.src),
-    description: product.description,
-    url: canonicalProductUrl(locale, product.slug),
-  }
-}
 
 /**
  * The product page body (spec section 2), shared by the public page and the owner's
@@ -246,10 +234,18 @@ export function ProductView({
       ) : null}
 
       {!preview ? (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: jsonLdScript(productJsonLd(product, locale)) }}
-        />
+        <>
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: jsonLdScript(productJsonLd(product, locale)) }}
+          />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: jsonLdScript(productBreadcrumbJsonLd(product, locale, dict)),
+            }}
+          />
+        </>
       ) : null}
     </article>
   )

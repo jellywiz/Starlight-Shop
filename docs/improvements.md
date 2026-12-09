@@ -126,7 +126,8 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
 - [x] **P2-1 Language switcher hidden on phones/iPad.** _Done 2026-11-19 as U10._ `SiteHeader.tsx:86-103`: Arabic and English
       visitors land on Kurdish with no visible switch. Show a compact language button in the
       mobile header. **Effort: S**
-- [ ] **P2-2 Bare paths 404.** `src/proxy.ts:15-18`: `/about`, `/products/x` without a locale show 404. Redirect known routes to `/{default}/…` with a 308. **Effort: S**
+- [x] **P2-2 Bare paths 404.** `src/proxy.ts:15-18`: `/about`, `/products/x` without a locale show 404. Redirect known routes to `/{default}/…` with a 308. **Effort: S**
+      _Done 2026-12-09:_ `/about`, `/contact`, `/favourites`, `/products` and `/products/…` get a 308 to `/ckb/…` with the query kept (`src/proxy.ts`). It uses the built-in default (`ckb`), not the admin's Default language setting, because the proxy has no database; `/` still follows the setting.
 - [x] **P2-3 `/` waits on the database just to redirect.** `src/app/(root)/page.tsx:5-10`
       (`force-dynamic`). This is the Instagram-bio entry URL. Redirect in the proxy or cache
       the default locale. **Effort: S–M**
@@ -136,9 +137,12 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
       `ProductView` embeds `DeliveryFees` (`syncUrl={false}`, `compact`) in a separate card
       beneath `#product-actions`; cities load in `Promise.all` on the product page and preview
       route, and `DeliveryCities` runs `revalidateAfterChange`/`revalidateAfterDelete`._
-- [ ] **P2-5 Product JSON-LD has no `offers`/breadcrumb.** `ProductView.tsx:19-30`. Add price,
+- [x] **P2-5 Product JSON-LD has no `offers`/breadcrumb.** `ProductView.tsx:19-30`. Add price,
       `IQD`, availability and a `BreadcrumbList` so Google shows the price (needs owner
       sign-off; the spec said no offers). **Effort: S**
+      _Done 2026-12-09 (owner asked for it):_ `src/lib/site/structured-data.ts`. The offer has
+      the price in IQD, `InStock` / `OutOfStock` / `MadeToOrder` and `NewCondition`; no offer when
+      the price is 0. A `BreadcrumbList` matches the visible breadcrumb plus the product.
 - [x] **P2-6 Wrong images are loaded first.** - Home grid gives 2 below-the-fold cards `fetchpriority=high` (`(home)/page.tsx:195`). - The hidden zoom-dialog photo loads eagerly at high priority on every product page
       (`ProductGallery.tsx:434-439`).
       _Done 2026-12-02 (F4):_ no eager card on the home page; the closed dialog's photo loads when opened.
@@ -168,16 +172,26 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
       `Media.ts:130,144,155`. These run outside the save's transaction, use extra connections
       (the pool is 3), and races give raw database errors. Pass `req` everywhere and map
       unique-violation errors to friendly messages. **Effort: S**
-- [ ] **P2-12 The generated REST API is wide open.** There's no `maxDepth`, `?limit=0` returns
+- [x] **P2-12 The generated REST API is wide open.** _Done 2026-12-09:_ every
+      `/api/<collection>` and `/api/globals/<slug>` read now refuses anyone but the owner
+      (403); the site's own server-side reads and `/api/catalog`, `/api/favourites` and
+      `/api/delivery-cities` are unchanged (`src/lib/public-api.ts`, applied to every
+      collection in `payload.config.ts`, so new collections are covered too). Photo files
+      at `/api/media/file/…` (disk storage only) are served only for published products and
+      the logo. `maxDepth: 2`; non-owner REST reads are capped at 50 rows with no `limit=0`.
+      Everything under `/api` that isn't the owner or a catalogue endpoint is limited to 60
+      requests a minute per network (`src/lib/rest-throttle.ts`, 429). No migration.
+      Original finding: There's no `maxDepth`, `?limit=0` returns
       everything, and there's no throttle on `/api/<collection>`; `/api/media` lists photos of
       unpublished products (`Media.ts:179`). Set `maxDepth: 2` and a default limit, and deny
       anonymous REST reads except the two public endpoints. **Effort: S**
-- [x] **P2-13 Security headers.** _Done 2026-12-09:_ HSTS (one year, this host only, when
-      deployed) and a Content Security Policy from `src/lib/security-headers.ts`: enforced on
-      the site, report-only on `/admin` (only `frame-ancestors`, `object-src` and `base-uri`
-      are enforced there). The storage origin from `MEDIA_PUBLIC_BASE_URL` goes in `img-src`;
-      hosted builds fail if it is missing or invalid. Next step: enforce the full policy on
-      `/admin` once the browser console shows no `[Report Only]` warnings. **Effort: M**
+- [x] **P2-13 Security headers.** _Done 2026-12-09:_ HSTS (one year, this host only) and a
+      Content Security Policy from `src/lib/security-headers.ts`: enforced on the site,
+      report-only on `/admin` (only `frame-ancestors`, `object-src` and `base-uri` are
+      enforced there). The storage origin from `MEDIA_PUBLIC_BASE_URL` goes in `img-src`, so
+      it must be set at build time (it already is on Netlify). Next step: enforce the full
+      policy on `/admin` once the browser console shows no `[Report Only]` warnings.
+      **Effort: M**
 - [ ] **P2-14 CI / release gaps.** `.github/workflows/ci.yml`: no check that migrations match
       the config, no `pnpm audit`, no Dependabot; deploys aren't gated on `pnpm migrate`
       (`netlify.toml`). **Effort: M**
@@ -374,4 +388,7 @@ The admin already works there; these make it feel built for a finger and for her
 | 2026-12-07 | Admin time-savers, P3-9, P3-11           | `4881f08`     | Translate the whole product (Gemini/Claude), Instagram post text with exact price and link (+ livelier AI wording), Make a similar piece (private draft, no photos), featured places counter and warning, home "waiting to be published" counts unpublished changes too. No migration                                                                                                                                                                  |
 | 2026-12-07 | P2-15, forgot password, most asked about | `a91f28d`     | Old photos deletable unless in current use; "Forgot password?" emails any admin via a Gmail app password (`SMTP_USER`/`SMTP_PASS`) or Resend; anonymous "Enquire on Instagram" counts per piece per day shown as Most asked about on the admin home. **Migration** `20261207_115900_enquiry_taps` (new table only)                                                                                                                                     |
 | 2026-12-07 | Forgot password for every admin          | `bace5a0`     | Gmail app password (SMTP) as the free sender that reaches every admin; Resend kept as the alternative. No migration                                                                                                                                                                                                                                                                                                                                    |
-| 2026-12-09 | P2-13 security headers                   | `515a2cd`     | HSTS (only when deployed), Content Security Policy (enforced on the site, report-only on the admin), Cross-Origin-Opener-Policy and a tighter Permissions-Policy; hosted builds fail without a valid `MEDIA_PUBLIC_BASE_URL`. Product photos, the AI buttons and Adjust photo checked with no policy warnings. No migration |
+| 2026-12-09 | P2-12                                    | `8e068aa`     | Generated REST API owner-only (403 for anyone else; site reads and the three catalogue endpoints unchanged); photo files via `/api/media/file` only for published products and the logo; `maxDepth: 2`; non-owner REST reads capped at 50 rows; `/api` limited to 60 requests a minute per network for non-owners. Unit, integration (incl. real REST handler) and all 123 browser journeys pass. No migration                                         |
+| 2026-12-09 | Security headers (P2-13)                 | `515a2cd`     | HSTS, Content Security Policy (enforced on the site, report-only on the admin), Cross-Origin-Opener-Policy and a tighter Permissions-Policy. Product photos, the AI buttons and Adjust photo checked with no policy warnings. No migration                                                                                                                                                                                                             |
+| 2026-12-09 | P2-2, P2-5                               | `0a6f0e9`     | Product structured data gets an Offer (IQD price, availability incl. made to order) and a BreadcrumbList so Google can show prices; `/about`, `/contact`, `/favourites`, `/products…` without a language redirect (308, query kept) to `/ckb/…`. No migration                                                                                                                                                                                          |
+| 2026-12-09 | P2-13 follow-up                          | (this commit) | HSTS only sent when deployed (Netlify), like `upgrade-insecure-requests`, so a local run behind a self-signed HTTPS proxy never pins it. No migration |

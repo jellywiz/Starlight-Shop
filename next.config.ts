@@ -3,16 +3,21 @@ import type { NextConfig } from 'next'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import { requireMediaOrigin, securityHeaders } from './src/lib/security-headers'
+import { originOf, securityHeaders } from './src/lib/security-headers'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-const hosted = Boolean(process.env.NETLIFY) || process.env.REQUIRE_S3_STORAGE === 'true'
+const isHostedBuild =
+  process.env.NETLIFY === 'true' || process.env.REQUIRE_S3_STORAGE === 'true'
+if (isHostedBuild && !originOf(process.env.MEDIA_PUBLIC_BASE_URL)) {
+  throw new Error(
+    'MEDIA_PUBLIC_BASE_URL must be set to a valid HTTPS origin at build time so Content-Security-Policy img-src allows product photos',
+  )
+}
+
 const security = securityHeaders({
-  mediaBaseUrl: hosted
-    ? requireMediaOrigin(process.env.MEDIA_PUBLIC_BASE_URL)
-    : process.env.MEDIA_PUBLIC_BASE_URL,
+  mediaBaseUrl: process.env.MEDIA_PUBLIC_BASE_URL,
   dev: process.env.NODE_ENV !== 'production',
   https: Boolean(process.env.NETLIFY),
 })

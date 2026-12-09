@@ -3,7 +3,14 @@ import { type NextRequest, NextResponse } from 'next/server'
 import { DEFAULT_LOCALE, isLocale } from '@/i18n/config'
 
 /**
- * Paths whose first segment is not a language (`/fr`, `/wp-admin`, `/fr/products`) are
+ * Site sections that exist in every language. An address that starts with one of them
+ * but has no language (`/about`, `/products/ring?x=1`, an old or hand-typed link) is
+ * sent permanently to the same address in the default language (P2-2).
+ */
+const SECTIONS = new Set(['about', 'contact', 'products', 'favourites'])
+
+/**
+ * Other paths whose first segment is not a language (`/fr`, `/wp-admin`, `/fr/products`) are
  * answered by the default language's catch-all page, which renders the translated 404
  * with a real 404 status. Without this they would reach the home or catalogue page,
  * whose loading placeholders stream the page shell before the page can say "not found",
@@ -27,6 +34,11 @@ export function proxy(request: NextRequest) {
   }
   if (first === '' || isLocale(first) || first.includes('.')) {
     return NextResponse.next()
+  }
+  if (SECTIONS.has(first)) {
+    const target = request.nextUrl.clone()
+    target.pathname = `/${DEFAULT_LOCALE}${pathname}`
+    return NextResponse.redirect(target, 308)
   }
   return NextResponse.rewrite(new URL(`/${DEFAULT_LOCALE}/~${pathname}`, request.url))
 }

@@ -36,22 +36,6 @@ export function originOf(url: string | undefined): string | null {
   }
 }
 
-/**
- * Hosted builds must know the storage origin, or the enforced img-src would block every
- * product photo. Throws (failing the build) instead of deploying such a policy.
- */
-export function requireMediaOrigin(mediaBaseUrl: string | undefined): string {
-  const origin = originOf(mediaBaseUrl)
-  if (!origin) {
-    throw new Error(
-      'MEDIA_PUBLIC_BASE_URL is missing or not a valid URL at build time; the Content ' +
-        'Security Policy needs its origin so product photos can load. Make sure it is set ' +
-        'for Builds (not only Functions) on Netlify.',
-    )
-  }
-  return origin
-}
-
 /** Directives that are safe to enforce everywhere, the admin included. */
 const BASELINE = ["frame-ancestors 'self'", "object-src 'none'", "base-uri 'self'"]
 
