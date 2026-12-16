@@ -22,6 +22,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --prod --audit-level=high
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test:unit
@@ -51,6 +52,7 @@ jobs:
           done
           (echo > /dev/tcp/127.0.0.1/54329) > /dev/null 2>&1 || { cat db.log; exit 1; }
       - run: pnpm migrate
+      - run: pnpm migrate:status
       - run: pnpm seed:dev --owner
       - run: pnpm build
       - name: Start the site

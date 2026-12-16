@@ -15,6 +15,8 @@ export const en = {
     productsDescription:
       'Search and filter handmade necklaces, bracelets, rings, earrings and accessories with prices in Iraqi dinars.',
     aboutTitle: 'About',
+    aboutDescription:
+      'Learn about Starlight Jewellery — handmade jewellery and accessories in Iraqi dinars, with enquiries and orders arranged through Instagram.',
     contactTitle: 'Contact',
     notFoundTitle: 'Page not found',
     productDescriptionFallback: '{name} — handmade by Starlight Jewellery. Enquire on Instagram.',
@@ -34,9 +36,11 @@ export const en = {
     closeMenu: 'Close menu',
     skipToContent: 'Skip to content',
     mainNavigation: 'Main navigation',
+    footerNavigation: 'Footer navigation',
     logoLinkLabel: 'Starlight Jewellery home',
     switchToDark: 'Switch to dark mode',
     switchToLight: 'Switch to light mode',
+    switchToAuto: 'Follow system theme',
   },
   common: {
     available: 'Available',

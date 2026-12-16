@@ -3,38 +3,58 @@
 import { useSyncExternalStore } from 'react'
 
 export type Theme = 'dark' | 'light'
+export type ThemeMode = Theme | 'auto'
 
 /** localStorage key of the visitor's explicit choice; absent means "follow the system". */
 export const THEME_STORAGE_KEY = 'sl-theme'
 
 // Keep the choice for this page even when browser storage is blocked.
-let pageChoice: Theme | null = null
+let pageChoice: ThemeMode | null = null
+
+/** Next mode in the cycle: auto -> opposite explicit -> matching explicit -> auto. */
+function nextThemeMode(mode: ThemeMode, system: Theme): ThemeMode {
+  if (mode === 'auto') {
+    return system === 'dark' ? 'light' : 'dark'
+  }
+  return mode !== system ? system : 'auto'
+}
 
 /**
  * Runs before paint (inline in the document head) so the first frame already has the
- * right theme: the visitor's saved choice, otherwise the operating system setting.
+ * right theme and toggle icon: the visitor's saved choice, otherwise the system setting.
  */
-export const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('${THEME_STORAGE_KEY}');var t=s==='dark'||s==='light'?s:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();`
+export const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('${THEME_STORAGE_KEY}');var m=s==='dark'||s==='light'?s:'auto';var sys=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';var t=m==='auto'?sys:m;var n=m==='auto'?(sys==='dark'?'light':'dark'):(m!==sys?sys:'auto');var d=document.documentElement;d.setAttribute('data-theme',t);d.setAttribute('data-theme-next',n);}catch(e){var d=document.documentElement;d.setAttribute('data-theme','light');d.setAttribute('data-theme-next','dark');}})();`
 
-function storedChoice(): Theme | null {
+function storedMode(): ThemeMode {
   if (pageChoice !== null) {
     return pageChoice
   }
   try {
     const value = localStorage.getItem(THEME_STORAGE_KEY)
-    return value === 'dark' || value === 'light' ? value : null
+    return value === 'dark' || value === 'light' ? value : 'auto'
   } catch {
-    return pageChoice
+    return 'auto'
   }
 }
 
-function currentTheme(): Theme {
-  return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'
+function systemTheme(): Theme {
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
-function applyTheme(theme: Theme) {
-  if (currentTheme() !== theme || !document.documentElement.hasAttribute('data-theme')) {
-    document.documentElement.setAttribute('data-theme', theme)
+function currentNextMode(): ThemeMode {
+  const value = document.documentElement.getAttribute('data-theme-next')
+  return value === 'dark' || value === 'light' || value === 'auto' ? value : 'dark'
+}
+
+function applyTheme(mode: ThemeMode, system: Theme) {
+  const effective: Theme = mode === 'auto' ? system : mode
+  const next = nextThemeMode(mode, system)
+  const root = document.documentElement
+  if (root.getAttribute('data-theme') !== effective) {
+    root.setAttribute('data-theme', effective)
+  }
+  if (root.getAttribute('data-theme-next') !== next) {
+    root.setAttribute('data-theme-next', next)
   }
 }
 
@@ -42,13 +62,16 @@ function applyTheme(theme: Theme) {
 function subscribe(onChange: () => void) {
   const media = window.matchMedia('(prefers-color-scheme: dark)')
   const syncTheme = () => {
-    applyTheme(storedChoice() ?? (media.matches ? 'dark' : 'light'))
+    applyTheme(storedMode(), media.matches ? 'dark' : 'light')
     onChange()
   }
   // React can remove the manually set attribute when a locale layout remounts.
   // Restore it before paint; applyTheme is idempotent so observing it cannot loop.
   const observer = new MutationObserver(syncTheme)
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme', 'data-theme-next'],
+  })
   const onStorage = (event: StorageEvent) => {
     if (event.key === THEME_STORAGE_KEY || event.key === null) {
       pageChoice = null
@@ -67,22 +90,31 @@ function subscribe(onChange: () => void) {
 }
 
 /**
- * Light/dark switch for the public site. The choice is kept in this browser; until the
- * visitor chooses, the site follows the system setting (and keeps following it live).
+ * Light / dark / follow-system switch for the public site. All three icons are rendered
+ * and shown via CSS (`data-theme-next` set before paint), so dark mode never flashes the
+ * wrong icon on load (P3-4).
  */
-export function ThemeToggle({ labels }: { labels: { toDark: string; toLight: string } }) {
-  // null while rendering on the server and during hydration: the theme is only known in
-  // the browser (set before paint by THEME_INIT_SCRIPT).
-  const theme = useSyncExternalStore<Theme | null>(subscribe, currentTheme, () => null)
+export function ThemeToggle({
+  labels,
+}: {
+  labels: { toDark: string; toLight: string; toAuto: string }
+}) {
+  const next = useSyncExternalStore<ThemeMode | null>(subscribe, currentNextMode, () => null)
 
-  const next: Theme = theme === 'dark' ? 'light' : 'dark'
-  const label = next === 'dark' ? labels.toDark : labels.toLight
+  const label =
+    next === 'light' ? labels.toLight : next === 'auto' ? labels.toAuto : labels.toDark
 
   const toggle = () => {
-    pageChoice = next
-    applyTheme(next)
+    const sys = systemTheme()
+    const target = nextThemeMode(storedMode(), sys)
+    pageChoice = target
+    applyTheme(target, sys)
     try {
-      localStorage.setItem(THEME_STORAGE_KEY, next)
+      if (target === 'auto') {
+        localStorage.removeItem(THEME_STORAGE_KEY)
+      } else {
+        localStorage.setItem(THEME_STORAGE_KEY, target)
+      }
     } catch {
       /* private mode or blocked storage: the choice lasts for this page only */
     }
@@ -92,29 +124,37 @@ export function ThemeToggle({ labels }: { labels: { toDark: string; toLight: str
     <button
       type="button"
       onClick={toggle}
-      className="rounded-full p-1.5 text-emphasis hover:bg-surface-2 sm:p-2"
+      className="theme-toggle rounded-full p-1.5 text-emphasis hover:bg-surface-2 sm:p-2"
       aria-label={label}
       title={label}
       data-theme-toggle
     >
-      {theme === 'dark' ? (
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          className="h-6 w-6 fill-none stroke-current stroke-2"
-        >
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
-        </svg>
-      ) : (
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          className="h-6 w-6 fill-none stroke-current stroke-2"
-        >
-          <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
-        </svg>
-      )}
+      {/* Sun: shown when the next tap switches to light mode. */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        className="theme-icon theme-icon--light h-6 w-6 fill-none stroke-current stroke-2"
+      >
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
+      </svg>
+      {/* Moon: shown when the next tap switches to dark mode. */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        className="theme-icon theme-icon--dark h-6 w-6 fill-none stroke-current stroke-2"
+      >
+        <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
+      </svg>
+      {/* Half-circle contrast icon: shown when the next tap returns to follow system. */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        className="theme-icon theme-icon--auto h-6 w-6 fill-none stroke-current stroke-2"
+      >
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" className="fill-current stroke-none" />
+      </svg>
     </button>
   )
 }

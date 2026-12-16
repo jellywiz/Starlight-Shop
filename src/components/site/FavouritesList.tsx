@@ -200,7 +200,7 @@ export function FavouritesList({
           </button>
         )}
       </div>
-      <ProductGrid items={items} locale={locale} dict={dict} />
+      <ProductGrid items={items} locale={locale} dict={dict} headingLevel="h2" />
     </div>
   )
 }

@@ -1,14 +1,14 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
 
-import type { Locale } from '@/i18n/config'
+import { LOCALES, LOCALE_META, type Locale } from '@/i18n/config'
 import type { Dictionary } from '@/i18n/dictionary'
 import { deliveryFeesPath } from '@/lib/catalog/links'
 import type { PublicShopSettings } from '@/lib/shop'
 
+import { DesktopNav } from './DesktopNav'
 import { LanguageMenu } from './LanguageMenu'
 import { LanguageSwitcher } from './LanguageSwitcher'
-import { LinkDot } from './LinkPending'
 import { MobileMenu } from './MobileMenu'
 import { SiteSearch } from './SiteSearch'
 import { ThemeToggle } from './ThemeToggle'
@@ -56,21 +56,7 @@ export function SiteHeader({
             {settings.publicName}
           </span>
         </Link>
-        <nav aria-label={dict.nav.mainNavigation} className="ms-3 hidden lg:block">
-          <ul className="flex items-center gap-0.5">
-            {items.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="rounded-full px-3 py-2 text-sm font-medium text-ink-soft hover:bg-surface-2 hover:text-heading"
-                >
-                  {item.label}
-                  <LinkDot />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <DesktopNav items={items} navLabel={dict.nav.mainNavigation} />
         <SiteSearch
           locale={locale}
           labels={{
@@ -90,7 +76,28 @@ export function SiteHeader({
         />
         <div className="flex items-center gap-0.5 sm:ms-2 sm:gap-1">
           <div className="hidden lg:block">
-            <Suspense fallback={<span className="text-sm text-ink-soft">{dict.nav.language}</span>}>
+            <Suspense
+              fallback={
+                <nav aria-label={dict.nav.language} className="flex items-center gap-1">
+                  {LOCALES.map((code) => {
+                    const active = code === locale
+                    return (
+                      <Link
+                        key={code}
+                        href={`/${code}`}
+                        lang={LOCALE_META[code].htmlLang}
+                        dir={LOCALE_META[code].dir}
+                        hrefLang={LOCALE_META[code].htmlLang}
+                        aria-current={active ? 'true' : undefined}
+                        className={`rounded-full px-3 py-1 text-sm ${active ? 'bg-primary font-semibold text-on-primary' : 'text-ink-soft hover:bg-surface-2 hover:text-heading'}`}
+                      >
+                        {LOCALE_META[code].label}
+                      </Link>
+                    )
+                  })}
+                </nav>
+              }
+            >
               <LanguageSwitcher current={locale} label={dict.nav.language} />
             </Suspense>
           </div>
@@ -103,7 +110,11 @@ export function SiteHeader({
             <LanguageMenu current={locale} label={dict.nav.language} />
           </Suspense>
           <ThemeToggle
-            labels={{ toDark: dict.nav.switchToDark, toLight: dict.nav.switchToLight }}
+            labels={{
+              toDark: dict.nav.switchToDark,
+              toLight: dict.nav.switchToLight,
+              toAuto: dict.nav.switchToAuto,
+            }}
           />
           <MobileMenu
             items={items}

@@ -29,6 +29,7 @@ export function MobileMenu({
   const [open, setOpen] = useState(false)
   const id = useId()
   const pathname = usePathname()
+  const containerRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -41,12 +42,24 @@ export function MobileMenu({
         buttonRef.current?.focus()
       }
     }
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && !containerRef.current?.contains(event.target)) {
+        setOpen(false)
+      }
+    }
+    const onPopState = () => setOpen(false)
     document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onPointerDown)
+    window.addEventListener('popstate', onPopState)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('popstate', onPopState)
+    }
   }, [open])
 
   return (
-    <div className="lg:hidden">
+    <div ref={containerRef} className="lg:hidden">
       <button
         ref={buttonRef}
         type="button"

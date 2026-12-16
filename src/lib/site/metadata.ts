@@ -1,7 +1,19 @@
 import type { Metadata } from 'next'
 
-import { LOCALES, LOCALE_META, type Locale } from '@/i18n/config'
+import { DEFAULT_LOCALE, LOCALES, LOCALE_META, type Locale } from '@/i18n/config'
 import { siteUrl } from '@/lib/env'
+
+/** Trims a meta description to at most `max` characters on a word boundary when possible. */
+export function trimMetaDescription(text: string, max = 160): string {
+  const clean = text.replace(/\s+/g, ' ').trim()
+  if (clean.length <= max) {
+    return clean
+  }
+  const slice = clean.slice(0, max - 1)
+  const boundary = slice.lastIndexOf(' ')
+  const cut = boundary >= Math.floor(max * 0.6) ? slice.slice(0, boundary) : slice
+  return `${cut.replace(/[\s,.;:!?-]+$/, '')}…`
+}
 
 /**
  * Canonical + alternate-language links for a localized path (spec section 15).
@@ -10,6 +22,7 @@ import { siteUrl } from '@/lib/env'
 export function localizedAlternates(
   locale: Locale,
   path = '',
+  defaultLocale: Locale = DEFAULT_LOCALE,
 ): NonNullable<Metadata['alternates']> {
   const base = siteUrl()
   const suffix = path ? `/${path.replace(/^\/+/, '')}` : ''
@@ -17,7 +30,7 @@ export function localizedAlternates(
   for (const code of LOCALES) {
     languages[LOCALE_META[code].htmlLang] = `${base}/${code}${suffix}`
   }
-  languages['x-default'] = `${base}/ckb${suffix}`
+  languages['x-default'] = `${base}/${defaultLocale}${suffix}`
   return {
     canonical: `${base}/${locale}${suffix}`,
     languages,

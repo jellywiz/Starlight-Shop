@@ -222,9 +222,9 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
       it must be set at build time (it already is on Netlify). Next step: enforce the full
       policy on `/admin` once the browser console shows no `[Report Only]` warnings.
       **Effort: M**
-- [ ] **P2-14 CI / release gaps.** `.github/workflows/ci.yml`: no check that migrations match
-      the config, no `pnpm audit`, no Dependabot; deploys aren't gated on `pnpm migrate`
-      (`netlify.toml`). **Effort: M**
+- [x] **P2-14 CI / release gaps.** _Done 2026-12-16:_ added `pnpm audit --prod --audit-level=high`
+      to CI, `pnpm migrate:status` verification after `pnpm migrate` in the browser job, and
+      weekly grouped `.github/dependabot.yml` for npm and GitHub Actions. **Effort: M**
 - [x] **P2-15 Photos can't be deleted after appearing in old versions.** `Media.ts:144-153`
       plus 10 kept versions (`Products.ts:55`). Block deletion only for current
       drafts/published/logo, or name the product in the message. **Effort: S** — _Done 2026-12-07: blocked only by a product's
@@ -232,14 +232,22 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
 
 ## P3 — Low (polish)
 
-- [ ] **P3-1 Accessibility polish.** - Muted text is 4.47:1 on lilac panels; darken `--color-ink-muted` (`globals.css:35`). - The catalogue jumps from h1 to h3 (`ProductCard.tsx:69`). - The footer nav reuses the main label (`SiteFooter.tsx:56`). - No `aria-current` on the desktop nav. - Card images repeat the product name as alt text. - `aria-label` on a plain div (`FilterChips.tsx:71`). - Chip removal loses focus and scroll position (`FilterChips.tsx:76-91`).
-- [ ] **P3-2 Metadata polish.** - Product OG drops `og:locale` (`lib/site/product.ts:34-43`). - Descriptions are cut mid-word. - About reuses the home description. - `x-default` is hard-coded to `/ckb` (`metadata.ts:20`, `sitemap.ts:17`). - The language switcher is client-only, so crawlers see no language links
-      (`LanguageSwitcher.tsx:14`).
-- [ ] **P3-3 Phone menu** doesn't close on an outside tap or Back/Forward (`MobileMenu.tsx:33-72`).
-- [ ] **P3-4 Theme toggle** shows the wrong icon briefly in dark mode and has no "follow system"
-      option (`ThemeToggle.tsx:185-209`).
-- [ ] **P3-5 `searchFor.replace('{query}', …)`** garbles queries containing `$&`
-      (`SiteSearch.tsx:340`).
+- [x] **P3-1 Accessibility polish.** _Done 2026-12-16:_ darkened `--color-ink-muted` to `#675668`
+      (≥ 5.4:1 on lilac panels); product cards use `h2` on catalogue/favourites pages under `h1`
+      and avoid repeating the product name as image alt text; footer nav uses `footerNavigation`;
+      desktop nav (`DesktopNav.tsx`) sets `aria-current="page"`; `FilterChips` uses `<section>`
+      and `scroll={false}` on chip removal.
+- [x] **P3-2 Metadata polish.** _Done 2026-12-16:_ `productMetadata` preserves `og:locale` and
+      uses word-boundary `trimMetaDescription`; About page has a dedicated `aboutDescription`;
+      `x-default` uses `defaultLocale` dynamically in `localizedAlternates` and `sitemap.ts`;
+      `SiteHeader` renders crawler-visible language `<Link>`s in the Suspense fallback.
+- [x] **P3-3 Phone menu** _Done 2026-12-16:_ `MobileMenu` closes on outside tap (`pointerdown`)
+      and browser Back/Forward (`popstate`).
+- [x] **P3-4 Theme toggle** _Done 2026-12-16:_ CSS-driven icons via `data-theme-next` set before
+      paint eliminate the dark-mode icon flash, and the toggle cycles through Light, Dark, and
+      Auto (follow system).
+- [x] **P3-5 `searchFor.replace('{query}', …)`** _Done 2026-12-16:_ replacer callback prevents
+      `$&` garbling in `SiteSearch.tsx`.
 - [x] **P3-6 Slug generation** can run up to 98 sequential queries on every draft save
       (`hooks/slugs.ts:60-79`). — _Done 2026-12-16: replaced with a single prefix query and in-memory suffix selection._
 - [x] **P3-7 Over-eager cache purges** on draft saves of never-published products and on every
@@ -247,8 +255,8 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
 - [x] **P3-8 Replaced photo files** miss the one-year cache header (`hooks/mediaCache.ts:54`). — _Done 2026-12-16: `shouldApplyCacheHeaders` applies `IMMUTABLE_CACHE` on both new uploads and replaced files._
 - [x] **P3-9 Admin home "drafts" count** ignores unpublished edits to published products
       (`components/admin/Home.tsx:36`). — _Done 2026-12-07: counts every product whose latest save is a draft._
-- [ ] **P3-10 Cache-drop signature** never expires and reuses `PAYLOAD_SECRET`
-      (`lib/site/outage.ts:33-40`). Sign it with a timestamp and a derived key.
+- [x] **P3-10 Cache-drop signature** _Done 2026-12-16:_ `lib/site/outage.ts` derives a dedicated
+      HMAC key (`starlight-outage-drop-v1`) and signs `${timestamp}.${path}` with a 5-minute TTL.
 - [x] **P3-11 "Featured" has no limit.** Only 8 show on the home page, and extras are silently
       ignored (`Products.ts:162-168`). Warn the owner. — _Done 2026-12-07: "4 of the 8 featured places" under Featured, and a
       warning on the form and the admin home when more than eight are featured._
@@ -442,4 +450,5 @@ Windows tools.
 | 2026-12-09 | P2-16, P2-17, P2-18, P2-9, P2-10         | `fdf4dff`     | Enquire and Message us open the Instagram chat (ig.me) instead of the profile; "Before you message us" questions on product pages and Contact with the owner's answers (cash, 2–3 days, no returns, care); the Products link and Back return to the same filtered results and scroll position; search suggestions accessible by keyboard and screen reader, close on blur, show failures; removing the search keeps the chosen sort. No migration      |
 | 2026-12-09 | S1–S4 security review                    | `1dae4d0`     | Reset emails 3/hour per address; enquiry counts once per piece per network per day and 30/day; 7-day sign-in; example secret refused in production. No migration                                                                                                                                                                                                                                                                                       |
 | 2026-12-16 | Wave 1: P2-7, P2-8, P2-11, P3-6–P3-8 + UX | `05c40b3`     | Gallery live swipe follow, RTL arrow keys, non-passive pinch/wheel zoom; slideshow off-screen/tab pause, 24 px dots, cross-fade; quick price preset chips and zero-results featured recovery grid; hook queries pass `req`, single-query slug check, targeted cache revalidation, and 1-year cache headers on replaced photos. No migration                                                                                                                   |
-| 2026-12-16 | Wave 2: Favourites, Recently Viewed, Admin Links | (this commit) | Saved pieces page gains "Clear list" (with inline confirmation) and a secondary Copy list button; mobile sticky bar gains a compact Save/Heart toggle; product pages show a session-only "Recently viewed" strip (reusing `/api/favourites`, zero cookies); admin product Share section gains a one-tap "Copy customer link" bar (`کوردی` / `العربية` / `English`). No migration |
+| 2026-12-16 | Wave 2: Favourites, Recently Viewed, Admin Links | `189c598`     | Saved pieces page gains "Clear list" (with inline confirmation) and a secondary Copy list button; mobile sticky bar gains a compact Save/Heart toggle; product pages show a session-only "Recently viewed" strip (reusing `/api/favourites`, zero cookies); admin product Share section gains a one-tap "Copy customer link" bar (`کوردی` / `العربية` / `English`). No migration |
+| 2026-12-16 | Wave 3: P2-14, P3-1–P3-5, P3-10           | (this commit) | Accessibility polish (WCAG AA muted ink, `h2` card headings under `h1`, non-redundant card alt, footer nav label, `DesktopNav` `aria-current`, `FilterChips` `<section>` + `scroll={false}`); `MobileMenu` outside-tap & `popstate` close; `ThemeToggle` zero-flash CSS icons + Auto/system mode; `SiteSearch` `$&` fix; metadata polish (`og:locale`, word-boundary trim, `aboutDescription`, dynamic `x-default`, crawler-visible language links); timestamped derived-key outage drop token; CI `pnpm audit` + `migrate:status` + Dependabot. No migration |

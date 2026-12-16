@@ -240,6 +240,7 @@ export default async function ProductsPage({ params, searchParams }: Props) {
                     dict={dict}
                     eagerCount={2}
                     layout="catalog"
+                    headingLevel="h2"
                   />
                   <Pagination
                     locale={locale}

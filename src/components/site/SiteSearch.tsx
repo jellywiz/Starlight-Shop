@@ -388,7 +388,7 @@ export function SiteSearch({ locale, labels }: { locale: Locale; labels: SearchL
               >
                 <SearchIcon className="h-4 w-4 shrink-0 fill-none stroke-current stroke-2" />
                 <span className="min-w-0 flex-1 truncate text-sm">
-                  {labels.searchFor.replace('{query}', trimmed)}
+                  {labels.searchFor.replace('{query}', () => trimmed)}
                 </span>
               </Link>
             ) : null}

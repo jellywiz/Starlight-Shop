@@ -69,13 +69,14 @@ export function FilterChips({
     return null
   }
   return (
-    <div className="flex flex-wrap items-center gap-2" aria-label={dict.catalog.activeFilters}>
+    <section className="flex flex-wrap items-center gap-2" aria-label={dict.catalog.activeFilters}>
       <span className="text-sm font-medium text-ink-soft">{dict.catalog.activeFilters}:</span>
       <ul className="flex flex-wrap gap-2" role="list">
         {chips.map((chip) => (
           <li key={chip.key}>
             <Link
               href={chip.href}
+              scroll={false}
               className="chip hover:bg-surface-2"
               aria-label={t(dict.catalog.removeFilter, { filter: chip.label })}
             >
@@ -87,9 +88,9 @@ export function FilterChips({
           </li>
         ))}
       </ul>
-      <Link href={`/${locale}/products`} className="link-plum text-sm">
+      <Link href={`/${locale}/products`} scroll={false} className="link-plum text-sm">
         {dict.catalog.clearAll}
       </Link>
-    </div>
+    </section>
   )
 }

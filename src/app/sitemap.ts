@@ -1,7 +1,11 @@
 import type { MetadataRoute } from 'next'
 
 import { DEFAULT_LOCALE, LOCALES, LOCALE_META } from '@/i18n/config'
-import { getCatalogFilters, listPublishedProductSlugs } from '@/lib/catalog/queries'
+import {
+  getCatalogFilters,
+  getShopSettings,
+  listPublishedProductSlugs,
+} from '@/lib/catalog/queries'
 import { siteUrl } from '@/lib/env'
 
 export const dynamic = 'force-dynamic'
@@ -9,12 +13,18 @@ export const dynamic = 'force-dynamic'
 /** Published canonical pages only; filtered catalog URLs and admin are excluded. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl()
+  let defaultLocale = DEFAULT_LOCALE
+  try {
+    defaultLocale = (await getShopSettings(DEFAULT_LOCALE)).settings.defaultLocale
+  } catch {
+    defaultLocale = DEFAULT_LOCALE
+  }
   const languagesFor = (path: string) => {
     const languages: Record<string, string> = {}
     for (const code of LOCALES) {
       languages[LOCALE_META[code].htmlLang] = `${base}/${code}${path}`
     }
-    languages['x-default'] = `${base}/ckb${path}`
+    languages['x-default'] = `${base}/${defaultLocale}${path}`
     return languages
   }
   const staticPaths = ['', '/products', '/about', '/contact']

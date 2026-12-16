@@ -22,6 +22,9 @@ import { payloadSecret, siteUrl } from '@/lib/env'
  */
 
 export const DROP_ROUTE = '/site-cache/drop'
+export const DROP_TOKEN_TTL_SECONDS = 300
+const MAX_FUTURE_SKEW_SECONDS = 60
+const DERIVED_KEY_PURPOSE = 'starlight-outage-drop-v1'
 
 /** Only the cached public routes can be dropped: the "/" redirect (/start/home), the home
  * pages (also per delivery city), About, Contact, Saved and product pages. */
@@ -32,13 +35,39 @@ export function isDroppablePath(path: string): boolean {
   return DROPPABLE.test(path)
 }
 
-export function signDropRequest(path: string): string {
-  return createHmac('sha256', payloadSecret()).update(path).digest('hex')
+function derivedDropKey(): Buffer {
+  return createHmac('sha256', payloadSecret()).update(DERIVED_KEY_PURPOSE).digest()
 }
 
-export function verifyDropRequest(path: string, signature: string): boolean {
-  const expected = Buffer.from(signDropRequest(path), 'hex')
-  const given = Buffer.from(/^[0-9a-f]{64}$/.test(signature) ? signature : '', 'hex')
+function hmacFor(path: string, timestamp: number): string {
+  return createHmac('sha256', derivedDropKey()).update(`${timestamp}.${path}`).digest('hex')
+}
+
+export function signDropRequest(path: string, nowMs: number = Date.now()): string {
+  const timestamp = Math.floor(nowMs / 1000)
+  return `${timestamp}.${hmacFor(path, timestamp)}`
+}
+
+export function verifyDropRequest(
+  path: string,
+  signature: string,
+  nowMs: number = Date.now(),
+): boolean {
+  const match = /^(\d{10,12})\.([0-9a-f]{64})$/.exec(signature)
+  if (!match) {
+    return false
+  }
+  const timestamp = Number(match[1])
+  const nowSeconds = Math.floor(nowMs / 1000)
+  if (
+    !Number.isSafeInteger(timestamp) ||
+    nowSeconds - timestamp > DROP_TOKEN_TTL_SECONDS ||
+    timestamp - nowSeconds > MAX_FUTURE_SKEW_SECONDS
+  ) {
+    return false
+  }
+  const expected = Buffer.from(hmacFor(path, timestamp), 'hex')
+  const given = Buffer.from(match[2]!, 'hex')
   return given.length === expected.length && timingSafeEqual(given, expected)
 }
 

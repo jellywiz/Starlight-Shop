@@ -13,6 +13,7 @@ must be kept; plural entries list one line per form.
 | `meta.productsTitle` | Products | بەرهەمەکان | المنتجات | ☐ |
 | `meta.productsDescription` | Search and filter handmade necklaces, bracelets, rings, earrings and accessories with prices in Iraqi dinars. | گەڕان و فلتەرکردنی ملوانکە، بازن، ئەڵقە، گوارە و ئەکسسواری دەستکرد بە نرخی دیناری عێراقی. | ابحث وصفِّ القلائد والأساور والخواتم والأقراط والإكسسوارات اليدوية بأسعار بالدينار العراقي. | ☐ |
 | `meta.aboutTitle` | About | دەربارە | من نحن | ☐ |
+| `meta.aboutDescription` | Learn about Starlight Jewellery — handmade jewellery and accessories in Iraqi dinars, with enquiries and orders arranged through Instagram. | دەربارەی ستارلایت جوێلەری بزانە — خشڵ و ئەکسسواری دەستکرد بە نرخی دیناری عێراقی، کە پرسیار و داواکارییەکان لە ڕێگەی ئینستاگرامەوە ڕێک دەخرێن. | تعرّف على ستارلايت جوليري — مجوهرات وإكسسوارات يدوية بأسعار بالدينار العراقي، وتُرتَّب الاستفسارات والطلبات عبر إنستغرام. | ☐ |
 | `meta.contactTitle` | Contact | پەیوەندی | اتصل بنا | ☐ |
 | `meta.notFoundTitle` | Page not found | لاپەڕەکە نەدۆزرایەوە | الصفحة غير موجودة | ☐ |
 | `meta.productDescriptionFallback` | {name} — handmade by Starlight Jewellery. Enquire on Instagram. | {name} — دەستکردی ستارلایت جوێلەری. لە ئینستاگرام پرسیار بکە. | {name} — صناعة يدوية من ستارلايت جوليري. استفسر عبر إنستغرام. | ☐ |
@@ -29,9 +30,11 @@ must be kept; plural entries list one line per form.
 | `nav.closeMenu` | Close menu | داخستنی مێنیو | إغلاق القائمة | ☐ |
 | `nav.skipToContent` | Skip to content | بازدان بۆ ناوەڕۆک | الانتقال إلى المحتوى | ☐ |
 | `nav.mainNavigation` | Main navigation | ڕێنیشاندەری سەرەکی | التنقل الرئيسي | ☐ |
+| `nav.footerNavigation` | Footer navigation | ڕێنیشاندەری خوارەوە | روابط التذييل | ☐ |
 | `nav.logoLinkLabel` | Starlight Jewellery home | لاپەڕەی سەرەکی ستارلایت جوێلەری | الصفحة الرئيسية لستارلايت جوليري | ☐ |
 | `nav.switchToDark` | Switch to dark mode | گۆڕین بۆ دۆخی تاریک | التبديل إلى الوضع الداكن | ☐ |
 | `nav.switchToLight` | Switch to light mode | گۆڕین بۆ دۆخی ڕووناک | التبديل إلى الوضع الفاتح | ☐ |
+| `nav.switchToAuto` | Follow system theme | بەپێی ڕووکاری سیستەم | اتباع سمة النظام | ☐ |
 | `common.available` | Available | بەردەستە | متوفر | ☐ |
 | `common.unavailable` | Unavailable | بەردەست نییە | غير متوفر | ☐ |
 | `common.newPiece` | New | نوێ | جديد | ☐ |
@@ -237,4 +240,4 @@ must be kept; plural entries list one line per form.
 | `footer.tagline` | Handmade jewellery and accessories. | خشڵ و ئەکسسواری دەستکرد. | مجوهرات وإكسسوارات مصنوعة يدويًا. | ☐ |
 | `footer.rights` | © {year} Starlight Jewellery. All rights reserved. | © {year} ستارلایت جوێلەری. هەموو مافەکان پارێزراون. | © {year} ستارلايت جوليري. جميع الحقوق محفوظة. | ☐ |
 
-229 strings.
+232 strings.

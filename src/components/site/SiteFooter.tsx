@@ -53,7 +53,7 @@ export function SiteFooter({
           </a>
           <p className="mt-3 text-plum-200">{dict.common.inquiryNote}</p>
         </div>
-        <nav aria-label={dict.nav.mainNavigation} className="text-sm">
+        <nav aria-label={dict.nav.footerNavigation} className="text-sm">
           <ul className="flex flex-wrap gap-x-5 gap-y-2 md:flex-col">
             <li>
               <Link href={`/${locale}/products`} className="font-medium text-white hover:underline">

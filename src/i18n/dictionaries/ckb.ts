@@ -17,6 +17,8 @@ export const ckb: Dictionary = {
     productsDescription:
       'گەڕان و فلتەرکردنی ملوانکە، بازن، ئەڵقە، گوارە و ئەکسسواری دەستکرد بە نرخی دیناری عێراقی.',
     aboutTitle: 'دەربارە',
+    aboutDescription:
+      'دەربارەی ستارلایت جوێلەری بزانە — خشڵ و ئەکسسواری دەستکرد بە نرخی دیناری عێراقی، کە پرسیار و داواکارییەکان لە ڕێگەی ئینستاگرامەوە ڕێک دەخرێن.',
     contactTitle: 'پەیوەندی',
     notFoundTitle: 'لاپەڕەکە نەدۆزرایەوە',
     productDescriptionFallback: '{name} — دەستکردی ستارلایت جوێلەری. لە ئینستاگرام پرسیار بکە.',
@@ -36,10 +38,12 @@ export const ckb: Dictionary = {
     closeMenu: 'داخستنی مێنیو',
     skipToContent: 'بازدان بۆ ناوەڕۆک',
     mainNavigation: 'ڕێنیشاندەری سەرەکی',
+    footerNavigation: 'ڕێنیشاندەری خوارەوە',
     logoLinkLabel: 'لاپەڕەی سەرەکی ستارلایت جوێلەری',
 
     switchToDark: 'گۆڕین بۆ دۆخی تاریک',
     switchToLight: 'گۆڕین بۆ دۆخی ڕووناک',
+    switchToAuto: 'بەپێی ڕووکاری سیستەم',
   },
   common: {
     available: 'بەردەستە',

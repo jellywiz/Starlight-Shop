@@ -17,6 +17,8 @@ export const ar: Dictionary = {
     productsDescription:
       'ابحث وصفِّ القلائد والأساور والخواتم والأقراط والإكسسوارات اليدوية بأسعار بالدينار العراقي.',
     aboutTitle: 'من نحن',
+    aboutDescription:
+      'تعرّف على ستارلايت جوليري — مجوهرات وإكسسوارات يدوية بأسعار بالدينار العراقي، وتُرتَّب الاستفسارات والطلبات عبر إنستغرام.',
     contactTitle: 'اتصل بنا',
     notFoundTitle: 'الصفحة غير موجودة',
     productDescriptionFallback: '{name} — صناعة يدوية من ستارلايت جوليري. استفسر عبر إنستغرام.',
@@ -36,10 +38,12 @@ export const ar: Dictionary = {
     closeMenu: 'إغلاق القائمة',
     skipToContent: 'الانتقال إلى المحتوى',
     mainNavigation: 'التنقل الرئيسي',
+    footerNavigation: 'روابط التذييل',
     logoLinkLabel: 'الصفحة الرئيسية لستارلايت جوليري',
 
     switchToDark: 'التبديل إلى الوضع الداكن',
     switchToLight: 'التبديل إلى الوضع الفاتح',
+    switchToAuto: 'اتباع سمة النظام',
   },
   common: {
     available: 'متوفر',

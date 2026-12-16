@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata({
     locale,
     title: dict.meta.aboutTitle,
-    description: dict.meta.homeDescription,
+    description: dict.meta.aboutDescription,
     path: 'about',
   })
 }

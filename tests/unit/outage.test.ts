@@ -1,6 +1,11 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { isDroppablePath, signDropRequest, verifyDropRequest } from '@/lib/site/outage'
+import {
+  DROP_TOKEN_TTL_SECONDS,
+  isDroppablePath,
+  signDropRequest,
+  verifyDropRequest,
+} from '@/lib/site/outage'
 
 beforeAll(() => {
   process.env.PAYLOAD_SECRET = 'unit-test-secret-that-is-long-enough-for-production-rules'
@@ -42,23 +47,39 @@ describe('isDroppablePath', () => {
 })
 
 describe('drop request signatures', () => {
-  it('round-trips for the same path', () => {
-    const signature = signDropRequest('/en/about')
-    expect(signature).toMatch(/^[0-9a-f]{64}$/)
-    expect(verifyDropRequest('/en/about', signature)).toBe(true)
+  const now = 1_780_000_000_000
+
+  it('round-trips for the same path within the TTL window', () => {
+    const signature = signDropRequest('/en/about', now)
+    expect(signature).toMatch(/^\d{10}\.[0-9a-f]{64}$/)
+    expect(verifyDropRequest('/en/about', signature, now)).toBe(true)
+    expect(
+      verifyDropRequest('/en/about', signature, now + (DROP_TOKEN_TTL_SECONDS - 1) * 1000),
+    ).toBe(true)
+  })
+
+  it('rejects expired and far-future tokens', () => {
+    const signature = signDropRequest('/en/about', now)
+    expect(
+      verifyDropRequest('/en/about', signature, now + (DROP_TOKEN_TTL_SECONDS + 1) * 1000),
+    ).toBe(false)
+    expect(verifyDropRequest('/en/about', signature, now - 120_000)).toBe(false)
   })
 
   it('does not transfer to another path and rejects tampered or malformed values', () => {
-    const signature = signDropRequest('/en/about')
-    expect(verifyDropRequest('/en/contact', signature)).toBe(false)
+    const signature = signDropRequest('/en/about', now)
+    const [ts, hex] = signature.split('.')
+    expect(verifyDropRequest('/en/contact', signature, now)).toBe(false)
     expect(
       verifyDropRequest(
         '/en/about',
-        signature.replace(/^./, (c) => (c === '0' ? '1' : '0')),
+        `${ts}.${hex!.replace(/^./, (c) => (c === '0' ? '1' : '0'))}`,
+        now,
       ),
     ).toBe(false)
-    expect(verifyDropRequest('/en/about', '')).toBe(false)
-    expect(verifyDropRequest('/en/about', 'not-hex')).toBe(false)
-    expect(verifyDropRequest('/en/about', signature.slice(0, 63))).toBe(false)
+    expect(verifyDropRequest('/en/about', `${Number(ts) + 1}.${hex}`, now)).toBe(false)
+    expect(verifyDropRequest('/en/about', '', now)).toBe(false)
+    expect(verifyDropRequest('/en/about', 'not-hex', now)).toBe(false)
+    expect(verifyDropRequest('/en/about', signature.slice(0, -1), now)).toBe(false)
   })
 })

@@ -137,5 +137,5 @@ the store from an iPhone/iPad on free-tier hosting**. Existing backlog IDs from
 | Wave | Scope                                             | Status   | Commit |
 | ---- | ------------------------------------------------- | -------- | ------ |
 | 1    | Gallery/Slideshow UX (`P2-7`, `P2-8`), Reliability (`P2-11`, `P3-6`–`P3-8`), Price chips & Zero-results recovery | Done (2026-12-16) | `05c40b3` |
-| 2    | Favourites & Sticky Bar polish, Recently Viewed, Admin Copy Customer Link | Done (2026-12-16) | (this commit) |
-| 3    | Accessibility/Menu/Theme polish (`P3-1`, `P3-3`–`P3-5`), Metadata/CI/Security (`P3-2`, `P3-10`, `P2-14`) | Proposed | —      |
+| 2    | Favourites & Sticky Bar polish, Recently Viewed, Admin Copy Customer Link | Done (2026-12-16) | `189c598` |
+| 3    | Accessibility/Menu/Theme polish (`P3-1`, `P3-3`–`P3-5`), Metadata/CI/Security (`P3-2`, `P3-10`, `P2-14`) | Done (2026-12-16) | (this commit) |

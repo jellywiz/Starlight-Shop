@@ -26,14 +26,24 @@ export function ProductCard({
   dict,
   priority = false,
   sizes,
+  headingLevel = 'h3',
 }: {
   item: CatalogItem
   locale: Locale
   dict: Dictionary
   priority?: boolean
   sizes: string
+  headingLevel?: 'h2' | 'h3'
 }) {
   const href = `/${locale}/products/${item.slug}`
+  const Heading = headingLevel
+  // Avoid repeating the product name as image alt text when the card heading already names it.
+  const coverImage = item.cover
+    ? {
+        ...item.cover,
+        alt: item.cover.alt.trim() === item.name.trim() ? '' : item.cover.alt,
+      }
+    : null
   return (
     <article
       className={`product-card card card-hover group flex h-full flex-col overflow-hidden${
@@ -51,9 +61,9 @@ export function ProductCard({
           update="none"
         >
           <div className="aspect-[4/5] w-full">
-            {item.cover ? (
+            {coverImage ? (
               <ResponsiveImage
-                image={item.cover}
+                image={coverImage}
                 sizes={sizes}
                 labels={{ failed: dict.product.photoFailed, retry: dict.product.retryPhoto }}
                 priority={priority}
@@ -101,11 +111,11 @@ export function ProductCard({
         <p className="text-xs font-medium tracking-wide text-accent-soft uppercase">
           {item.category.name}
         </p>
-        <h3 className="text-base font-semibold leading-snug">
+        <Heading className="text-base font-semibold leading-snug">
           <Link href={href} className="hover:text-accent focus-visible:underline">
             {item.name}
           </Link>
-        </h3>
+        </Heading>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3">
           <Price amount={item.priceIqd} dict={dict} className="text-lg text-heading" />
           {item.isAvailable ? null : <AvailabilityBadge available={false} dict={dict} />}

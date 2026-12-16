@@ -32,7 +32,7 @@
   --color-line-soft: rgb(72 32 68 / 0.06);
   --color-ink: #251a26;
   --color-ink-soft: #5a4a5b;
-  --color-ink-muted: #7d6c7e;
+  --color-ink-muted: #675668;
   --color-heading: #2d1230;
   --color-heading-strong: #1f0b21;
   --color-emphasis: #3a1a3c;
@@ -536,4 +536,15 @@
   .link-dot--on {
     animation: none;
   }
+}
+
+/* ThemeToggle icons driven by html[data-theme-next] set before paint (no dark-mode icon flash). */
+.theme-icon {
+  display: none;
+}
+html:not([data-theme-next]) .theme-icon--dark,
+html[data-theme-next='dark'] .theme-icon--dark,
+html[data-theme-next='light'] .theme-icon--light,
+html[data-theme-next='auto'] .theme-icon--auto {
+  display: block;
 }

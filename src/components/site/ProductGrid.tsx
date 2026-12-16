@@ -10,12 +10,14 @@ export function ProductGrid({
   dict,
   eagerCount = 0,
   layout = 'full',
+  headingLevel = 'h3',
 }: {
   items: CatalogItem[]
   locale: Locale
   dict: Dictionary
   eagerCount?: number
   layout?: 'full' | 'catalog'
+  headingLevel?: 'h2' | 'h3'
 }) {
   // With only a few pieces (a new shop, a small category), the full-width grid gives them
   // bigger cards instead of a row with empty columns at the end (U15).
@@ -52,6 +54,7 @@ export function ProductGrid({
             dict={dict}
             priority={index < eagerCount}
             sizes={sizes}
+            headingLevel={headingLevel}
           />
         </li>
       ))}
