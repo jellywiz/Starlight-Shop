@@ -58,6 +58,7 @@ export const ar: Dictionary = {
     updating: 'جارٍ تحديث النتائج…',
     viewAll: 'عرض كل المنتجات',
     back: 'رجوع',
+    backToTop: 'العودة إلى الأعلى',
     opensInNewTab: 'يفتح إنستغرام في تبويب جديد',
   },
   home: {
@@ -286,6 +287,7 @@ export const ar: Dictionary = {
     browse: 'تصفح القطع',
     save: 'احفظ',
     saved: 'محفوظة',
+    viewSaved: 'عرض المحفوظات ({count})',
     send: 'أرسل قائمتي عبر إنستغرام',
     sendCopied: 'تم نسخ قائمتك. ألصقها في رسالتك على إنستغرام.',
     copyList: 'نسخ القائمة',

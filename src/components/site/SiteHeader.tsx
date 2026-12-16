@@ -7,6 +7,7 @@ import { deliveryFeesPath } from '@/lib/catalog/links'
 import type { PublicShopSettings } from '@/lib/shop'
 
 import { DesktopNav } from './DesktopNav'
+import { HeaderFavouritesLink } from './HeaderFavouritesLink'
 import { LanguageMenu } from './LanguageMenu'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { MobileMenu } from './MobileMenu'
@@ -34,7 +35,7 @@ export function SiteHeader({
     { href: deliveryFeesPath(locale), label: dict.nav.delivery },
     { href: `/${locale}/about`, label: dict.nav.about },
     { href: `/${locale}/contact`, label: dict.nav.contact },
-    { href: `/${locale}/favourites`, label: dict.nav.favourites },
+    { href: `/${locale}/favourites`, label: dict.nav.favourites, isFavourites: true },
   ]
   return (
     <header className="site-header sticky top-0 z-30 border-b border-line bg-surface/85 text-ink backdrop-blur-md">
@@ -101,7 +102,8 @@ export function SiteHeader({
               <LanguageSwitcher current={locale} label={dict.nav.language} />
             </Suspense>
           </div>
-          {/* Phones and tablets: the languages behind a globe, always in the header. */}
+          {/* Phones and tablets: saved count shortcut (when > 0) and language globe. */}
+          <HeaderFavouritesLink locale={locale} label={dict.nav.favourites} />
           <Suspense
             fallback={
               <span aria-hidden="true" className="block h-9 w-9 sm:h-10 sm:w-10 lg:hidden" />

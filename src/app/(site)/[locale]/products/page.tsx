@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import { BackToTop } from '@/components/site/BackToTop'
 import { CatalogFilters } from '@/components/site/CatalogFilters'
 import { CatalogueMemory } from '@/components/site/CatalogueMemory'
 import { CatalogUnavailable } from '@/components/site/CatalogUnavailable'
@@ -151,6 +152,41 @@ export default async function ProductsPage({ params, searchParams }: Props) {
       <h1 className="text-2xl font-bold text-heading sm:text-3xl">
         {currentCategory?.name ?? dict.catalog.heading}
       </h1>
+      {options.categories.length > 0 && parsed.ok ? (
+        <nav
+          aria-label={dict.catalog.categoryLabel}
+          className="category-list -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+        >
+          <Link
+            href={catalogPath(locale, { ...parsed.query, category: null, page: 1 })}
+            aria-current={!parsed.query.category ? 'page' : undefined}
+            className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-all ${
+              !parsed.query.category
+                ? 'bg-primary text-on-primary shadow-sm'
+                : 'bg-surface text-ink-soft ring-1 ring-line ring-inset hover:bg-surface-2 hover:text-heading'
+            }`}
+          >
+            {dict.catalog.allCategories}
+          </Link>
+          {options.categories.map((category) => {
+            const active = parsed.query.category === category.slug
+            return (
+              <Link
+                key={category.slug}
+                href={catalogPath(locale, { ...parsed.query, category: category.slug, page: 1 })}
+                aria-current={active ? 'page' : undefined}
+                className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-all ${
+                  active
+                    ? 'bg-primary text-on-primary shadow-sm'
+                    : 'bg-surface text-ink-soft ring-1 ring-line ring-inset hover:bg-surface-2 hover:text-heading'
+                }`}
+              >
+                {category.name}
+              </Link>
+            )
+          })}
+        </nav>
+      ) : null}
       <div className="grid gap-8 md:grid-cols-[16rem_1fr]">
         <CatalogFilters
           locale={locale}
@@ -255,6 +291,7 @@ export default async function ProductsPage({ params, searchParams }: Props) {
           ) : null}
         </section>
       </div>
+      <BackToTop label={dict.common.backToTop} />
     </div>
   )
 }

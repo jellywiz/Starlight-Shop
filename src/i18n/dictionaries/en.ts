@@ -57,6 +57,7 @@ export const en = {
     updating: 'Updating results…',
     viewAll: 'View all products',
     back: 'Back',
+    backToTop: 'Back to top',
     opensInNewTab: 'Opens Instagram in a new tab',
   },
   home: {
@@ -273,6 +274,7 @@ export const en = {
     browse: 'Browse the pieces',
     save: 'Save',
     saved: 'Saved',
+    viewSaved: 'View saved ({count})',
     send: 'Send my list on Instagram',
     sendCopied: 'Your list is copied. Paste it into your Instagram message.',
     copyList: 'Copy list',

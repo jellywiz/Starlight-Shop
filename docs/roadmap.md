@@ -164,6 +164,20 @@ the store from an iPhone/iPad on free-tier hosting**. Existing backlog IDs from
 
 ---
 
+## Wave 6 — Mobile Shopping Flow & Conversion UX
+
+### 13. Saved Shortlist Visibility, Category Pills, Gallery Arrows & Back-to-Top
+- **Perspective:** Customer UX (Mobile & Desktop)
+- **What changes:**
+  - Live saved-count heart shortcut in the header on phones/tablets (`HeaderFavouritesLink.tsx`) and live plum count pill next to `Saved` in `DesktopNav.tsx`.
+  - Subtle frosted floating toast (`SavedToast.tsx`) when a shopper saves a piece, linking straight to `/favourites` to send their shortlist on Instagram.
+  - One-tap horizontal swipeable category pill bar under the heading on `/products`.
+  - Frosted counter pill + crisp prev/next arrow buttons on multi-photo main product gallery frames (`ProductGallery.tsx`).
+  - Frosted plum **Back to top** button (`BackToTop.tsx`) on the Home and Catalogue pages after scrolling down 560 px.
+- **Migration needed:** No.
+
+---
+
 ## Execution Log
 
 | Wave | Scope                                             | Status   | Commit |
@@ -172,4 +186,5 @@ the store from an iPhone/iPad on free-tier hosting**. Existing backlog IDs from
 | 2    | Favourites & Sticky Bar polish, Recently Viewed, Admin Copy Customer Link | Done (2026-12-16) | `189c598` |
 | 3    | Accessibility/Menu/Theme polish (`P3-1`, `P3-3`–`P3-5`), Metadata/CI/Security (`P3-2`, `P3-10`, `P2-14`) | Done (2026-12-16) | `2592eb4` |
 | 4    | Admin product filter tabs & list quick-copy link, New arrivals quick tile, Saved list message preview | Done (2026-12-16) | `f210d5a` |
-| 5    | Modern Amethyst & Starlight UI refresh: luminous purple hero/canvas, frosted header, shimmer CTAs, card lift/stagger, heart pop, scroll reveals | Done (2026-12-16) | (this commit) |
+| 5    | Modern Amethyst & Starlight UI refresh: luminous purple hero/canvas, frosted header, shimmer CTAs, card lift/stagger, heart pop, scroll reveals | Done (2026-12-16) | `360352a` |
+| 6    | Mobile shopping flow: live header Saved badge, Saved toast shortcut, one-tap catalogue category pills, main gallery arrows, frosted Back-to-Top | Done (2026-12-16) | (this commit) |

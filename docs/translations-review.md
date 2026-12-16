@@ -47,6 +47,7 @@ must be kept; plural entries list one line per form.
 | `common.updating` | Updating results… | ئەنجامەکان نوێ دەکرێنەوە… | جارٍ تحديث النتائج… | ☐ |
 | `common.viewAll` | View all products | هەموو بەرهەمەکان ببینە | عرض كل المنتجات | ☐ |
 | `common.back` | Back | گەڕانەوە | رجوع | ☐ |
+| `common.backToTop` | Back to top | گەڕانەوە بۆ سەرەوە | العودة إلى الأعلى | ☐ |
 | `common.opensInNewTab` | Opens Instagram in a new tab | ئینستاگرام لە تابێکی نوێ دەکاتەوە | يفتح إنستغرام في تبويب جديد | ☐ |
 | `home.heroTitle` | Handmade jewellery with a little starlight | خشڵی دەستکرد بە تیشکێک لە ئەستێرە | مجوهرات يدوية بلمسة من ضوء النجوم | ☐ |
 | `home.heroLead` | Necklaces, bracelets, rings, earrings and accessories made by hand. Browse the catalogue and message us on Instagram to order. | ملوانکە، بازن، ئەڵقە، گوارە و ئەکسسوار کە بە دەست دروست کراون. کاتالۆگەکە ببینە و بۆ داواکردن لە ئینستاگرام نامەمان بۆ بنێرە. | قلائد وأساور وخواتم وأقراط وإكسسوارات مصنوعة يدويًا. تصفّح الكتالوج وراسلنا عبر إنستغرام للطلب. | ☐ |
@@ -227,6 +228,7 @@ must be kept; plural entries list one line per form.
 | `favourites.browse` | Browse the pieces | سەیری پارچەکان بکە | تصفح القطع | ☐ |
 | `favourites.save` | Save | پاشەکەوت بکە | احفظ | ☐ |
 | `favourites.saved` | Saved | پاشەکەوتکراوە | محفوظة | ☐ |
+| `favourites.viewSaved` | View saved ({count}) | بینینی پاشەکەوتکراوەکان ({count}) | عرض المحفوظات ({count}) | ☐ |
 | `favourites.send` | Send my list on Instagram | لیستەکەم لە ئینستاگرام بنێرە | أرسل قائمتي عبر إنستغرام | ☐ |
 | `favourites.sendCopied` | Your list is copied. Paste it into your Instagram message. | لیستەکەت کۆپی کرا. لە نامەکەتدا لە ئینستاگرام دایبنێ. | تم نسخ قائمتك. ألصقها في رسالتك على إنستغرام. | ☐ |
 | `favourites.copyList` | Copy list | لیستەکە کۆپی بکە | نسخ القائمة | ☐ |
@@ -242,4 +244,4 @@ must be kept; plural entries list one line per form.
 | `footer.tagline` | Handmade jewellery and accessories. | خشڵ و ئەکسسواری دەستکرد. | مجوهرات وإكسسوارات مصنوعة يدويًا. | ☐ |
 | `footer.rights` | © {year} Starlight Jewellery. All rights reserved. | © {year} ستارلایت جوێلەری. هەموو مافەکان پارێزراون. | © {year} ستارلايت جوليري. جميع الحقوق محفوظة. | ☐ |
 
-234 strings.
+236 strings.

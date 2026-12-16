@@ -21,6 +21,7 @@ import {
 import { settle } from '@/lib/settle'
 import { dropFromCacheAfterResponse } from '@/lib/site/outage'
 
+import { BackToTop } from './BackToTop'
 import { CatalogUnavailable } from './CatalogUnavailable'
 import { DeliveryFees } from './DeliveryFees'
 import { Reveal } from './Reveal'
@@ -324,6 +325,7 @@ export async function HomeView({ locale, cityId }: { locale: Locale; cityId: num
           </div>
         </section>
       </Reveal>
+      <BackToTop label={dict.common.backToTop} />
     </div>
   )
 }

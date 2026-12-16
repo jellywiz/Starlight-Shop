@@ -379,12 +379,42 @@ export function ProductGallery({
           </div>
         </ViewTransition>
         {total > 1 ? (
-          <p
-            className="pointer-events-none absolute start-3 top-3 rounded-full bg-plum-950/70 px-2.5 py-1 text-xs font-semibold text-white"
-            aria-live="polite"
-          >
-            {t(dict.product.photoCounter, { index: index + 1, total })}
-          </p>
+          <>
+            <p
+              className="pointer-events-none absolute start-3 top-3 rounded-full bg-plum-950/75 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm"
+              aria-live="polite"
+            >
+              {t(dict.product.photoCounter, { index: index + 1, total })}
+            </p>
+            <button
+              type="button"
+              onClick={() => show(index - 1)}
+              aria-label={dict.product.previousPhoto}
+              className="hero-slide-arrow absolute start-3 top-1/2 -translate-y-1/2 opacity-80 transition-opacity hover:opacity-100"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="h-4 w-4 fill-none stroke-current stroke-2 rtl:-scale-x-100"
+              >
+                <path d="m15 6-6 6 6 6" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onClick={() => show(index + 1)}
+              aria-label={dict.product.nextPhoto}
+              className="hero-slide-arrow absolute end-3 top-1/2 -translate-y-1/2 opacity-80 transition-opacity hover:opacity-100"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="h-4 w-4 fill-none stroke-current stroke-2 rtl:-scale-x-100"
+              >
+                <path d="m9 6 6 6-6 6" />
+              </svg>
+            </button>
+          </>
         ) : null}
         <button
           ref={enlargeRef}

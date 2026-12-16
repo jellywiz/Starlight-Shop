@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 
 import { NavigationProgress } from '@/components/site/LinkPending'
 import { PageTransition } from '@/components/site/PageTransition'
+import { SavedToast } from '@/components/site/SavedToast'
 import { SiteFooter } from '@/components/site/SiteFooter'
 import { SiteHeader } from '@/components/site/SiteHeader'
 import { THEME_INIT_SCRIPT } from '@/components/site/ThemeToggle'
@@ -98,6 +99,11 @@ export default async function LocaleLayout({ children, params }: Props) {
           <PageTransition>{children}</PageTransition>
         </main>
         <SiteFooter locale={locale} dict={dict} settings={settings} />
+        <SavedToast
+          locale={locale}
+          savedLabel={dict.favourites.saved}
+          viewSavedTemplate={dict.favourites.viewSaved}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
