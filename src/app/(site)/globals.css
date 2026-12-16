@@ -209,10 +209,15 @@
   .hero-slide-arrow {
     @apply flex h-9 w-9 items-center justify-center rounded-full bg-white/85 text-plum-800 shadow-card ring-1 ring-line-soft transition-colors hover:bg-white;
   }
+  /* 24×24 px tap targets (WCAG 2.2) with a subtle 10 px inner dot (P2-7). */
   .hero-slide-dot {
-    @apply h-2.5 w-2.5 rounded-full bg-plum-800/25 transition-colors;
+    @apply relative flex h-6 w-6 items-center justify-center rounded-full;
   }
-  .hero-slide-dot--active {
+  .hero-slide-dot::after {
+    content: '';
+    @apply block h-2.5 w-2.5 rounded-full bg-plum-800/30 transition-colors;
+  }
+  .hero-slide-dot--active::after {
     @apply bg-plum-800;
   }
   .hero-slide-toggle {

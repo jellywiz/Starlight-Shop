@@ -100,6 +100,7 @@ async function publicationErrors(args: {
       depth: 0,
       overrideAccess: true,
       disableErrors: true,
+      req,
     })
     if (!category) {
       errors.push({ path: 'category', message: t('products.error.categoryGone') })
@@ -126,6 +127,7 @@ async function publicationErrors(args: {
       depth: 0,
       pagination: false,
       overrideAccess: true,
+      req,
     })
     const existing = new Set(media.docs.map((m) => String(m.id)))
     photoIds.forEach((photoId, index) => {

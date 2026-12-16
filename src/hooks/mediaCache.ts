@@ -49,9 +49,36 @@ export function storedObjects(doc: UploadDoc, prefix: string): { key: string; mi
     }))
 }
 
-export const mediaCacheHeaders: CollectionAfterChangeHook = async ({ doc, operation, req }) => {
+/** True when this save stored a new or replaced file that needs the 1-year cache header (P3-8). */
+export function shouldApplyCacheHeaders(args: {
+  operation: string
+  hasFile: boolean
+  filename?: string | null
+  previousFilename?: string | null
+}): boolean {
+  if (args.operation === 'create') {
+    return true
+  }
+  return (
+    args.hasFile ||
+    (Boolean(args.filename) && args.filename !== (args.previousFilename ?? null))
+  )
+}
+
+export const mediaCacheHeaders: CollectionAfterChangeHook = async ({
+  doc,
+  previousDoc,
+  operation,
+  req,
+}) => {
   const settings = s3Settings()
-  if (!settings || operation !== 'create' || req.context?.skipCacheHeaders) {
+  const needsHeaders = shouldApplyCacheHeaders({
+    operation,
+    hasFile: Boolean(req.file),
+    filename: (doc as UploadDoc)?.filename,
+    previousFilename: (previousDoc as UploadDoc | undefined)?.filename,
+  })
+  if (!settings || !needsHeaders || req.context?.skipCacheHeaders) {
     return doc
   }
   const s3 = s3Client(settings)

@@ -11,10 +11,16 @@ import { ProductGrid } from '@/components/site/ProductGrid'
 import { isLocale, type Locale } from '@/i18n/config'
 import { getDictionary, t, tp } from '@/i18n/dictionary'
 import { catalogPath, parseCatalogParams } from '@/lib/catalog/params'
-import { getCatalogFilters, getShopSettings, listProducts } from '@/lib/catalog/queries'
+import {
+  getCatalogFilters,
+  getFeaturedProducts,
+  getShopSettings,
+  listProducts,
+} from '@/lib/catalog/queries'
 import { settle } from '@/lib/settle'
 import {
   type CatalogFilters as FilterOptions,
+  type CatalogItem,
   type CatalogResult,
   CatalogUnavailableError,
   CategoryUnavailableError,
@@ -115,6 +121,16 @@ export default async function ProductsPage({ params, searchParams }: Props) {
 
   const { settings } = unavailable ? await getShopSettings(locale) : { settings: null }
 
+  // When a search or filter returns zero pieces, offer a few featured pieces so the
+  // visitor never lands on a dead end. Only fetched on empty results.
+  let recovery: CatalogItem[] = []
+  if (result && parsed.ok && result.total === 0) {
+    const featured = await settle(getFeaturedProducts(locale))
+    if (featured.ok) {
+      recovery = featured.value.slice(0, 4)
+    }
+  }
+
   const countLabel =
     result && parsed.ok
       ? parsed.query.q
@@ -184,12 +200,27 @@ export default async function ProductsPage({ params, searchParams }: Props) {
                 {countLabel}
               </p>
               {result.total === 0 ? (
-                <div className="card p-6">
-                  <p className="font-semibold">{dict.catalog.noResults}</p>
-                  <p className="mt-1 text-sm text-ink-soft">{dict.catalog.noResultsHint}</p>
-                  <Link href={`/${locale}/products`} className="btn-secondary mt-4">
-                    {dict.catalog.clearFilters}
-                  </Link>
+                <div className="flex flex-col gap-6">
+                  <div className="card p-6">
+                    <p className="font-semibold">{dict.catalog.noResults}</p>
+                    <p className="mt-1 text-sm text-ink-soft">{dict.catalog.noResultsHint}</p>
+                    <Link href={`/${locale}/products`} className="btn-secondary mt-4">
+                      {dict.catalog.clearFilters}
+                    </Link>
+                  </div>
+                  {recovery.length > 0 ? (
+                    <section aria-labelledby="catalog-recovery" className="flex flex-col gap-4">
+                      <h2 id="catalog-recovery" className="section-title">
+                        {dict.catalog.zeroResultsFeatured}
+                      </h2>
+                      <ProductGrid
+                        items={recovery}
+                        locale={locale}
+                        dict={dict}
+                        layout="catalog"
+                      />
+                    </section>
+                  ) : null}
                 </div>
               ) : result.items.length === 0 ? (
                 <div className="card p-6">

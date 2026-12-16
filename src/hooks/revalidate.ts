@@ -51,6 +51,53 @@ export const revalidateAfterChange: CollectionAfterChangeHook = ({ doc, req }) =
   return doc
 }
 
+/**
+ * Products (P3-7): a draft save of a never-published product cannot affect any public
+ * page, so skip the full-site cache purge until a product is published or unpublished.
+ */
+export const revalidateProductAfterChange: CollectionAfterChangeHook = ({
+  doc,
+  previousDoc,
+  req,
+}) => {
+  if (req.context?.disableRevalidate) {
+    return doc
+  }
+  const touchesPublic =
+    doc?._status === 'published' || previousDoc?._status === 'published'
+  if (touchesPublic) {
+    revalidatePublicPages()
+  }
+  return doc
+}
+
+/** Skip cache purge when deleting an unpublished draft that never went live (P3-7). */
+export const revalidateProductAfterDelete: CollectionAfterDeleteHook = ({ doc, req }) => {
+  if (req.context?.disableRevalidate) {
+    return doc
+  }
+  if (doc?._status === 'published' || Boolean(doc?.publishedAt)) {
+    revalidatePublicPages()
+  }
+  return doc
+}
+
+/**
+ * Media (P3-7): a brand-new photo upload (`create`) is not yet attached to any published
+ * product or setting, so skip the full-site cache purge; updates (alt text / file swap)
+ * and deletes still revalidate.
+ */
+export const revalidateMediaAfterChange: CollectionAfterChangeHook = ({
+  doc,
+  operation,
+  req,
+}) => {
+  if (!req.context?.disableRevalidate && operation !== 'create') {
+    revalidatePublicPages()
+  }
+  return doc
+}
+
 export const revalidateAfterDelete: CollectionAfterDeleteHook = ({ doc, req }) => {
   if (!req.context?.disableRevalidate) {
     revalidatePublicPages()

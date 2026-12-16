@@ -22,6 +22,7 @@ must be kept; plural entries list one line per form.
 | `nav.delivery` | Delivery fees | کرێی گەیاندن | أجور التوصيل | ☐ |
 | `nav.about` | About | دەربارە | من نحن | ☐ |
 | `nav.contact` | Contact | پەیوەندی | اتصل بنا | ☐ |
+| `nav.favourites` | Saved | پاشەکەوتکراوەکان | المحفوظات | ☐ |
 | `nav.search` | Search | گەڕان | بحث | ☐ |
 | `nav.language` | Language | زمان | اللغة | ☐ |
 | `nav.openMenu` | Open menu | کردنەوەی مێنیو | فتح القائمة | ☐ |
@@ -33,6 +34,7 @@ must be kept; plural entries list one line per form.
 | `nav.switchToLight` | Switch to light mode | گۆڕین بۆ دۆخی ڕووناک | التبديل إلى الوضع الفاتح | ☐ |
 | `common.available` | Available | بەردەستە | متوفر | ☐ |
 | `common.unavailable` | Unavailable | بەردەست نییە | غير متوفر | ☐ |
+| `common.newPiece` | New | نوێ | جديد | ☐ |
 | `common.price` | Price | نرخ | السعر | ☐ |
 | `common.category` | Category | پۆل | الفئة | ☐ |
 | `common.currencyFormat` | IQD {amount} | {amount} دینار | {amount} د.ع | ☐ |
@@ -57,6 +59,13 @@ must be kept; plural entries list one line per form.
 | `home.playSlideshow` | Resume the slideshow | پیشاندانەکە دەستپێبکەرەوە | استئناف العرض | ☐ |
 | `home.aboutHeading` | About Starlight Jewellery | دەربارەی ستارلایت جوێلەری | عن ستارلايت جوليري | ☐ |
 | `home.contactHeading` | Enquire on Instagram | لە ئینستاگرام پرسیار بکە | استفسر عبر إنستغرام | ☐ |
+| `home.howToHeading` | How ordering works | چۆن داوا دەکەیت | كيف تطلب | ☐ |
+| `home.howTo1Title` | Choose a piece | پارچەیەک هەڵبژێرە | اختر قطعة | ☐ |
+| `home.howTo1Text` | Open the piece you like to see its photos, price and delivery fee. | ئەو پارچەیەی بەدڵتە بکەرەوە بۆ بینینی وێنەکان، نرخ و کرێی گەیاندنەکەی. | افتح القطعة التي تعجبك لترى صورها وسعرها وأجرة التوصيل. | ☐ |
+| `home.howTo2Title` | Message us on Instagram | لە ئینستاگرام نامەمان بۆ بنێرە | راسلنا عبر إنستغرام | ☐ |
+| `home.howTo2Text` | Tap “Enquire on Instagram”: the piece’s link is copied, so just paste it into your message. | دوگمەی «لە ئینستاگرام پرسیار بکە» دابگرە: لینکی پارچەکە کۆپی دەکرێت، تەنها لە نامەکەتدا دایبنێ. | اضغط «استفسر عبر إنستغرام»: يُنسخ رابط القطعة، فقط ألصقه في رسالتك. | ☐ |
+| `home.howTo3Title` | We deliver to you | بۆت دەگەیەنین | نوصلها إليك | ☐ |
+| `home.howTo3Text` | We confirm the piece and the delivery fee with you, then deliver it to your city. | پارچەکە و کرێی گەیاندن لەگەڵت پشتڕاست دەکەینەوە، پاشان دەیگەیەنینە شارەکەت. | نؤكد معك القطعة وأجرة التوصيل، ثم نوصلها إلى مدينتك. | ☐ |
 | `delivery.heading` | Delivery fees | کرێی گەیاندن | أجور التوصيل | ☐ |
 | `delivery.intro` | Choose your city to see the current delivery fee. Fees are information only and are never added to product prices. | شارەکەت هەڵبژێرە بۆ بینینی کرێی گەیاندنی ئێستا. کرێیەکان تەنها بۆ زانیارین و هەرگیز لەسەر نرخی بەرهەمەکان زیاد ناکرێن. | اختر مدينتك لمعرفة أجرة التوصيل الحالية. الأجور للعلم فقط ولا تُضاف أبدًا إلى أسعار المنتجات. | ☐ |
 | `delivery.cityLabel` | Your city | شارەکەت | مدينتك | ☐ |
@@ -73,6 +82,7 @@ must be kept; plural entries list one line per form.
 | `catalog.heading` | Products | بەرهەمەکان | المنتجات | ☐ |
 | `catalog.searchLabel` | Search products | گەڕان لە بەرهەمەکان | البحث في المنتجات | ☐ |
 | `catalog.searchPlaceholder` | Search by name or description | گەڕان بە ناو یان وەسف | ابحث بالاسم أو الوصف | ☐ |
+| `catalog.searchShort` | Search pieces | گەڕان بۆ پارچە | ابحث عن قطعة | ☐ |
 | `catalog.searchButton` | Search | گەڕان | بحث | ☐ |
 | `catalog.filtersHeading` | Filters | فلتەرەکان | التصفية | ☐ |
 | `catalog.openFilters` | Filters | فلتەرەکان | التصفية | ☐ |
@@ -83,6 +93,9 @@ must be kept; plural entries list one line per form.
 | `catalog.categoryLabel` | Category | پۆل | الفئة | ☐ |
 | `catalog.allCategories` | All categories | هەموو پۆلەکان | كل الفئات | ☐ |
 | `catalog.priceLabel` | Price (IQD) | نرخ (دینار) | السعر (د.ع) | ☐ |
+| `catalog.priceUnder25` | Under 25,000 | کەمتر لە 25,000 | أقل من 25,000 | ☐ |
+| `catalog.price25To50` | 25,000–50,000 | 25,000–50,000 | 25,000–50,000 | ☐ |
+| `catalog.priceOver50` | 50,000+ | 50,000+ | 50,000+ | ☐ |
 | `catalog.minPrice` | Minimum price | کەمترین نرخ | أقل سعر | ☐ |
 | `catalog.maxPrice` | Maximum price | زۆرترین نرخ | أعلى سعر | ☐ |
 | `catalog.availabilityLabel` | Availability | بەردەستبوون | التوفر | ☐ |
@@ -107,6 +120,7 @@ must be kept; plural entries list one line per form.
 | `catalog.resultsCountFor.other` | {count} products for “{query}” | {count} بەرهەم بۆ «{query}» | {count} منتج لـ «{query}» | ☐ |
 | `catalog.noResults` | No products match your search. | هیچ بەرهەمێک لەگەڵ گەڕانەکەت ناگونجێت. | لا توجد منتجات مطابقة لبحثك. | ☐ |
 | `catalog.noResultsHint` | Try a different spelling or fewer words, or clear the filters. | ڕێنووسێکی تر یان وشەی کەمتر تاقی بکەرەوە، یان فلتەرەکان بسڕەوە. | جرّب كتابة مختلفة أو كلمات أقل، أو امسح التصفية. | ☐ |
+| `catalog.zeroResultsFeatured` | You might like | لەوانەیە ئەمانەت بەدڵ بێت | قد تعجبك هذه القطع | ☐ |
 | `catalog.pageOf` | Page {page} of {total} | لاپەڕە {page} لە {total} | الصفحة {page} من {total} | ☐ |
 | `catalog.previousPage` | Previous page | لاپەڕەی پێشوو | الصفحة السابقة | ☐ |
 | `catalog.nextPage` | Next page | لاپەڕەی داهاتوو | الصفحة التالية | ☐ |
@@ -152,6 +166,13 @@ must be kept; plural entries list one line per form.
 | `product.description` | Description | وەسف | الوصف | ☐ |
 | `product.enquire` | Enquire on Instagram | لە ئینستاگرام پرسیار بکە | استفسر عبر إنستغرام | ☐ |
 | `product.copyLink` | Copy product link | لینکی بەرهەم کۆپی بکە | نسخ رابط المنتج | ☐ |
+| `product.share` | Share this piece | ئەم پارچەیە هاوبەش بکە | شارك هذه القطعة | ☐ |
+| `product.details` | Details | وردەکاری | التفاصيل | ☐ |
+| `product.detailMaterial` | Material | کەرەستە | المادة | ☐ |
+| `product.detailColour` | Colour | ڕەنگ | اللون | ☐ |
+| `product.detailSize` | Length or size | درێژی یان قەبارە | الطول أو المقاس | ☐ |
+| `product.madeToOrder` | Made to order | بە داواکاری دروست دەکرێت | يُصنع حسب الطلب | ☐ |
+| `product.madeToOrderNote` | Made for you after you order; ask us on Instagram how long it takes. | دوای داواکردن بۆت دروست دەکرێت؛ لە ئینستاگرام لێمان بپرسە چەندی دەخایەنێت. | تُصنع لك بعد طلبها؛ اسألنا عبر إنستغرام عن المدة. | ☐ |
 | `product.linkCopied` | Link copied | لینک کۆپی کرا | تم نسخ الرابط | ☐ |
 | `product.enquireCopied` | Product link copied. Paste it into your Instagram message. | لینکی بەرهەمەکە کۆپی کرا. لە نامەکەتدا لە ئینستاگرام دایبنێ. | تم نسخ رابط المنتج. ألصقه في رسالتك على إنستغرام. | ☐ |
 | `product.copyFailed` | Copying is not available here. Select and copy the link below: | کۆپیکردن لێرە بەردەست نییە. لینکی خوارەوە دیاری بکە و کۆپی بکە: | النسخ غير متاح هنا. حدّد الرابط أدناه وانسخه: | ☐ |
@@ -169,7 +190,7 @@ must be kept; plural entries list one line per form.
 | `contact.copyHandle` | Copy handle | ناوی هەژمار کۆپی بکە | نسخ اسم الحساب | ☐ |
 | `contact.copied` | Copied | کۆپی کرا | تم النسخ | ☐ |
 | `contact.howToHeading` | How to enquire | چۆن پرسیار بکەیت | كيف تستفسر | ☐ |
-| `contact.step1` | Open our Instagram profile and use Message. | پرۆفایلی ئینستاگرامەکەمان بکەرەوە و «نامە» (Message) بەکاربهێنە. | افتح صفحتنا على إنستغرام واستخدم زر «رسالة» (Message). | ☐ |
+| `contact.step1` | Tap “Message us on Instagram”: a chat with us opens straight away. | لە «لە ئینستاگرام نامەمان بۆ بنێرە» بدە: ڕاستەوخۆ گفتوگۆ لەگەڵمان دەکرێتەوە. | اضغط «راسلنا عبر إنستغرام»: تُفتح المحادثة معنا مباشرةً. | ☐ |
 | `contact.step2` | Copy the product link from the product page and paste it into your message. | لینکی بەرهەمەکە لە لاپەڕەی بەرهەم کۆپی بکە و لە نامەکەتدا دایبنێ. | انسخ رابط المنتج من صفحة المنتج وألصقه في رسالتك. | ☐ |
 | `contact.step3` | Tell us your city. Delivery fees by city are listed on the home page. | شارەکەت پێمان بڵێ. کرێی گەیاندن بەپێی شار لە لاپەڕەی سەرەکی نووسراوە. | أخبرنا بمدينتك. أجور التوصيل حسب المدينة مذكورة في الصفحة الرئيسية. | ☐ |
 | `contact.deliveryLink` | See delivery fees | کرێی گەیاندن ببینە | عرض أجور التوصيل | ☐ |
@@ -188,7 +209,26 @@ must be kept; plural entries list one line per form.
 | `search.noMatches` | No matches yet — try another word. | هێشتا هیچ ئەنجامێک نییە — وشەیەکی تر تاقی بکەرەوە. | لا نتائج بعد — جرّب كلمة أخرى. | ☐ |
 | `search.close` | Close search | داخستنی گەڕان | إغلاق البحث | ☐ |
 | `search.loading` | Searching… | گەڕان… | جارٍ البحث… | ☐ |
+| `search.failed` | Suggestions could not be loaded. Press Enter to search all products. | پێشنیارەکان بار نەبوون. Enter دابگرە بۆ گەڕان لە هەموو بەرهەمەکان. | تعذّر تحميل الاقتراحات. اضغط Enter للبحث في كل المنتجات. | ☐ |
+| `search.count.zero` | No suggestions | هیچ پێشنیارێک نییە | لا توجد اقتراحات | ☐ |
+| `search.count.one` | 1 suggestion. Use the up and down arrows to choose. | {count} پێشنیار. تیرەکانی سەرەوە و خوارەوە بۆ هەڵبژاردن بەکاربهێنە. | اقتراح واحد. استخدم السهمين للأعلى والأسفل للاختيار. | ☐ |
+| `search.count.other` | {count} suggestions. Use the up and down arrows to choose. | {count} پێشنیار. تیرەکانی سەرەوە و خوارەوە بۆ هەڵبژاردن بەکاربهێنە. | {count} اقتراح. استخدم السهمين للأعلى والأسفل للاختيار. | ☐ |
+| `faq.heading` | Before you message us | پێش ئەوەی نامەمان بۆ بنێریت | قبل أن تراسلنا | ☐ |
+| `faq.lead` | Quick answers to what people usually ask first. | وەڵامی خێرا بۆ ئەو پرسیارانەی خەڵک زۆرتر سەرەتا دەیکەن. | إجابات سريعة عمّا يسأل عنه الناس عادةً أولًا. | ☐ |
+| `faq.draftTag` | Placeholder | Placeholder | Placeholder | ☐ |
+| `favourites.title` | Saved pieces | پارچە پاشەکەوتکراوەکان | القطع المحفوظة | ☐ |
+| `favourites.lead` | The pieces you saved with the heart, kept on this device only. | ئەو پارچانەی بە دڵەکە پاشەکەوتت کردوون، تەنها لەسەر ئەم ئامێرە. | القطع التي حفظتها بالقلب، محفوظة على هذا الجهاز فقط. | ☐ |
+| `favourites.empty` | Nothing saved yet. Tap the heart on any piece to keep it here. | هێشتا هیچت پاشەکەوت نەکردووە. دڵی سەر هەر پارچەیەک دابگرە بۆ ئەوەی لێرە بمێنێتەوە. | لم تحفظ شيئاً بعد. اضغط على القلب في أي قطعة لتحفظها هنا. | ☐ |
+| `favourites.browse` | Browse the pieces | سەیری پارچەکان بکە | تصفح القطع | ☐ |
+| `favourites.save` | Save | پاشەکەوت بکە | احفظ | ☐ |
+| `favourites.saved` | Saved | پاشەکەوتکراوە | محفوظة | ☐ |
+| `favourites.send` | Send my list on Instagram | لیستەکەم لە ئینستاگرام بنێرە | أرسل قائمتي عبر إنستغرام | ☐ |
+| `favourites.sendCopied` | Your list is copied. Paste it into your Instagram message. | لیستەکەت کۆپی کرا. لە نامەکەتدا لە ئینستاگرام دایبنێ. | تم نسخ قائمتك. ألصقها في رسالتك على إنستغرام. | ☐ |
+| `favourites.listIntro` | Hello, I am interested in these pieces: | سڵاو، حەزم لەم پارچانەیە: | مرحباً، أنا مهتم بهذه القطع: | ☐ |
+| `favourites.loading` | Loading your saved pieces… | پارچە پاشەکەوتکراوەکان بار دەکرێن… | جارٍ تحميل القطع المحفوظة… | ☐ |
+| `favourites.failed` | Your saved pieces could not be loaded right now. Please try again in a moment. | ئێستا نەتوانرا پارچە پاشەکەوتکراوەکان بار بکرێن. تکایە دواتر هەوڵ بدەرەوە. | تعذر تحميل القطع المحفوظة الآن. حاول مرة أخرى بعد قليل. | ☐ |
+| `favourites.retry` | Try again | دووبارە هەوڵ بدەرەوە | حاول مرة أخرى | ☐ |
 | `footer.tagline` | Handmade jewellery and accessories. | خشڵ و ئەکسسواری دەستکرد. | مجوهرات وإكسسوارات مصنوعة يدويًا. | ☐ |
 | `footer.rights` | © {year} Starlight Jewellery. All rights reserved. | © {year} ستارلایت جوێلەری. هەموو مافەکان پارێزراون. | © {year} ستارلايت جوليري. جميع الحقوق محفوظة. | ☐ |
 
-183 strings.
+223 strings.

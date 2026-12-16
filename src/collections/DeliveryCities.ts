@@ -99,6 +99,7 @@ export const DeliveryCities: CollectionConfig = {
             depth: 0,
             limit: 1,
             overrideAccess: true,
+            req,
           })
           if (duplicate.totalDocs > 0) {
             const other = duplicate.docs[0].name?.[locale] ?? duplicate.docs[0].adminTitle

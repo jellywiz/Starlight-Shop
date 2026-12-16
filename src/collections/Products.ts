@@ -5,7 +5,10 @@ import { translatedField } from '@/fields/translated'
 import { adminLabel, adminText, requestLanguage } from '@/i18n/admin'
 import { DEFAULT_LOCALE } from '@/i18n/config'
 import { LIMITS, productBeforeChange, productBeforeValidate } from '@/hooks/products'
-import { revalidateAfterChange, revalidateAfterDelete } from '@/hooks/revalidate'
+import {
+  revalidateProductAfterChange,
+  revalidateProductAfterDelete,
+} from '@/hooks/revalidate'
 import { SIMPLE_DOCUMENT_VIEW } from '@/lib/admin'
 import { MAX_IQD, isValidIqd } from '@/lib/catalog/dinar'
 import { validateSlug } from '@/lib/slug'
@@ -64,8 +67,8 @@ export const Products: CollectionConfig = {
   hooks: {
     beforeValidate: [productBeforeValidate],
     beforeChange: [productBeforeChange],
-    afterChange: [revalidateAfterChange],
-    afterDelete: [revalidateAfterDelete],
+    afterChange: [revalidateProductAfterChange],
+    afterDelete: [revalidateProductAfterDelete],
   },
   fields: [
     {

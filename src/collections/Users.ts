@@ -128,8 +128,14 @@ export const Users: CollectionConfig = {
           collection: 'users',
           where: { role: { equals: 'owner' } },
           overrideAccess: true,
+          req,
         })
-        const target = await req.payload.findByID({ collection: 'users', id, overrideAccess: true })
+        const target = await req.payload.findByID({
+          collection: 'users',
+          id,
+          overrideAccess: true,
+          req,
+        })
         if (target.role === 'owner' && owners.totalDocs <= 1) {
           throw new APIError(
             adminText(requestLanguage(req), 'users.error.lastOwner'),

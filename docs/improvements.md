@@ -149,13 +149,15 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
 
       Drop both so the hero and main photo load first. **Effort: S**
 
-- [ ] **P2-7 Slideshow.** - Pause when off-screen or the tab is hidden (`HeroSlideshow.tsx:90-97`). - Make the dots ≥24 px tap targets (`globals.css:207-208`). - Cross-fade instead of fading from blank (`:136-181`).
+- [x] **P2-7 Slideshow.** _Done 2026-12-16:_ pauses when off-screen (`IntersectionObserver`) or
+      when the tab is hidden (`visibilitychange`); dot buttons are 24×24 px tap targets with a
+      10 px inner dot (`globals.css`); keeps the outgoing slide mounted so pieces cross-fade
+      instead of fading from blank. **Effort: S**
 
-      **Effort: S**
-
-- [ ] **P2-8 Gallery zoom.** - Arrow keys go the wrong way in RTL (`ProductGallery.tsx:138-141`). - Trackpad pinch also zooms the page and the wheel zooms too fast (`:287-292`). - The photo doesn't follow the finger during a swipe (`:164-178`).
-
-      **Effort: S–M**
+- [x] **P2-8 Gallery zoom.** _Done 2026-12-16:_ RTL arrow keys mirror visual direction;
+      non-passive `wheel` listener stops trackpad pinch from zooming the page and scales
+      smoothly with delta; horizontal swipes follow the finger live on both the main photo and
+      unzoomed enlarged view. **Effort: S–M**
 
 - [x] **P2-9 Search suggestions accessibility.** `SiteSearch.tsx`: - Options are tab stops (`:285-326`). - The list doesn't close on blur (`:134-147`). - The live region is inside the hidden list (`:347`). - Failed loads show nothing (`:120-123`). - Stale suggestions flash (`:97-99`).
 
@@ -196,11 +198,10 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
 
 ### Owner / admin / reliability
 
-- [ ] **P2-11 Hook queries don't pass `req`.** `hooks/slugs.ts:61`, `hooks/products.ts:94,120`,
-      `hooks/references.ts:17`, `DeliveryCities.ts:77`, `Users.ts:64,69`,
-      `Media.ts:130,144,155`. These run outside the save's transaction, use extra connections
-      (the pool is 3), and races give raw database errors. Pass `req` everywhere and map
-      unique-violation errors to friendly messages. **Effort: S**
+- [x] **P2-11 Hook queries don't pass `req`.** _Done 2026-12-16:_ forwarded `req` in hook queries
+      across `hooks/slugs.ts`, `hooks/products.ts`, `hooks/references.ts`, `DeliveryCities.ts`,
+      `Users.ts` and `Media.ts` so saves and deletion checks share the current transaction and
+      the 3-connection pool. **Effort: S**
 - [x] **P2-12 The generated REST API is wide open.** _Done 2026-12-09:_ every
       `/api/<collection>` and `/api/globals/<slug>` read now refuses anyone but the owner
       (403); the site's own server-side reads and `/api/catalog`, `/api/favourites` and
@@ -239,11 +240,11 @@ Status legend: `[ ]` open · `[x]` done · `[-]` won't do
       option (`ThemeToggle.tsx:185-209`).
 - [ ] **P3-5 `searchFor.replace('{query}', …)`** garbles queries containing `$&`
       (`SiteSearch.tsx:340`).
-- [ ] **P3-6 Slug generation** can run up to 98 sequential queries on every draft save
-      (`hooks/slugs.ts:60-79`).
-- [ ] **P3-7 Over-eager cache purges** on draft saves of never-published products and on every
-      photo upload (`Products.ts:61`, `Media.ts:218`).
-- [ ] **P3-8 Replaced photo files** miss the one-year cache header (`hooks/mediaCache.ts:54`).
+- [x] **P3-6 Slug generation** can run up to 98 sequential queries on every draft save
+      (`hooks/slugs.ts:60-79`). — _Done 2026-12-16: replaced with a single prefix query and in-memory suffix selection._
+- [x] **P3-7 Over-eager cache purges** on draft saves of never-published products and on every
+      photo upload (`Products.ts:61`, `Media.ts:218`). — _Done 2026-12-16: `revalidateProductAfterChange`/`Delete` and `revalidateMediaAfterChange` skip purges for never-published drafts and newly uploaded unattached photos._
+- [x] **P3-8 Replaced photo files** miss the one-year cache header (`hooks/mediaCache.ts:54`). — _Done 2026-12-16: `shouldApplyCacheHeaders` applies `IMMUTABLE_CACHE` on both new uploads and replaced files._
 - [x] **P3-9 Admin home "drafts" count** ignores unpublished edits to published products
       (`components/admin/Home.tsx:36`). — _Done 2026-12-07: counts every product whose latest save is a draft._
 - [ ] **P3-10 Cache-drop signature** never expires and reuses `PAYLOAD_SECRET`
@@ -440,3 +441,4 @@ Windows tools.
 | 2026-12-09 | P2-13 follow-up                          | `57f9c89`     | HSTS only sent when deployed (Netlify), like `upgrade-insecure-requests`, so a local run behind a self-signed HTTPS proxy never pins it. No migration                                                                                                                                                                                                                                                                                                  |
 | 2026-12-09 | P2-16, P2-17, P2-18, P2-9, P2-10         | `fdf4dff`     | Enquire and Message us open the Instagram chat (ig.me) instead of the profile; "Before you message us" questions on product pages and Contact with the owner's answers (cash, 2–3 days, no returns, care); the Products link and Back return to the same filtered results and scroll position; search suggestions accessible by keyboard and screen reader, close on blur, show failures; removing the search keeps the chosen sort. No migration      |
 | 2026-12-09 | S1–S4 security review                    | `1dae4d0`     | Reset emails 3/hour per address; enquiry counts once per piece per network per day and 30/day; 7-day sign-in; example secret refused in production. No migration                                                                                                                                                                                                                                                                                       |
+| 2026-12-16 | Wave 1: P2-7, P2-8, P2-11, P3-6–P3-8 + UX | (this commit) | Gallery live swipe follow, RTL arrow keys, non-passive pinch/wheel zoom; slideshow off-screen/tab pause, 24 px dots, cross-fade; quick price preset chips and zero-results featured recovery grid; hook queries pass `req`, single-query slug check, targeted cache revalidation, and 1-year cache headers on replaced photos. No migration                                                                                                                   |

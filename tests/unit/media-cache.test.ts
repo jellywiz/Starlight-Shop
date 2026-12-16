@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { IMMUTABLE_CACHE, storedObjects } from '@/hooks/mediaCache'
+import { IMMUTABLE_CACHE, shouldApplyCacheHeaders, storedObjects } from '@/hooks/mediaCache'
 
 describe('storedObjects', () => {
   it('lists the original and every generated size under the storage prefix', () => {
@@ -33,5 +33,33 @@ describe('storedObjects', () => {
 
   it('asks browsers to keep photos for a year: names are unique and never rewritten', () => {
     expect(IMMUTABLE_CACHE).toBe('public, max-age=31536000, immutable')
+  })
+
+  it('applies cache headers on new uploads and replaced files, not alt-text-only edits (P3-8)', () => {
+    expect(shouldApplyCacheHeaders({ operation: 'create', hasFile: true })).toBe(true)
+    expect(
+      shouldApplyCacheHeaders({
+        operation: 'update',
+        hasFile: true,
+        filename: 'new.jpg',
+        previousFilename: 'old.jpg',
+      }),
+    ).toBe(true)
+    expect(
+      shouldApplyCacheHeaders({
+        operation: 'update',
+        hasFile: false,
+        filename: 'new.jpg',
+        previousFilename: 'old.jpg',
+      }),
+    ).toBe(true)
+    expect(
+      shouldApplyCacheHeaders({
+        operation: 'update',
+        hasFile: false,
+        filename: 'same.jpg',
+        previousFilename: 'same.jpg',
+      }),
+    ).toBe(false)
   })
 })

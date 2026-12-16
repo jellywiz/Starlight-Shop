@@ -12,7 +12,7 @@ import { type AdminLanguage, adminLabel, adminText, requestLanguage } from '@/i1
 import { SIMPLE_DOCUMENT_VIEW } from '@/lib/admin'
 import { mediaCacheHeaders } from '@/hooks/mediaCache'
 import { blurPreview } from '@/lib/media-preview'
-import { revalidateAfterChange, revalidateAfterDelete } from '@/hooks/revalidate'
+import { revalidateAfterDelete, revalidateMediaAfterChange } from '@/hooks/revalidate'
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_PIXELS } from '@/lib/upload-limits'
 
 const filename = fileURLToPath(import.meta.url)
@@ -143,20 +143,30 @@ async function findReferences(
   const { payload } = req
 
   const using = { photos: { in: [mediaId] } }
-  const [published, latest] = await Promise.all(
-    [false, true].map((draft) =>
-      payload.find({
-        collection: 'products',
-        where: using,
-        depth: 0,
-        limit: 5,
-        pagination: false,
-        overrideAccess: true,
-        draft,
-        select: { adminTitle: true, slug: true },
-      }),
-    ),
-  )
+  // Run inside the current transaction (`req`) so deletion checks share the connection
+  // pool cleanly (P2-11).
+  const published = await payload.find({
+    collection: 'products',
+    where: using,
+    depth: 0,
+    limit: 5,
+    pagination: false,
+    overrideAccess: true,
+    draft: false,
+    select: { adminTitle: true, slug: true },
+    req,
+  })
+  const latest = await payload.find({
+    collection: 'products',
+    where: using,
+    depth: 0,
+    limit: 5,
+    pagination: false,
+    overrideAccess: true,
+    draft: true,
+    select: { adminTitle: true, slug: true },
+    req,
+  })
   const seen = new Set<string>()
   for (const doc of [...published.docs, ...latest.docs]) {
     if (seen.has(String(doc.id))) {
@@ -174,6 +184,7 @@ async function findReferences(
     slug: 'shop-settings',
     depth: 0,
     overrideAccess: true,
+    req,
   })
   const logo = settings?.logo
   const logoId = typeof logo === 'object' && logo !== null ? logo.id : logo
@@ -234,7 +245,7 @@ export const Media: CollectionConfig = {
         return data
       },
     ],
-    afterChange: [mediaCacheHeaders, revalidateAfterChange],
+    afterChange: [mediaCacheHeaders, revalidateMediaAfterChange],
     afterDelete: [revalidateAfterDelete],
     beforeOperation: [
       async ({ operation, req }) => {

@@ -74,8 +74,14 @@ export function HeroSlideshow({
 }) {
   const total = pieces.length
   const [index, setIndex] = useState(0)
+  // Keep the outgoing slide mounted during transition so slides cross-fade instead of
+  // fading in from blank white (P2-7).
+  const [prevIndex, setPrevIndex] = useState<number | null>(null)
   const [playing, setPlaying] = useState(true)
   const [paused, setPaused] = useState(false)
+  const [inView, setInView] = useState(true)
+  const [tabVisible, setTabVisible] = useState(true)
+  const rootRef = useRef<HTMLDivElement>(null)
   const reducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
     prefersReducedMotion,
@@ -85,14 +91,48 @@ export function HeroSlideshow({
   const swiped = useRef(false)
 
   const current = pieces[Math.min(index, total - 1)]
-  const rotating = playing && !paused && !reducedMotion && total > 1
+  const rotating = playing && !paused && inView && tabVisible && !reducedMotion && total > 1
+
+  const goTo = (next: number) => {
+    const normalized = ((next % total) + total) % total
+    setIndex((curr) => {
+      if (curr !== normalized) {
+        setPrevIndex(curr)
+      }
+      return normalized
+    })
+  }
+
+  // Pause auto-rotation when the slideshow scrolls off-screen or the tab is hidden (P2-7).
+  useEffect(() => {
+    const el = rootRef.current
+    if (el && typeof IntersectionObserver !== 'undefined') {
+      const observer = new IntersectionObserver(
+        ([entry]) => setInView(entry.isIntersecting),
+        { threshold: 0.1 },
+      )
+      observer.observe(el)
+      return () => observer.disconnect()
+    }
+  }, [])
+
+  useEffect(() => {
+    const onVisibility = () => setTabVisible(document.visibilityState === 'visible')
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [])
 
   useEffect(() => {
     if (!rotating) {
       return
     }
     // Recreated whenever the index changes, so a manual change restarts the countdown.
-    const timer = setInterval(() => setIndex((i) => (i + 1) % total), HERO_SLIDE_MS)
+    const timer = setInterval(() => {
+      setIndex((curr) => {
+        setPrevIndex(curr)
+        return (curr + 1) % total
+      })
+    }, HERO_SLIDE_MS)
     return () => clearInterval(timer)
   }, [rotating, total, index])
 
@@ -100,7 +140,7 @@ export function HeroSlideshow({
     return null
   }
 
-  const step = (delta: 1 | -1) => setIndex((i) => (i + delta + total) % total)
+  const step = (delta: 1 | -1) => goTo(index + delta)
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.isPrimary) {
@@ -132,11 +172,19 @@ export function HeroSlideshow({
   }
 
   const href = (piece: HeroPiece) => `/${locale}/products/${piece.slug}`
-  // The next piece is mounted (hidden) so its photo is already loading when its turn comes.
-  const mounted = total > 1 ? [index, (index + 1) % total] : [index]
+  // Mount the outgoing slide (for cross-fade), the active slide, and the next slide
+  // (preloading), deduplicated so at most 3 photos are in the DOM at once.
+  const mounted = Array.from(
+    new Set(
+      [prevIndex, index, total > 1 ? (index + 1) % total : null].filter(
+        (i): i is number => i !== null && i < total,
+      ),
+    ),
+  )
 
   return (
     <div
+      ref={rootRef}
       role="region"
       aria-roledescription="carousel"
       aria-label={dict.home.featuredHeading}
@@ -218,12 +266,12 @@ export function HeroSlideshow({
             >
               <Chevron direction="next" />
             </button>
-            <div className="absolute inset-x-0 bottom-2 flex justify-center gap-1.5">
+            <div className="absolute inset-x-0 bottom-1 flex justify-center gap-0.5">
               {pieces.map((piece, i) => (
                 <button
                   key={piece.id}
                   type="button"
-                  onClick={() => setIndex(i)}
+                  onClick={() => goTo(i)}
                   aria-label={t(dict.home.slideLabel, { index: i + 1, total }, locale)}
                   aria-current={i === index ? 'true' : undefined}
                   className={`hero-slide-dot ${i === index ? 'hero-slide-dot--active' : ''}`}

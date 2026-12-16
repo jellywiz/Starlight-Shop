@@ -2,7 +2,7 @@
 
 A short briefing for a developer or AI assistant picking up this repository. It says what
 the project is, where things live and what is in progress. Details live in the docs linked
-below. **Last updated: 9 December 2026** (main at `101bd80`).
+below. **Last updated: 16 December 2026**.
 
 > **Keep this file current.** When a change lands that a newcomer would need to know about
 > (new stack piece, new env variable, a migration, an owner decision, a backlog item done
@@ -123,27 +123,23 @@ browser job that seeds a database, builds, serves and runs every Playwright jour
   as Google rejects `MadeToOrder`) and `BreadcrumbList`; bare paths (`/about`,
   `/products/...`) 308-redirect to `/ckb/...`.
 
-## Work in flight (as of 9 December 2026)
+## Work in flight (as of 16 December 2026)
 
-None — PRs #1 (`P2-12`), #2 (`CONTEXT.md`), #3 (`P2-2`, `P2-5`) and #4 (`P2-13`), along
-with the admin time-savers, password reset and enquiry-count commits, are all merged on
-`main`.
+None — PRs #1–#5, the security review fixes (`1dae4d0`), and Product Owner Roadmap Wave 1
+(`P2-7`, `P2-8`, `P2-11`, `P3-6`–`P3-8`, quick price chips, zero-results recovery) are all
+on `main`.
 
-Open: the shop-experience PR (P2-9, P2-10, P2-16, P2-17, P2-18) from
-`claude/project-thread-23pztn`.
+## Open backlog (docs/improvements.md & docs/roadmap.md)
 
-## Open backlog (docs/improvements.md)
+Done: P0, all of P1, P2-1 through P2-13, P2-15 through P2-18, P3-6 through P3-9, P3-11,
+P3-12, all UI (U1–U15), admin items A1–A14, and Roadmap Wave 1. Still open:
 
-Done: P0, all of P1, P2-1 through P2-6, P2-9, P2-10, P2-12, P2-13, P2-15, P2-16, P2-17, P2-18, P3-9, P3-11, P3-12, all UI
-(U1-U15) and admin items A1-A14. Still open:
-
-- **P2 visitors:** P2-7 slideshow (pause off-screen, bigger dots, cross-fade), P2-8 gallery
-  zoom fixes (RTL arrow keys, trackpad pinch, swipe follow).
-- **P2 admin and reliability:** P2-11 hook queries should pass `req` (transactions, pool
-  of 3), P2-14 CI gaps (migration drift check, `pnpm audit`, Dependabot).
-- **P3 polish:** accessibility and metadata polish, phone menu closing, theme toggle icon,
-  `$&` in search text, slug query count, over-eager cache purges, cache header on
-  replaced photos, cache-drop signature.
+- **P2 admin and reliability:** P2-14 CI gaps (migration drift check, `pnpm audit`, Dependabot).
+- **Roadmap Wave 2:** Favourites clear/copy & sticky-bar save toggle, Recently Viewed strip,
+  Admin one-tap Copy customer link ([roadmap.md](roadmap.md)).
+- **P3 polish (Wave 3):** accessibility and metadata polish (`P3-1`, `P3-2`), phone menu
+  closing (`P3-3`), theme toggle icon/auto (`P3-4`), `$&` in search text (`P3-5`),
+  cache-drop signature (`P3-10`).
 - **A15:** the owner's real-iPad check (`docs/ipad-check.md`).
 - **Follow-up:** enforce the full CSP on `/admin` once report-only runs clean; move to
   Payload 3.94+ after updating Node to 26.13.1 or newer.
@@ -151,6 +147,7 @@ Done: P0, all of P1, P2-1 through P2-6, P2-9, P2-10, P2-12, P2-13, P2-15, P2-16,
 ## Docs map
 
 - [README.md](../README.md): overview, commands, layout
+- [roadmap.md](roadmap.md): Product Owner roadmap (Waves 1–3)
 - [setup-mac.md](setup-mac.md): developer setup from a clean Mac
 - [deployment.md](deployment.md): env variables, Supabase, Netlify, release procedure
 - [operations.md](operations.md): owner's daily guide, backups, restore, password recovery

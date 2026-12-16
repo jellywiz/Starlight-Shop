@@ -2,7 +2,6 @@
 
 import {
   type PointerEvent as ReactPointerEvent,
-  type WheelEvent as ReactWheelEvent,
   useCallback,
   useEffect,
   useId,
@@ -110,6 +109,8 @@ export function ProductGallery({
   const [index, setIndex] = useState(0)
   const [zoom, setZoom] = useState<Zoom>(NO_ZOOM)
   const [dragging, setDragging] = useState(false)
+  const [mainDragX, setMainDragX] = useState(0)
+  const [stageDragX, setStageDragX] = useState(0)
   // The enlarged view's photo exists only once the dialog has been opened, so it never
   // competes with the main photo while the page loads (F4).
   const [enlargedOnce, setEnlargedOnce] = useState(false)
@@ -139,9 +140,9 @@ export function ProductGallery({
         return
       }
       if (event.key === 'ArrowRight') {
-        show(index + 1)
+        show(index + (isRtl(dialog) ? -1 : 1))
       } else if (event.key === 'ArrowLeft') {
-        show(index - 1)
+        show(index + (isRtl(dialog) ? 1 : -1))
       } else if (event.key === '+' || event.key === '=') {
         setZoom((z) => zoomAt(z, z.scale * 1.5, { x: 0, y: 0 }, sizeOf(stageRef.current)))
       } else if (event.key === '-') {
@@ -162,16 +163,47 @@ export function ProductGallery({
     }
   }, [index, show])
 
-  // --- Swipe on the main image (one pointer, mostly horizontal) ---
+  // Non-passive wheel listener on the enlarged stage: stops trackpad pinch (ctrlKey) from
+  // zooming the whole page, and scales smoothly with delta magnitude instead of fixed jumps.
+  useEffect(() => {
+    const stage = stageRef.current
+    if (!stage) {
+      return
+    }
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault()
+      const point = relativeTo(stage, event.clientX, event.clientY)
+      const clamped = Math.max(-120, Math.min(120, event.deltaY))
+      const sensitivity = event.ctrlKey ? 0.01 : 0.0025
+      const factor = Math.exp(-clamped * sensitivity)
+      setZoom((z) => zoomAt(z, z.scale * factor, point, sizeOf(stage)))
+    }
+    stage.addEventListener('wheel', onWheel, { passive: false })
+    return () => stage.removeEventListener('wheel', onWheel)
+  }, [total])
+
+  // --- Swipe on the main image (one pointer, mostly horizontal, with live finger follow) ---
   const mainSwipe = useRef<{ id: number; x: number; y: number } | null>(null)
   const onMainPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (total > 1 && event.isPrimary) {
       mainSwipe.current = { id: event.pointerId, x: event.clientX, y: event.clientY }
     }
   }
+  const onMainPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const start = mainSwipe.current
+    if (!start || start.id !== event.pointerId) {
+      return
+    }
+    const dx = event.clientX - start.x
+    const dy = event.clientY - start.y
+    if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      setMainDragX(Math.max(-120, Math.min(120, dx * 0.65)))
+    }
+  }
   const onMainPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
     const start = mainSwipe.current
     mainSwipe.current = null
+    setMainDragX(0)
     if (start && start.id === event.pointerId) {
       const dx = event.clientX - start.x
       if (isSwipe(dx, event.clientY - start.y)) {
@@ -247,6 +279,13 @@ export function ProductGallery({
       setZoom(
         clampPan({ ...g.startZoom, x: g.startZoom.x + dx, y: g.startZoom.y + dy }, sizeOf(stage)),
       )
+    } else if (list.length === 1 && g.startZoom.scale === 1 && total > 1) {
+      // Follow the finger horizontally while unzoomed so swiping feels responsive.
+      const dx = event.clientX - g.startCenter.x
+      const dy = event.clientY - g.startCenter.y
+      if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        setStageDragX(Math.max(-140, Math.min(140, dx * 0.65)))
+      }
     }
   }
 
@@ -263,6 +302,7 @@ export function ProductGallery({
       return
     }
     setDragging(false)
+    setStageDragX(0)
     if (!start) {
       return
     }
@@ -285,13 +325,6 @@ export function ProductGallery({
         g.lastTap = now
       }
     }
-  }
-
-  const onStageWheel = (event: ReactWheelEvent<HTMLDivElement>) => {
-    const point = relativeTo(event.currentTarget, event.clientX, event.clientY)
-    const stage = sizeOf(event.currentTarget)
-    const factor = event.deltaY < 0 ? 1.15 : 1 / 1.15
-    setZoom((z) => zoomAt(z, z.scale * factor, point, stage))
   }
 
   if (!current) {
@@ -320,19 +353,29 @@ export function ProductGallery({
           <div
             className="aspect-[4/5] max-h-[calc(100dvh-7rem)] w-full touch-pan-y select-none"
             onPointerDown={onMainPointerDown}
+            onPointerMove={onMainPointerMove}
             onPointerUp={onMainPointerUp}
             onPointerCancel={() => {
               mainSwipe.current = null
+              setMainDragX(0)
             }}
           >
-            <ResponsiveImage
-              image={current}
-              sizes="(min-width: 1024px) 55vw, 100vw"
-              labels={labels}
-              priority
-              backdrop
-              className="pointer-events-none h-full w-full object-contain"
-            />
+            <div
+              className="h-full w-full"
+              style={{
+                transform: mainDragX ? `translateX(${mainDragX}px)` : undefined,
+                transition: mainDragX ? 'none' : 'transform 160ms ease-out',
+              }}
+            >
+              <ResponsiveImage
+                image={current}
+                sizes="(min-width: 1024px) 55vw, 100vw"
+                labels={labels}
+                priority
+                backdrop
+                className="pointer-events-none h-full w-full object-contain"
+              />
+            </div>
           </div>
         </ViewTransition>
         {total > 1 ? (
@@ -430,13 +473,12 @@ export function ProductGallery({
             onPointerMove={onStagePointerMove}
             onPointerUp={onStagePointerUp}
             onPointerCancel={onStagePointerUp}
-            onWheel={onStageWheel}
             data-zoom={zoom.scale.toFixed(2)}
           >
             <div
               className="flex h-full w-full items-center justify-center"
               style={{
-                transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})`,
+                transform: `translate(${zoom.x + stageDragX}px, ${zoom.y}px) scale(${zoom.scale})`,
                 transition: dragging ? 'none' : 'transform 120ms ease-out',
               }}
             >

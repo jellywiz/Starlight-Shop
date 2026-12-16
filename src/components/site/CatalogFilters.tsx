@@ -291,7 +291,37 @@ function FilterForm({
 
       <fieldset aria-describedby={price ? id('price-error') : undefined}>
         <legend className="text-sm font-semibold">{dict.catalog.priceLabel}</legend>
-        <div className="mt-1 grid grid-cols-2 gap-2">
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {(
+            [
+              { label: dict.catalog.priceUnder25, min: '', max: '25000' },
+              { label: dict.catalog.price25To50, min: '25000', max: '50000' },
+              { label: dict.catalog.priceOver50, min: '50000', max: '' },
+            ] as const
+          ).map((preset) => {
+            const active = values.min.trim() === preset.min && values.max.trim() === preset.max
+            return (
+              <button
+                key={`${preset.min}-${preset.max}`}
+                type="button"
+                aria-pressed={active}
+                onClick={() =>
+                  update(active ? { min: '', max: '' } : { min: preset.min, max: preset.max })
+                }
+                className={`rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset transition-colors ${
+                  active
+                    ? 'bg-primary text-on-primary ring-primary'
+                    : 'bg-surface text-ink-soft ring-line hover:bg-surface-2 hover:text-heading'
+                }`}
+              >
+                <bdi dir="ltr" className="ltr-isolate">
+                  {preset.label}
+                </bdi>
+              </button>
+            )
+          })}
+        </div>
+        <div className="mt-2 grid grid-cols-2 gap-2">
           <div>
             <label htmlFor={id('min')} className="block text-xs text-ink-soft">
               {dict.catalog.minPrice}

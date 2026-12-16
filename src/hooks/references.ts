@@ -25,6 +25,7 @@ export async function countProductsReferencing(
     limit: 3,
     overrideAccess: true,
     draft: !options.publishedOnly,
+    req,
   })
   return {
     total: result.totalDocs,

@@ -1,0 +1,141 @@
+# Product Owner Roadmap — Starlight Jewellery
+
+**Author:** Product Owner review  
+**Date:** 16 December 2026  
+**Baseline:** `main` at `c7be25b` (all P0, P1, UI U1–U15, and Admin A1–A14 items complete)
+
+This document captures the next set of product, UX, and reliability improvements from two
+perspectives: **shoppers browsing on phones from Instagram** and **the shop owner running
+the store from an iPhone/iPad on free-tier hosting**. Existing backlog IDs from
+[improvements.md](improvements.md) are cross-referenced where applicable.
+
+---
+
+## Wave 1 — Highest Impact (Recommended Next)
+
+### 1. Native-feeling Jewellery Gallery & Home Slideshow (`P2-8`, `P2-7`)
+- **Perspective:** Customer UX (Mobile & RTL)
+- **Why it matters:** Jewellery is a visual, detail-driven purchase. Right now the product
+  gallery stays static while a finger drags (no live swipe follow), RTL keyboard arrows
+  move opposite to visual direction, and trackpad pinch zooms the whole browser page. On
+  the home page, slideshow dots are small tap targets (< 24 px), slides fade through blank
+  instead of cross-fading, and auto-rotation keeps running off-screen.
+- **What changes:**
+  - **ProductGallery (`src/components/site/ProductGallery.tsx`):**
+    - Live finger-follow transform while swiping horizontally on the main frame and
+      unzoomed enlarged view, snapping smoothly on release.
+    - Mirror `ArrowLeft` / `ArrowRight` keyboard navigation in RTL (`ckb`, `ar`).
+    - Prevent browser page zoom on trackpad pinch (`wheel` with `ctrlKey`) inside the
+      enlarged dialog and tune wheel zoom sensitivity so inspecting details feels smooth.
+  - **HeroSlideshow (`src/components/site/HeroSlideshow.tsx`, `globals.css`):**
+    - Pause auto-rotation when the slideshow scrolls off-screen (`IntersectionObserver`)
+      or when the tab is hidden (`visibilitychange`).
+    - Increase dot tap targets to at least `24 × 24 px` (visually subtle, easy to tap).
+    - Smooth cross-fade between pieces instead of fading from blank.
+- **Migration needed:** No.
+
+### 2. Backend Reliability & Faster Admin Saves (`P2-11`, `P3-6`, `P3-7`, `P3-8`)
+- **Perspective:** Owner / Admin & Free-Tier Reliability
+- **Why it matters:** Production runs on Supabase's free tier with a 3-connection pool.
+  Several hook queries run outside the active transaction without passing `req`, slug
+  generation can run up to 98 sequential queries on draft saves, every draft save or
+  standalone photo upload purges the entire Netlify CDN cache unnecessarily, and replaced
+  photo files miss the 1-year browser cache header.
+- **What changes:**
+  - Pass `req` into hook queries across `hooks/slugs.ts`, `hooks/products.ts`,
+    `hooks/references.ts`, `DeliveryCities.ts`, `Users.ts`, and `Media.ts`, and map
+    PostgreSQL unique-violation errors (`23505`) to friendly admin messages (`P2-11`).
+  - Replace the sequential slug-collision loop with a single prefix query (`P3-6`).
+  - Skip full-site `revalidatePublicPages()` on draft saves of never-published products
+    and on standalone photo uploads not yet attached to a published product (`P3-7`).
+  - Apply the 1-year `Cache-Control` header when a photo file is replaced (`P3-8`).
+- **Migration needed:** No.
+
+### 3. Quick Price Chips & Zero-Results Recovery on the Catalogue
+- **Perspective:** Customer Discovery & Conversion (Mobile)
+- **Why it matters:** Shoppers browsing on phones rarely want to type 5-digit Iraqi dinar
+  amounts (`25000`, `50000`) into two text boxes. And when a search returns 0 matches,
+  showing a dead-end empty screen causes shoppers to bounce back to Instagram.
+- **What changes:**
+  - Add one-tap **price range preset chips** (e.g., *Under 25,000*, *25,000–50,000*,
+    *50,000+*) above the Min/Max inputs in `CatalogFilters.tsx` (trilingual, works with
+    existing URL params `min`/`max`, no schema change).
+  - When a catalogue search/filter returns 0 products, show a **"Featured pieces"**
+    recovery grid below the "Clear filters" action so the shopper always sees jewellery.
+- **Migration needed:** No.
+
+---
+
+## Wave 2 — Shopping Convenience & Owner Time-Savers
+
+### 4. Saved Pieces ("Favourites") & Mobile Sticky Bar Polish
+- **Perspective:** Customer UX
+- **Why it matters:** After messaging the shop about their saved shortlist, shoppers have
+  no one-tap way to clear their list. And while scrolling down a product page on a phone,
+  there is no way to heart/save the piece from the sticky bottom bar.
+- **What changes:**
+  - Add a **"Clear list"** button (with inline confirmation) and a secondary **Copy list**
+    icon button on `/favourites` (`FavouritesList.tsx`).
+  - Add a compact heart (`FavouriteButton`) next to "Enquire on Instagram" in the mobile
+    `StickyEnquire` bar on product pages.
+- **Migration needed:** No.
+
+### 5. "Recently Viewed" Strip on Product Pages
+- **Perspective:** Customer UX (Comparison Shopping)
+- **Why it matters:** Handmade jewellery shoppers compare 3–4 pieces before deciding which
+  one to ask about, often without explicitly tapping the heart button.
+- **What changes:**
+  - Track the last 4 viewed product slugs in `sessionStorage` (zero cookies, zero server
+    tracking, reusing `/api/favourites` projection).
+  - Render a compact **"Recently viewed"** row beneath "More from this category" on
+    product pages when the visitor has viewed other pieces in the session.
+- **Migration needed:** No.
+
+### 6. One-Tap "Copy Customer Link" in Admin Product Form
+- **Perspective:** Owner / Admin Efficiency
+- **Why it matters:** When replying to Instagram DMs (*"Send me the link to the silver moon
+  ring in Arabic"*), the owner currently has to open the public site and switch languages
+  to copy a link.
+- **What changes:**
+  - Add a compact **Copy customer link** bar (`کوردی` / `العربية` / `English`) on
+    published products in the admin form that copies the canonical `SITE_URL` link in one
+    tap.
+- **Migration needed:** No.
+
+---
+
+## Wave 3 — Polish, Accessibility & Long-Term Hardening
+
+### 7. Frontend Accessibility, Mobile Menu & Theme Toggle (`P3-1`, `P3-3`, `P3-4`, `P3-5`)
+- Darken `--color-ink-muted` on lilac panels to pass WCAG AA ≥ 4.5:1 (`P3-1`).
+- Fix `h1` → `h3` heading jump in product cards, distinct footer `<nav>` label,
+  `aria-current` on desktop nav, non-redundant card image alt text, and `FilterChips`
+  focus/aria polish (`P3-1`).
+- Close mobile menu on outside tap or browser Back/Forward (`P3-3`).
+- Fix dark-mode icon flash and add "Auto / follow system" option to `ThemeToggle` (`P3-4`).
+- Fix `$&` replacement bug in `SiteSearch` (`P3-5`).
+
+### 8. SEO Metadata & Security Hardening (`P3-2`, `P3-10`, `P2-14`)
+- Preserve `og:locale` on product OpenGraph, word-boundary meta description trimming,
+  dedicated About meta description, dynamic `x-default`, and crawler-visible language
+  links (`P3-2`).
+- Add timestamp expiration and a derived HMAC key to the outage cache-drop signature
+  (`P3-10`).
+- Add `pnpm audit`, Dependabot, and migration drift verification in CI (`P2-14`).
+- Clean up stale "Open: PR #5" line in [CONTEXT.md](CONTEXT.md).
+
+### 9. Owner & Maintenance Follow-ups (Separate Schedule)
+- **A15:** Owner's 10-minute real-iPad walkthrough ([ipad-check.md](ipad-check.md)).
+- **Admin CSP:** Promote `/admin` from `Content-Security-Policy-Report-Only` to enforced
+  once console logs are verified clean.
+- **Payload 3.94+:** Upgrade after updating Node to ≥ 26.13.1.
+
+---
+
+## Execution Log
+
+| Wave | Scope                                             | Status   | Commit |
+| ---- | ------------------------------------------------- | -------- | ------ |
+| 1    | Gallery/Slideshow UX (`P2-7`, `P2-8`), Reliability (`P2-11`, `P3-6`–`P3-8`), Price chips & Zero-results recovery | Done (2026-12-16) | (this commit) |
+| 2    | Favourites & Sticky Bar polish, Recently Viewed, Admin Copy Customer Link | Proposed | —      |
+| 3    | Accessibility/Menu/Theme polish (`P3-1`, `P3-3`–`P3-5`), Metadata/CI/Security (`P3-2`, `P3-10`, `P2-14`) | Proposed | —      |

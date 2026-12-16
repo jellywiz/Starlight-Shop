@@ -56,26 +56,38 @@ export async function uniqueSlug(
   base: string,
   excludeId?: number | string,
 ): Promise<string> {
-  let candidate = base
-  for (let i = 2; i < 100; i += 1) {
-    const clash = await req.payload.find({
-      collection,
-      where: {
-        and: [
-          { slug: { equals: candidate } },
-          ...(excludeId !== undefined ? [{ id: { not_equals: excludeId } }] : []),
-        ],
-      },
-      depth: 0,
-      limit: 1,
-      // Products: unpublished drafts hold addresses too.
-      draft: collection === 'products',
-      overrideAccess: true,
-    })
-    if (clash.totalDocs === 0) {
+  // One prefix query inside the current transaction instead of up to 98 sequential checks
+  // (P2-11, P3-6). `base` is already ASCII `[a-z0-9-]+`, so `like` needs no escaping.
+  const existing = await req.payload.find({
+    collection,
+    where: {
+      and: [
+        { slug: { like: base } },
+        ...(excludeId !== undefined ? [{ id: { not_equals: excludeId } }] : []),
+      ],
+    },
+    depth: 0,
+    limit: 0,
+    pagination: false,
+    select: { slug: true },
+    // Products: unpublished drafts hold addresses too.
+    draft: collection === 'products',
+    overrideAccess: true,
+    req,
+  })
+  const taken = new Set(
+    existing.docs
+      .map((doc) => (typeof doc.slug === 'string' ? doc.slug : null))
+      .filter((s): s is string => s !== null),
+  )
+  if (!taken.has(base)) {
+    return base
+  }
+  for (let i = 2; i < 1000; i += 1) {
+    const candidate = `${base}-${i}`
+    if (!taken.has(candidate)) {
       return candidate
     }
-    candidate = `${base}-${i}`
   }
   return `${base}-${Date.now()}`
 }
