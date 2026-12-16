@@ -415,14 +415,16 @@
       link-pending-reveal 0s 150ms both,
       nav-progress-grow 6s cubic-bezier(0.1, 0.8, 0.3, 1) 150ms both;
   }
-  .category-tile {
+  .category-tile,
+  .new-arrivals-tile {
     background: var(--color-pastel-lilac);
     transition:
       transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
       box-shadow 220ms ease,
       border-color 220ms ease;
   }
-  .category-tile:hover {
+  .category-tile:hover,
+  .new-arrivals-tile:hover {
     transform: translateY(-2px);
   }
   .category-tile:hover .category-tile__photo img {

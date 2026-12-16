@@ -185,7 +185,7 @@ export async function HomeView({ locale, cityId }: { locale: Locale; cityId: num
             <li className="shrink-0">
               <Link
                 href={catalogPath(locale, { sort: 'newest' })}
-                className="category-tile inline-flex h-full items-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold text-primary ring-1 ring-primary/25 transition-shadow hover:shadow-card-hover sm:px-5 sm:py-4"
+                className="new-arrivals-tile inline-flex h-full items-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold text-primary ring-1 ring-primary/25 transition-shadow hover:shadow-card-hover sm:px-5 sm:py-4"
               >
                 <SparkleIcon className="h-3.5 w-3.5 text-primary" />
                 {dict.home.newArrivals}

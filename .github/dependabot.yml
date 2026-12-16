@@ -5,6 +5,16 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # Payload 3.94+ requires Node >= 26.13.1 and new Kurdish admin translation keys.
+      - dependency-name: 'payload'
+      - dependency-name: '@payloadcms/*'
+      # Hold TypeScript 6.x until Next.js and Payload support it.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+      # Keep @types/node aligned with Node 22 LTS (CI & Netlify runtime).
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     groups:
       minor-and-patch:
         update-types:
@@ -14,4 +24,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 2
+    groups:
+      actions:
+        patterns:
+          - '*'
