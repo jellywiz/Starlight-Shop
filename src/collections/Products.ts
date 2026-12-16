@@ -40,6 +40,9 @@ export const Products: CollectionConfig = {
     defaultColumns: ['adminTitle', 'priceIqd', '_status', 'isAvailable', 'featured', 'category'],
     listSearchableFields: ['adminTitle'],
     description: adminLabel('products.help'),
+    components: {
+      beforeListTable: ['@/components/admin/ProductFilterTabs#ProductFilterTabs'],
+    },
     preview: (doc) => {
       const slug = typeof doc?.slug === 'string' ? doc.slug : ''
       // A separate, never-cached route (src/app/(site)/[locale]/products/[slug]/preview).

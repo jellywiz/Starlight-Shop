@@ -176,6 +176,15 @@ export async function HomeView({ locale, cityId }: { locale: Locale; cityId: num
             className="category-list -mx-4 mt-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:mt-5 sm:flex-wrap sm:overflow-visible sm:px-0"
             role="list"
           >
+            <li className="shrink-0">
+              <Link
+                href={catalogPath(locale, { sort: 'newest' })}
+                className="category-tile inline-flex h-full items-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold text-primary ring-1 ring-primary/25 transition-shadow hover:shadow-card-hover sm:px-5 sm:py-4"
+              >
+                <SparkleIcon className="h-3.5 w-3.5 text-primary" />
+                {dict.home.newArrivals}
+              </Link>
+            </li>
             {filters.categories.map((category) => {
               const cover = covers[category.slug]
               return (

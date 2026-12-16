@@ -125,12 +125,12 @@ browser job that seeds a database, builds, serves and runs every Playwright jour
 
 ## Work in flight (as of 16 December 2026)
 
-None — PRs #1–#5, the security review fixes (`1dae4d0`), and Product Owner Roadmap Waves 1–3
-(`05c40b3`, `189c598`, and Wave 3) are all on `main`.
+None — PRs #1–#5, the security review fixes (`1dae4d0`), and Product Owner Roadmap Waves 1–4
+(`05c40b3`, `189c598`, `2592eb4`, and Wave 4) are all on `main`.
 
 ## Open backlog (docs/improvements.md & docs/roadmap.md)
 
-Done: All P0, P1, P2, P3, UI (U1–U15), admin items A1–A14, and Roadmap Waves 1–3. Still open
+Done: All P0, P1, P2, P3, UI (U1–U15), admin items A1–A14, and Roadmap Waves 1–4. Still open
 (separate owner / maintenance schedule):
 
 - **A15:** the owner's real-iPad check (`docs/ipad-check.md`).

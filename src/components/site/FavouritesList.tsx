@@ -200,6 +200,14 @@ export function FavouritesList({
           </button>
         )}
       </div>
+      <details className="rounded-2xl border border-line bg-surface-2/60 px-4 py-3 text-sm">
+        <summary className="cursor-pointer font-medium text-heading select-none">
+          {dict.favourites.previewMessage}
+        </summary>
+        <pre className="mt-3 whitespace-pre-wrap break-words font-sans text-xs leading-relaxed text-ink-soft">
+          {message}
+        </pre>
+      </details>
       <ProductGrid items={items} locale={locale} dict={dict} headingLevel="h2" />
     </div>
   )

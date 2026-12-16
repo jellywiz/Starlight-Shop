@@ -459,4 +459,13 @@ export const ckb: AdminDictionary = {
   'links.title': 'کۆپیکردنی لینکی کڕیار',
   'links.copied': 'لینکی {language} کۆپی کرا.',
   'links.copyFailed': 'کۆپیکردن لێرە بەردەست نییە. لینکی خوارەوە دیاری بکە:',
+  'links.quickCopy': 'کۆپیکردنی لینکی کڕیار',
+  'links.quickCopied': 'لینک کۆپی کرا',
+
+  // ----- One-tap product list filters (src/components/admin/ProductFilterTabs.tsx)
+  'products.filters.label': 'فلتەرە خێراکان',
+  'products.filters.all': 'هەموو',
+  'products.filters.drafts': 'ڕەشنووسەکان',
+  'products.filters.unavailable': 'بەردەست نییە',
+  'products.filters.featured': 'دیارکراوەکان',
 }

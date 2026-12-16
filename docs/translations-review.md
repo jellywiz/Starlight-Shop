@@ -53,6 +53,7 @@ must be kept; plural entries list one line per form.
 | `home.browseProducts` | Browse products | بەرهەمەکان ببینە | تصفّح المنتجات | ☐ |
 | `home.instagramAction` | Message us on Instagram | لە ئینستاگرام نامەمان بۆ بنێرە | راسلنا عبر إنستغرام | ☐ |
 | `home.categoriesHeading` | Categories | پۆلەکان | الفئات | ☐ |
+| `home.newArrivals` | New arrivals | نوێترینەکان | وصل حديثًا | ☐ |
 | `home.featuredHeading` | Featured pieces | پارچە دیارەکان | قطع مميزة | ☐ |
 | `home.previousPiece` | Previous piece | پارچەی پێشوو | القطعة السابقة | ☐ |
 | `home.nextPiece` | Next piece | پارچەی داهاتوو | القطعة التالية | ☐ |
@@ -233,6 +234,7 @@ must be kept; plural entries list one line per form.
 | `favourites.clear` | Clear list | سڕینەوەی لیست | مسح القائمة | ☐ |
 | `favourites.clearConfirm` | Confirm clear | دڵنیابوون لە سڕینەوە | تأكيد المسح | ☐ |
 | `favourites.cancel` | Cancel | هەڵوەشاندنەوە | إلغاء | ☐ |
+| `favourites.previewMessage` | Preview message | پێشبینینی نامەکە | معاينة الرسالة | ☐ |
 | `favourites.listIntro` | Hello, I am interested in these pieces: | سڵاو، حەزم لەم پارچانەیە: | مرحباً، أنا مهتم بهذه القطع: | ☐ |
 | `favourites.loading` | Loading your saved pieces… | پارچە پاشەکەوتکراوەکان بار دەکرێن… | جارٍ تحميل القطع المحفوظة… | ☐ |
 | `favourites.failed` | Your saved pieces could not be loaded right now. Please try again in a moment. | ئێستا نەتوانرا پارچە پاشەکەوتکراوەکان بار بکرێن. تکایە دواتر هەوڵ بدەرەوە. | تعذر تحميل القطع المحفوظة الآن. حاول مرة أخرى بعد قليل. | ☐ |
@@ -240,4 +242,4 @@ must be kept; plural entries list one line per form.
 | `footer.tagline` | Handmade jewellery and accessories. | خشڵ و ئەکسسواری دەستکرد. | مجوهرات وإكسسوارات مصنوعة يدويًا. | ☐ |
 | `footer.rights` | © {year} Starlight Jewellery. All rights reserved. | © {year} ستارلایت جوێلەری. هەموو مافەکان پارێزراون. | © {year} ستارلايت جوليري. جميع الحقوق محفوظة. | ☐ |
 
-232 strings.
+234 strings.

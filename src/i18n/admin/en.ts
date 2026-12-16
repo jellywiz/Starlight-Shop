@@ -460,6 +460,15 @@ export const en = {
   'links.title': 'Copy customer link',
   'links.copied': '{language} link copied.',
   'links.copyFailed': 'Copy is not available here. Select the link below:',
+  'links.quickCopy': 'Copy customer link',
+  'links.quickCopied': 'Link copied',
+
+  // ----- One-tap product list filters (src/components/admin/ProductFilterTabs.tsx)
+  'products.filters.label': 'Quick filters',
+  'products.filters.all': 'All',
+  'products.filters.drafts': 'Drafts',
+  'products.filters.unavailable': 'Unavailable',
+  'products.filters.featured': 'Featured',
 } as const
 
 export type AdminKey = keyof typeof en

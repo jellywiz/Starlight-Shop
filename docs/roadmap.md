@@ -132,10 +132,29 @@ the store from an iPhone/iPad on free-tier hosting**. Existing backlog IDs from
 
 ---
 
+## Wave 4 — Storefront & Admin Power-User Polish
+
+### 10. Admin One-Tap Filter Tabs & Quick-Copy Link in Products List
+- **Perspective:** Owner / Admin Efficiency (iPad)
+- **What changes:**
+  - Add one-tap filter pills above the Products list (*All* · *Drafts* · *Unavailable* · *Featured*) in `ProductFilterTabs.tsx` so the owner can filter without building Payload `where` rules.
+  - Add a compact one-tap **Copy customer link** icon button beside published products in `ProductTitleCell.tsx` (`QuickCopyLink.tsx`) so links can be copied directly from the list.
+- **Migration needed:** No.
+
+### 11. "New Arrivals" Quick Tile & Saved List Message Preview
+- **Perspective:** Customer UX
+- **What changes:**
+  - Add a **New arrivals** quick tile at the start of the home page's category strip linking to `/<locale>/products?sort=newest` (zero extra vertical height on phones).
+  - Add a collapsible **Preview message** disclosure on `/favourites` (`FavouritesList.tsx`) so shoppers can inspect the exact Instagram message before sending or copying.
+- **Migration needed:** No.
+
+---
+
 ## Execution Log
 
 | Wave | Scope                                             | Status   | Commit |
 | ---- | ------------------------------------------------- | -------- | ------ |
 | 1    | Gallery/Slideshow UX (`P2-7`, `P2-8`), Reliability (`P2-11`, `P3-6`–`P3-8`), Price chips & Zero-results recovery | Done (2026-12-16) | `05c40b3` |
 | 2    | Favourites & Sticky Bar polish, Recently Viewed, Admin Copy Customer Link | Done (2026-12-16) | `189c598` |
-| 3    | Accessibility/Menu/Theme polish (`P3-1`, `P3-3`–`P3-5`), Metadata/CI/Security (`P3-2`, `P3-10`, `P2-14`) | Done (2026-12-16) | (this commit) |
+| 3    | Accessibility/Menu/Theme polish (`P3-1`, `P3-3`–`P3-5`), Metadata/CI/Security (`P3-2`, `P3-10`, `P2-14`) | Done (2026-12-16) | `2592eb4` |
+| 4    | Admin product filter tabs & list quick-copy link, New arrivals quick tile, Saved list message preview | Done (2026-12-16) | (this commit) |

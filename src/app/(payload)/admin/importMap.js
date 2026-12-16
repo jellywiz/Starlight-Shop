@@ -12,6 +12,7 @@ import { CopyCustomerLink as CopyCustomerLink_c87ad90edff57844f68044cec7180822 }
 import { InstagramCaption as InstagramCaption_dedaa4911a785ca18c33ad3cb1240584 } from '@/components/admin/InstagramCaption'
 import { SimilarPiece as SimilarPiece_ad816d1e4170cfdc773e04e7e1d9249a } from '@/components/admin/SimilarPiece'
 import { ProductTitleCell as ProductTitleCell_62070cda0ca3ef86eebbe0bd47d8ba85 } from '@/components/admin/ProductTitleCell'
+import { ProductFilterTabs as ProductFilterTabs_55710698a59d83f389bec17f67412e72 } from '@/components/admin/ProductFilterTabs'
 import { ActiveCell as ActiveCell_bb0038e2acbf6841e70f210b21d59171 } from '@/components/admin/BadgeCells'
 import { ReorderList as ReorderList_948b7e5aa732cfc1b93fd8e35f143427 } from '@/components/admin/ReorderList'
 import { FeeIqdCell as FeeIqdCell_78c60ecc295f8cc40552bc098790780c } from '@/components/admin/FeeIqdCell'
@@ -42,6 +43,7 @@ export const importMap = {
   "@/components/admin/InstagramCaption#InstagramCaption": InstagramCaption_dedaa4911a785ca18c33ad3cb1240584,
   "@/components/admin/SimilarPiece#SimilarPiece": SimilarPiece_ad816d1e4170cfdc773e04e7e1d9249a,
   "@/components/admin/ProductTitleCell#ProductTitleCell": ProductTitleCell_62070cda0ca3ef86eebbe0bd47d8ba85,
+  "@/components/admin/ProductFilterTabs#ProductFilterTabs": ProductFilterTabs_55710698a59d83f389bec17f67412e72,
   "@/components/admin/BadgeCells#ActiveCell": ActiveCell_bb0038e2acbf6841e70f210b21d59171,
   "@/components/admin/ReorderList#ReorderList": ReorderList_948b7e5aa732cfc1b93fd8e35f143427,
   "@/components/admin/FeeIqdCell#FeeIqdCell": FeeIqdCell_78c60ecc295f8cc40552bc098790780c,

@@ -5,6 +5,7 @@ import React from 'react'
 import { adminText, requestLanguage } from '@/i18n/admin'
 import { adminThumb, type MediaLike, relationIdOf } from '@/lib/admin-media'
 
+import { QuickCopyLink } from './QuickCopyLink'
 import { ThumbLinkCell } from './ThumbLinkCell'
 
 /**
@@ -42,18 +43,32 @@ export async function ProductTitleCell({
     typeof cellData === 'string' && cellData.trim()
       ? cellData
       : adminText(lang, 'products.untitled')
+  const publishedSlug =
+    rowData._status === 'published' && typeof rowData.slug === 'string' && rowData.slug
+      ? rowData.slug
+      : null
   return (
-    <ThumbLinkCell
-      variant="row"
-      href={formatAdminURL({
-        adminRoute: payload.config.routes.admin,
-        path: `/collections/${collectionSlug}/${encodeURIComponent(String(rowData.id))}`,
-      })}
-      collectionSlug={collectionSlug}
-      rowData={{ id: rowData.id as number | string }}
-      src={adminThumb(cover)?.src ?? null}
-      title={title}
-      noPhoto={adminText(lang, 'photos.none')}
-    />
+    <div className="sl-title-cell">
+      <ThumbLinkCell
+        variant="row"
+        href={formatAdminURL({
+          adminRoute: payload.config.routes.admin,
+          path: `/collections/${collectionSlug}/${encodeURIComponent(String(rowData.id))}`,
+        })}
+        collectionSlug={collectionSlug}
+        rowData={{ id: rowData.id as number | string }}
+        src={adminThumb(cover)?.src ?? null}
+        title={title}
+        noPhoto={adminText(lang, 'photos.none')}
+      />
+      {publishedSlug ? (
+        <QuickCopyLink
+          slug={publishedSlug}
+          locale={lang}
+          label={adminText(lang, 'links.quickCopy')}
+          copiedLabel={adminText(lang, 'links.quickCopied')}
+        />
+      ) : null}
+    </div>
   )
 }

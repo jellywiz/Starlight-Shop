@@ -443,4 +443,13 @@ export const ar: AdminDictionary = {
   'links.title': 'نسخ رابط الزبون',
   'links.copied': 'تم نسخ رابط {language}.',
   'links.copyFailed': 'النسخ غير متاح هنا. حدّد الرابط أدناه وانسخه:',
+  'links.quickCopy': 'نسخ رابط الزبون',
+  'links.quickCopied': 'تم نسخ الرابط',
+
+  // ----- One-tap product list filters (src/components/admin/ProductFilterTabs.tsx)
+  'products.filters.label': 'تصفية سريعة',
+  'products.filters.all': 'الكل',
+  'products.filters.drafts': 'المسودات',
+  'products.filters.unavailable': 'غير متوفر',
+  'products.filters.featured': 'المميزة',
 }
