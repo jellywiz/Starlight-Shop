@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import { CopyButton } from '@/components/site/CopyButton'
 import { BeforeYouMessage } from '@/components/site/BeforeYouMessage'
 import { InstagramLink } from '@/components/site/InstagramLink'
+import { SparkleIcon, Sparkles } from '@/components/site/Sparkles'
 import { isLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionary'
 import { deliveryFeesPath } from '@/lib/catalog/links'
@@ -56,17 +57,35 @@ export default async function ContactPage({ params }: Props) {
   }
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <h1 className="text-2xl font-bold text-heading sm:text-3xl">{dict.contact.heading}</h1>
-      <p className="text-lg text-ink-soft">{dict.contact.lead}</p>
-      <div className="card p-6 sm:p-8">
-        <h2 className="text-lg font-semibold text-heading">{dict.contact.instagram}</h2>
-        <p className="mt-3 flex flex-wrap items-center gap-2 text-ink-soft">
+      <section className="page-banner">
+        <Sparkles
+          count={8}
+          seed={31}
+          className="text-accent-muted/60"
+          minSize={5}
+          maxSize={15}
+          avoidTopStart
+        />
+        <div className="relative">
+          <h1 className="text-2xl font-bold text-heading sm:text-3xl">{dict.contact.heading}</h1>
+          <p className="mt-3 text-base text-ink-soft sm:text-lg">{dict.contact.lead}</p>
+        </div>
+      </section>
+      <div className="panel-lilac p-6 sm:p-8">
+        <h2 className="flex items-center gap-2 text-lg font-semibold text-heading">
+          <SparkleIcon className="h-4 w-4 text-accent-soft" />
+          {dict.contact.instagram}
+        </h2>
+        <p className="mt-3 flex flex-wrap items-center gap-2.5 text-ink-soft">
           <span className="font-semibold">{dict.contact.handleLabel}:</span>
-          <bdi dir="ltr" className="ltr-isolate select-all text-base font-medium text-emphasis">
+          <bdi
+            dir="ltr"
+            className="ltr-isolate select-all rounded-full bg-surface px-3.5 py-1 text-base font-medium text-emphasis ring-1 ring-line"
+          >
             {settings.instagramHandle}
           </bdi>
         </p>
-        <div className="mt-4 flex flex-wrap gap-3">
+        <div className="mt-5 flex flex-wrap gap-3">
           <InstagramLink
             href={settings.instagramChatUrl}
             label={dict.home.instagramAction}
@@ -87,15 +106,26 @@ export default async function ContactPage({ params }: Props) {
         </div>
       </div>
       <section aria-labelledby="contact-howto" className="card p-6 sm:p-8">
-        <h2 id="contact-howto" className="text-lg font-semibold text-heading">
+        <h2 id="contact-howto" className="flex items-center gap-2 text-lg font-semibold text-heading">
+          <SparkleIcon className="h-4 w-4 text-accent-soft" />
           {dict.contact.howToHeading}
         </h2>
-        <ol className="mt-3 list-decimal space-y-2 ps-5 text-ink-soft">
-          <li>{dict.contact.step1}</li>
-          <li>{dict.contact.step2}</li>
-          <li>{dict.contact.step3}</li>
+        <ol className="mt-4 flex flex-col gap-3" role="list">
+          {[dict.contact.step1, dict.contact.step2, dict.contact.step3].map((step, index) => (
+            <li key={step} className="detail-pill flex items-start gap-3">
+              <span
+                aria-hidden="true"
+                className="how-step-badge flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold text-on-primary"
+              >
+                {index + 1}
+              </span>
+              <span className="pt-0.5 text-sm leading-relaxed text-ink-soft sm:text-base">
+                {step}
+              </span>
+            </li>
+          ))}
         </ol>
-        <p className="mt-4">
+        <p className="mt-5">
           <Link href={deliveryFeesPath(locale)} className="btn-secondary">
             {dict.contact.deliveryLink}
           </Link>

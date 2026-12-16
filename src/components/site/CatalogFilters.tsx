@@ -537,10 +537,13 @@ export function CatalogFilters(props: Props) {
         </dialog>
       </div>
       <aside
-        className="filters-desktop card hidden self-start p-5 md:block"
+        className="filters-desktop card hidden self-start p-5 md:sticky md:top-24 md:block md:max-h-[calc(100dvh-7rem)] md:overflow-y-auto"
         aria-labelledby="desktop-filters-heading"
       >
-        <h2 id="desktop-filters-heading" className="mb-4 text-lg font-semibold">
+        <h2
+          id="desktop-filters-heading"
+          className="mb-4 flex items-center gap-2 text-lg font-semibold text-heading"
+        >
           {props.dict.catalog.filtersHeading}
         </h2>
         <FilterForm {...formProps} idPrefix="desktop" showSearch />

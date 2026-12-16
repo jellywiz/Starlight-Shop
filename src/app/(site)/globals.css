@@ -385,8 +385,15 @@
   }
   /* Placeholders shown while a page is being built (see components/site/Skeleton.tsx). */
   .skeleton-bar {
-    @apply block rounded-lg bg-line;
-    animation: skeleton-breathe 1.6s ease-in-out infinite;
+    @apply block rounded-lg;
+    background: linear-gradient(
+      110deg,
+      var(--color-surface-3) 8%,
+      color-mix(in srgb, var(--color-pastel-lilac) 75%, var(--color-surface)) 18%,
+      var(--color-surface-3) 33%
+    );
+    background-size: 220% 100%;
+    animation: skeleton-shimmer 1.5s linear infinite;
   }
   /* Feedback on a tapped link (components/site/LinkPending.tsx): the spinner and the
      dot appear only once a navigation has taken longer than 150 ms. */
@@ -604,19 +611,45 @@
   .product-grid > li:nth-child(8) {
     animation-delay: 315ms;
   }
-  /* Below-the-fold scroll-in reveal (components/site/Reveal.tsx). */
+  /* Below-the-fold scroll-in reveal (components/site/Reveal.tsx): opacity-only so hovered
+     cards never shift out from under the cursor or finger while settling. */
   .sl-reveal {
-    transition:
-      opacity 540ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      transform 540ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: opacity 480ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .sl-reveal[data-reveal='pending'] {
     opacity: 0;
-    transform: translateY(18px);
   }
   .sl-reveal[data-reveal='visible'] {
     opacity: 1;
-    transform: translateY(0);
+  }
+  /* Luminous amethyst-lilac header card for About, Contact and Saved pages. */
+  .page-banner {
+    @apply relative overflow-hidden rounded-[1.75rem] px-6 py-7 sm:px-8 sm:py-9;
+    background:
+      radial-gradient(ellipse 60% 80% at 92% 10%, rgb(246 227 180 / 0.42), transparent 62%),
+      linear-gradient(128deg, #efe4fc 0%, #f6e8f6 55%, #fae9f2 100%);
+    box-shadow:
+      inset 0 0 0 1px rgb(120 70 122 / 0.13),
+      0 14px 34px -22px rgb(72 32 68 / 0.22);
+  }
+  html[data-theme='dark'] .page-banner {
+    background:
+      radial-gradient(ellipse 60% 80% at 92% 10%, rgb(246 227 180 / 0.14), transparent 60%),
+      linear-gradient(130deg, #25122b 0%, #311736 58%, #27122b 100%);
+    box-shadow:
+      inset 0 0 0 1px rgb(217 184 216 / 0.14),
+      0 18px 40px -22px rgb(0 0 0 / 0.65);
+  }
+  /* Velvet midnight-plum gradient footer with a soft champagne-gold top hairline. */
+  .footer-velvet {
+    background:
+      radial-gradient(ellipse 55% 70% at 85% 0%, rgb(154 107 155 / 0.24), transparent 65%),
+      linear-gradient(160deg, #2d1230 0%, #1f0b21 58%, #341538 100%);
+    border-top: 1px solid rgb(246 227 180 / 0.22);
+  }
+  /* Compact frosted tile for optional product specifications (material, colour, size). */
+  .detail-pill {
+    @apply rounded-2xl bg-surface-2/80 px-4 py-3 ring-1 ring-line-soft;
   }
   .section-title {
     @apply text-xl font-semibold text-heading sm:text-2xl;
@@ -653,6 +686,14 @@
   }
   50% {
     opacity: 0.45;
+  }
+}
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
   }
 }
 @keyframes link-pending-reveal {

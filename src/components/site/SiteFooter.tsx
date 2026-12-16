@@ -19,17 +19,17 @@ export function SiteFooter({
   settings: PublicShopSettings
 }) {
   return (
-    <footer className="relative mt-16 overflow-hidden bg-plum-900 text-plum-100">
+    <footer className="footer-velvet relative mt-16 overflow-hidden text-plum-100">
       <Sparkles count={26} seed={41} className="text-star/80" minSize={4} maxSize={14} />
       <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-3">
-        <div className="flex items-start gap-3">
+        <div className="flex items-start gap-3.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/brand/logo-mark-128.webp"
             alt=""
             width={56}
             height={56}
-            className="h-14 w-14 rounded-2xl bg-[#fdfdfd] p-1"
+            className="h-14 w-14 rounded-2xl bg-[#fdfdfd] p-1 shadow-[0_8px_24px_-8px_rgb(246_227_180_/_0.35)] ring-1 ring-white/25"
           />
           <div>
             <p className="text-base font-semibold text-white">{settings.publicName}</p>

@@ -178,6 +178,21 @@ the store from an iPhone/iPad on free-tier hosting**. Existing backlog IDs from
 
 ---
 
+## Wave 7 — Boutique Luxury Interior Pages, Sticky Filters & Velvet Polish
+
+### 14. Interior Page Banners, Product Detail Tiles, Sticky Filters & Velvet Footer
+- **Perspective:** Brand & Customer UX (Light, Dark & RTL)
+- **What changes:**
+  - Luminous amethyst-lilac `.page-banner` header cards with subtle corner sparkles on About, Contact, and Saved pages, plus a refined plum heart emblem empty state on `/favourites`.
+  - Numbered plum 3-step timeline for *How to enquire* and frosted handle pill on Contact; aligned About's *Message us on Instagram* button to open `instagramChatUrl`.
+  - RTL-aware chevron breadcrumbs, 2-column `.detail-pill` specification cards on Product pages, and hover-highlighted FAQ rows in `BeforeYouMessage.tsx`.
+  - Sticky frosted Filters sidebar on desktop `/products` (`CatalogFilters.tsx`).
+  - Velvet midnight-plum gradient footer (`.footer-velvet`) with a subtle champagne-gold top hairline and luminous logo ring (`SiteFooter.tsx`).
+  - Lilac diagonal shimmer loading skeletons (`.skeleton-shimmer`) and opacity-only `<Reveal>` transitions (eliminating hover drift during scroll reveals).
+- **Migration needed:** No.
+
+---
+
 ## Execution Log
 
 | Wave | Scope                                             | Status   | Commit |
@@ -187,4 +202,5 @@ the store from an iPhone/iPad on free-tier hosting**. Existing backlog IDs from
 | 3    | Accessibility/Menu/Theme polish (`P3-1`, `P3-3`–`P3-5`), Metadata/CI/Security (`P3-2`, `P3-10`, `P2-14`) | Done (2026-12-16) | `2592eb4` |
 | 4    | Admin product filter tabs & list quick-copy link, New arrivals quick tile, Saved list message preview | Done (2026-12-16) | `f210d5a` |
 | 5    | Modern Amethyst & Starlight UI refresh: luminous purple hero/canvas, frosted header, shimmer CTAs, card lift/stagger, heart pop, scroll reveals | Done (2026-12-16) | `360352a` |
-| 6    | Mobile shopping flow: live header Saved badge, Saved toast shortcut, one-tap catalogue category pills, main gallery arrows, frosted Back-to-Top | Done (2026-12-16) | (this commit) |
+| 6    | Mobile shopping flow: live header Saved badge, Saved toast shortcut, one-tap catalogue category pills, main gallery arrows, frosted Back-to-Top | Done (2026-12-16) | `e7f3a0c` |
+| 7    | Boutique interior banners (About/Contact/Saved), chevron breadcrumbs, product detail tiles, sticky desktop filters, velvet footer, shimmer skeletons & hover-stable reveals | Done (2026-12-16) | (this commit) |

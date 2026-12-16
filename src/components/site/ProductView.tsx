@@ -67,21 +67,38 @@ export function ProductView({
       <nav aria-label={dict.product.breadcrumb} className="text-sm text-ink-soft">
         <ol className="flex flex-wrap items-center gap-1.5">
           <li>
-            <Link href={`/${locale}`} className="hover:underline">
+            <Link href={`/${locale}`} className="transition-colors hover:text-heading hover:underline">
               {dict.nav.home}
             </Link>
           </li>
-          <li aria-hidden="true">/</li>
+          <li aria-hidden="true" className="text-ink-muted">
+            <svg
+              viewBox="0 0 20 20"
+              className="h-4 w-4 fill-none stroke-current stroke-2 rtl:rotate-180"
+            >
+              <path d="m7.5 5 5 5-5 5" />
+            </svg>
+          </li>
           <li>
-            <BackToCatalogue locale={locale} className="hover:underline">
+            <BackToCatalogue
+              locale={locale}
+              className="transition-colors hover:text-heading hover:underline"
+            >
               {dict.nav.products}
             </BackToCatalogue>
           </li>
-          <li aria-hidden="true">/</li>
+          <li aria-hidden="true" className="text-ink-muted">
+            <svg
+              viewBox="0 0 20 20"
+              className="h-4 w-4 fill-none stroke-current stroke-2 rtl:rotate-180"
+            >
+              <path d="m7.5 5 5 5-5 5" />
+            </svg>
+          </li>
           <li>
             <Link
               href={catalogPath(locale, { category: product.category.slug })}
-              className="hover:underline"
+              className="font-medium text-accent transition-colors hover:underline"
             >
               {product.category.name}
             </Link>
@@ -220,18 +237,25 @@ export function ProductView({
         <p className="prose-plain mt-4 leading-relaxed text-ink-soft">{product.description}</p>
         {detailRows.length > 0 || product.details.madeToOrder ? (
           <div className="mt-6 border-t border-line-soft pt-5" data-testid="product-details">
-            <h3 className="text-base font-semibold text-heading">{dict.product.details}</h3>
-            <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+            <h3 className="flex items-center gap-2 text-base font-semibold text-heading">
+              <SparkleIcon className="h-4 w-4 text-accent-soft" />
+              {dict.product.details}
+            </h3>
+            <dl className="mt-3 grid gap-3 sm:grid-cols-2">
               {detailRows.map((row) => (
-                <div key={row.label} className="contents">
-                  <dt className="font-medium text-ink-soft">{row.label}</dt>
-                  <dd className="text-heading">{row.value}</dd>
+                <div key={row.label} className="detail-pill">
+                  <dt className="text-xs font-medium tracking-wide text-accent-soft uppercase">
+                    {row.label}
+                  </dt>
+                  <dd className="mt-1 text-sm font-semibold text-heading">{row.value}</dd>
                 </div>
               ))}
               {product.details.madeToOrder ? (
-                <div className="contents">
-                  <dt className="font-medium text-ink-soft">{dict.product.madeToOrder}</dt>
-                  <dd className="text-heading">{dict.product.madeToOrderNote}</dd>
+                <div className="detail-pill sm:col-span-2">
+                  <dt className="text-xs font-medium tracking-wide text-accent-soft uppercase">
+                    {dict.product.madeToOrder}
+                  </dt>
+                  <dd className="mt-1 text-sm text-heading">{dict.product.madeToOrderNote}</dd>
                 </div>
               ) : null}
             </dl>

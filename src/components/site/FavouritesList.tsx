@@ -87,9 +87,17 @@ export function FavouritesList({
 
   if (key === '') {
     return (
-      <div className="card flex flex-col items-start gap-4 p-6 sm:p-8">
-        <p className="text-ink-soft">{dict.favourites.empty}</p>
-        <Link href={`/${locale}/products`} className="btn-primary px-5 py-2.5">
+      <div className="card flex flex-col items-center gap-4 px-6 py-10 text-center sm:p-12">
+        <span
+          aria-hidden="true"
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-surface-2 text-accent ring-1 ring-primary/15"
+        >
+          <svg viewBox="0 0 24 24" className="h-7 w-7 fill-none stroke-current stroke-2">
+            <path d="M12 20s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 10c0 5.65-7 10-7 10Z" />
+          </svg>
+        </span>
+        <p className="max-w-md text-ink-soft">{dict.favourites.empty}</p>
+        <Link href={`/${locale}/products`} className="btn-primary px-6 py-3">
           {dict.favourites.browse}
         </Link>
       </div>

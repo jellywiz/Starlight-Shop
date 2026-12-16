@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { FavouritesList } from '@/components/site/FavouritesList'
+import { Sparkles } from '@/components/site/Sparkles'
 import { isLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionary'
 import { canonicalUrl } from '@/lib/catalog/links'
@@ -46,10 +47,20 @@ export default async function FavouritesPage({ params }: Props) {
   }
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-bold text-heading sm:text-3xl">{dict.favourites.title}</h1>
-        <p className="mt-2 text-ink-soft">{dict.favourites.lead}</p>
-      </div>
+      <section className="page-banner">
+        <Sparkles
+          count={7}
+          seed={53}
+          className="text-accent-muted/60"
+          minSize={5}
+          maxSize={15}
+          avoidTopStart
+        />
+        <div className="relative">
+          <h1 className="text-2xl font-bold text-heading sm:text-3xl">{dict.favourites.title}</h1>
+          <p className="mt-2 text-ink-soft">{dict.favourites.lead}</p>
+        </div>
+      </section>
       <FavouritesList
         locale={locale}
         dict={dict}
