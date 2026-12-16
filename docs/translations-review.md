@@ -178,6 +178,7 @@ must be kept; plural entries list one line per form.
 | `product.copyFailed` | Copying is not available here. Select and copy the link below: | کۆپیکردن لێرە بەردەست نییە. لینکی خوارەوە دیاری بکە و کۆپی بکە: | النسخ غير متاح هنا. حدّد الرابط أدناه وانسخه: | ☐ |
 | `product.enquiryHint` | Tapping Enquire copies this piece’s link: paste it into your message so we know which one you mean. | دوگمەی پرسیارکردن لینکی ئەم پارچەیە کۆپی دەکات؛ لە نامەکەتدا دایبنێ تا بزانین مەبەستت کامەیە. | زر الاستفسار ينسخ رابط هذه القطعة؛ ألصقه في رسالتك لنعرف القطعة التي تقصدها. | ☐ |
 | `product.related` | More from this category | زیاتر لەم پۆلە | المزيد من هذه الفئة | ☐ |
+| `product.recentlyViewed` | Recently viewed | دوایین بینراوەکان | شاهدت مؤخرًا | ☐ |
 | `product.noPhoto` | No photo available | وێنە بەردەست نییە | لا توجد صورة | ☐ |
 | `product.photoFailed` | The photo could not be loaded | وێنەکە بار نەکرا | تعذّر تحميل الصورة | ☐ |
 | `product.retryPhoto` | Try again | دووبارە هەوڵ بدەرەوە | إعادة المحاولة | ☐ |
@@ -224,6 +225,11 @@ must be kept; plural entries list one line per form.
 | `favourites.saved` | Saved | پاشەکەوتکراوە | محفوظة | ☐ |
 | `favourites.send` | Send my list on Instagram | لیستەکەم لە ئینستاگرام بنێرە | أرسل قائمتي عبر إنستغرام | ☐ |
 | `favourites.sendCopied` | Your list is copied. Paste it into your Instagram message. | لیستەکەت کۆپی کرا. لە نامەکەتدا لە ئینستاگرام دایبنێ. | تم نسخ قائمتك. ألصقها في رسالتك على إنستغرام. | ☐ |
+| `favourites.copyList` | Copy list | لیستەکە کۆپی بکە | نسخ القائمة | ☐ |
+| `favourites.listCopied` | List copied | لیستەکە کۆپی کرا | تم نسخ القائمة | ☐ |
+| `favourites.clear` | Clear list | سڕینەوەی لیست | مسح القائمة | ☐ |
+| `favourites.clearConfirm` | Confirm clear | دڵنیابوون لە سڕینەوە | تأكيد المسح | ☐ |
+| `favourites.cancel` | Cancel | هەڵوەشاندنەوە | إلغاء | ☐ |
 | `favourites.listIntro` | Hello, I am interested in these pieces: | سڵاو، حەزم لەم پارچانەیە: | مرحباً، أنا مهتم بهذه القطع: | ☐ |
 | `favourites.loading` | Loading your saved pieces… | پارچە پاشەکەوتکراوەکان بار دەکرێن… | جارٍ تحميل القطع المحفوظة… | ☐ |
 | `favourites.failed` | Your saved pieces could not be loaded right now. Please try again in a moment. | ئێستا نەتوانرا پارچە پاشەکەوتکراوەکان بار بکرێن. تکایە دواتر هەوڵ بدەرەوە. | تعذر تحميل القطع المحفوظة الآن. حاول مرة أخرى بعد قليل. | ☐ |
@@ -231,4 +237,4 @@ must be kept; plural entries list one line per form.
 | `footer.tagline` | Handmade jewellery and accessories. | خشڵ و ئەکسسواری دەستکرد. | مجوهرات وإكسسوارات مصنوعة يدويًا. | ☐ |
 | `footer.rights` | © {year} Starlight Jewellery. All rights reserved. | © {year} ستارلایت جوێلەری. هەموو مافەکان پارێزراون. | © {year} ستارلايت جوليري. جميع الحقوق محفوظة. | ☐ |
 
-223 strings.
+229 strings.

@@ -8,6 +8,7 @@ import { PriceIqdField as PriceIqdField_41e41064ad91e5adf463da783a1e9727 } from 
 import { AvailableSwitchCell as AvailableSwitchCell_d988edceb8550dd724012d8d3c31d75b } from '@/components/admin/QuickSwitchCell'
 import { FeaturedSwitchCell as FeaturedSwitchCell_d988edceb8550dd724012d8d3c31d75b } from '@/components/admin/QuickSwitchCell'
 import { FeaturedPlaces as FeaturedPlaces_719b5ed75d4a30db0009626591095f8a } from '@/components/admin/FeaturedPlaces'
+import { CopyCustomerLink as CopyCustomerLink_c87ad90edff57844f68044cec7180822 } from '@/components/admin/CopyCustomerLink'
 import { InstagramCaption as InstagramCaption_dedaa4911a785ca18c33ad3cb1240584 } from '@/components/admin/InstagramCaption'
 import { SimilarPiece as SimilarPiece_ad816d1e4170cfdc773e04e7e1d9249a } from '@/components/admin/SimilarPiece'
 import { ProductTitleCell as ProductTitleCell_62070cda0ca3ef86eebbe0bd47d8ba85 } from '@/components/admin/ProductTitleCell'
@@ -37,6 +38,7 @@ export const importMap = {
   "@/components/admin/QuickSwitchCell#AvailableSwitchCell": AvailableSwitchCell_d988edceb8550dd724012d8d3c31d75b,
   "@/components/admin/QuickSwitchCell#FeaturedSwitchCell": FeaturedSwitchCell_d988edceb8550dd724012d8d3c31d75b,
   "@/components/admin/FeaturedPlaces#FeaturedPlaces": FeaturedPlaces_719b5ed75d4a30db0009626591095f8a,
+  "@/components/admin/CopyCustomerLink#CopyCustomerLink": CopyCustomerLink_c87ad90edff57844f68044cec7180822,
   "@/components/admin/InstagramCaption#InstagramCaption": InstagramCaption_dedaa4911a785ca18c33ad3cb1240584,
   "@/components/admin/SimilarPiece#SimilarPiece": SimilarPiece_ad816d1e4170cfdc773e04e7e1d9249a,
   "@/components/admin/ProductTitleCell#ProductTitleCell": ProductTitleCell_62070cda0ca3ef86eebbe0bd47d8ba85,

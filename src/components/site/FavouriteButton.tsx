@@ -25,7 +25,7 @@ export function FavouriteButton({
   slug: string
   name: string
   labels: FavouriteLabels
-  variant: 'card' | 'page'
+  variant: 'card' | 'page' | 'sticky'
 }) {
   const saved = useSyncExternalStore(
     subscribeFavourites,
@@ -44,7 +44,9 @@ export function FavouriteButton({
       className={
         variant === 'card'
           ? 'favourite-button favourite-button--card absolute end-2 top-2 z-10'
-          : 'favourite-button btn-secondary h-12 w-12 p-0'
+          : variant === 'sticky'
+            ? 'favourite-button btn-secondary h-11 w-11 shrink-0 p-0'
+            : 'favourite-button btn-secondary h-12 w-12 p-0'
       }
     >
       <svg

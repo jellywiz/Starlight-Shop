@@ -76,6 +76,10 @@ export function removeFavourites(slugs: readonly string[]): void {
   write(readFavourites().filter((s) => !gone.has(s)))
 }
 
+export function clearFavourites(): void {
+  write([])
+}
+
 /** For useSyncExternalStore: other tabs (storage event) and this tab (custom event). */
 export function subscribeFavourites(onChange: () => void): () => void {
   const onStorage = (event: StorageEvent) => {

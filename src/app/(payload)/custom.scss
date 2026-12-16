@@ -2481,3 +2481,40 @@ html[data-theme='dark'] .sl-attention__clear {
 .sl-ai-badge--gemini {
   background: color-mix(in srgb, #4285f4 20%, transparent);
 }
+
+/* One-tap "Copy customer link" bar inside the product Share section. */
+.sl-copy-links {
+  margin-bottom: calc(var(--base) * 0.9);
+  padding-bottom: calc(var(--base) * 0.8);
+  border-bottom: 1px solid var(--sl-line);
+}
+
+.sl-copy-links__title {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--sl-heading);
+}
+
+.sl-copy-links__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sl-copy-links__button--copied {
+  border-color: var(--sl-primary);
+  color: var(--sl-primary);
+}
+
+.sl-copy-links__fallback {
+  margin-top: 0.5rem;
+  width: 100%;
+  min-height: 40px;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--sl-line-strong);
+  border-radius: var(--style-radius-m);
+  background: var(--sl-surface);
+  color: var(--sl-text);
+  font-size: 0.85rem;
+}

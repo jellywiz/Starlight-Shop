@@ -455,6 +455,11 @@ export const en = {
   'nav.dark': 'Dark',
   'nav.auto': 'Auto',
   'nav.language': 'Admin language',
+
+  // ----- Customer link copy bar (src/components/admin/CopyCustomerLink.tsx)
+  'links.title': 'Copy customer link',
+  'links.copied': '{language} link copied.',
+  'links.copyFailed': 'Copy is not available here. Select the link below:',
 } as const
 
 export type AdminKey = keyof typeof en

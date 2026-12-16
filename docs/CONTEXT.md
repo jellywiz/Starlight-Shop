@@ -125,18 +125,16 @@ browser job that seeds a database, builds, serves and runs every Playwright jour
 
 ## Work in flight (as of 16 December 2026)
 
-None — PRs #1–#5, the security review fixes (`1dae4d0`), and Product Owner Roadmap Wave 1
-(`P2-7`, `P2-8`, `P2-11`, `P3-6`–`P3-8`, quick price chips, zero-results recovery) are all
-on `main`.
+None — PRs #1–#5, the security review fixes (`1dae4d0`), Roadmap Wave 1 (`05c40b3`), and
+Roadmap Wave 2 (Favourites clear/copy & sticky-bar save toggle, session-only Recently Viewed
+strip, Admin one-tap Copy customer link) are all on `main`.
 
 ## Open backlog (docs/improvements.md & docs/roadmap.md)
 
 Done: P0, all of P1, P2-1 through P2-13, P2-15 through P2-18, P3-6 through P3-9, P3-11,
-P3-12, all UI (U1–U15), admin items A1–A14, and Roadmap Wave 1. Still open:
+P3-12, all UI (U1–U15), admin items A1–A14, and Roadmap Waves 1–2. Still open:
 
 - **P2 admin and reliability:** P2-14 CI gaps (migration drift check, `pnpm audit`, Dependabot).
-- **Roadmap Wave 2:** Favourites clear/copy & sticky-bar save toggle, Recently Viewed strip,
-  Admin one-tap Copy customer link ([roadmap.md](roadmap.md)).
 - **P3 polish (Wave 3):** accessibility and metadata polish (`P3-1`, `P3-2`), phone menu
   closing (`P3-3`), theme toggle icon/auto (`P3-4`), `$&` in search text (`P3-5`),
   cache-drop signature (`P3-10`).

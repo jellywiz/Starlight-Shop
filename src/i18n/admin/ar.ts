@@ -438,4 +438,9 @@ export const ar: AdminDictionary = {
   'nav.dark': 'داكن',
   'nav.auto': 'تلقائي',
   'nav.language': 'لغة لوحة الإدارة',
+
+  // ----- Customer link copy bar (src/components/admin/CopyCustomerLink.tsx)
+  'links.title': 'نسخ رابط الزبون',
+  'links.copied': 'تم نسخ رابط {language}.',
+  'links.copyFailed': 'النسخ غير متاح هنا. حدّد الرابط أدناه وانسخه:',
 }

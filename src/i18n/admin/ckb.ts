@@ -454,4 +454,9 @@ export const ckb: AdminDictionary = {
   'nav.dark': 'تاریک',
   'nav.auto': 'خۆکار',
   'nav.language': 'زمانی بەڕێوەبردن',
+
+  // ----- Customer link copy bar (src/components/admin/CopyCustomerLink.tsx)
+  'links.title': 'کۆپیکردنی لینکی کڕیار',
+  'links.copied': 'لینکی {language} کۆپی کرا.',
+  'links.copyFailed': 'کۆپیکردن لێرە بەردەست نییە. لینکی خوارەوە دیاری بکە:',
 }

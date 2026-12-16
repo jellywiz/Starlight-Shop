@@ -249,11 +249,19 @@ export const Products: CollectionConfig = {
       ],
     },
     {
-      // Post text for Instagram and "Make a similar piece" (no data).
+      // Customer links, post text for Instagram and "Make a similar piece" (no data).
       type: 'collapsible',
       label: adminLabel('products.section.share'),
       admin: { initCollapsed: false, className: 'sl-form-share' },
       fields: [
+        {
+          name: 'customerLinks',
+          type: 'ui',
+          admin: {
+            components: { Field: '@/components/admin/CopyCustomerLink#CopyCustomerLink' },
+            disableListColumn: true,
+          },
+        },
         {
           name: 'instagramCaption',
           type: 'ui',

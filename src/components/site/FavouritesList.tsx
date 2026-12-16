@@ -6,8 +6,14 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import type { Locale } from '@/i18n/config'
 import type { Dictionary } from '@/i18n/dictionary'
 import type { CatalogItem } from '@/lib/catalog/types'
-import { readFavourites, serverFavourites, subscribeFavourites } from '@/lib/site/favourites'
+import {
+  clearFavourites,
+  readFavourites,
+  serverFavourites,
+  subscribeFavourites,
+} from '@/lib/site/favourites'
 
+import { CopyButton } from './CopyButton'
 import { EnquireLink } from './EnquireLink'
 import { ProductGrid } from './ProductGrid'
 import { GridSkeleton } from './Skeleton'
@@ -44,6 +50,7 @@ export function FavouritesList({
   const key = slugs.join(',')
   const [loaded, setLoaded] = useState<Loaded>({ state: 'loading' })
   const [attempt, setAttempt] = useState(0)
+  const [confirmClear, setConfirmClear] = useState(false)
 
   const load = useCallback(
     async (signal: AbortSignal) => {
@@ -142,17 +149,56 @@ export function FavouritesList({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="self-start">
-        <EnquireLink
-          href={instagramUrl}
-          label={dict.favourites.send}
-          copyValue={message}
-          copiedLabel={dict.favourites.sendCopied}
-          countSlugs={items.map((item) => item.slug)}
-          opensInNewTab={dict.common.opensInNewTab}
-          className="btn-instagram px-6 py-3 text-base"
-          toastPlacement="below"
-        />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex flex-wrap items-start gap-2.5">
+          <EnquireLink
+            href={instagramUrl}
+            label={dict.favourites.send}
+            copyValue={message}
+            copiedLabel={dict.favourites.sendCopied}
+            countSlugs={items.map((item) => item.slug)}
+            opensInNewTab={dict.common.opensInNewTab}
+            className="btn-instagram px-6 py-3 text-base"
+            toastPlacement="below"
+          />
+          <CopyButton
+            value={message}
+            label={dict.favourites.copyList}
+            copiedLabel={dict.favourites.listCopied}
+            failedLabel={dict.product.copyFailed}
+            className="btn-secondary h-12 w-12 shrink-0 p-0"
+            iconOnly
+          />
+        </div>
+        {confirmClear ? (
+          <div className="flex items-center gap-2" role="group" aria-label={dict.favourites.clear}>
+            <button
+              type="button"
+              className="btn-secondary h-11 border-primary/40 px-4 text-sm text-primary"
+              onClick={() => {
+                clearFavourites()
+                setConfirmClear(false)
+              }}
+            >
+              {dict.favourites.clearConfirm}
+            </button>
+            <button
+              type="button"
+              className="btn-ghost h-11 px-3 text-sm"
+              onClick={() => setConfirmClear(false)}
+            >
+              {dict.favourites.cancel}
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="btn-ghost h-11 px-3 text-sm text-ink-soft hover:text-heading"
+            onClick={() => setConfirmClear(true)}
+          >
+            {dict.favourites.clear}
+          </button>
+        )}
       </div>
       <ProductGrid items={items} locale={locale} dict={dict} />
     </div>

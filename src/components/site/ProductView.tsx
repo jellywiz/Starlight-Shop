@@ -9,6 +9,7 @@ import { EnquireLink } from '@/components/site/EnquireLink'
 import { FavouriteButton } from '@/components/site/FavouriteButton'
 import { Price } from '@/components/site/Price'
 import { ProductGallery } from '@/components/site/ProductGallery'
+import { RecentlyViewed } from '@/components/site/RecentlyViewed'
 import { SparkleIcon } from '@/components/site/Sparkles'
 import { StickyEnquire } from '@/components/site/StickyEnquire'
 import { ProductGrid } from '@/components/site/ProductGrid'
@@ -192,15 +193,23 @@ export function ProductView({
             <Price amount={product.priceIqd} dict={dict} className="text-lg text-heading" />
             <span className="truncate text-xs text-ink-soft">{product.name}</span>
           </div>
-          <EnquireLink
-            href={settings.instagramChatUrl}
-            label={dict.product.enquire}
-            copyValue={canonical}
-            copiedLabel={dict.product.enquireCopied}
-            countSlugs={[product.slug]}
-            opensInNewTab={dict.common.opensInNewTab}
-            className="btn-instagram shrink-0 px-5 py-2.5 text-sm"
-          />
+          <div className="flex shrink-0 items-center gap-2">
+            <FavouriteButton
+              slug={product.slug}
+              name={product.name}
+              labels={{ save: dict.favourites.save, saved: dict.favourites.saved }}
+              variant="sticky"
+            />
+            <EnquireLink
+              href={settings.instagramChatUrl}
+              label={dict.product.enquire}
+              copyValue={canonical}
+              copiedLabel={dict.product.enquireCopied}
+              countSlugs={[product.slug]}
+              opensInNewTab={dict.common.opensInNewTab}
+              className="btn-instagram shrink-0 px-5 py-2.5 text-sm"
+            />
+          </div>
         </div>
       </StickyEnquire>
 
@@ -240,6 +249,8 @@ export function ProductView({
           </div>
         </section>
       ) : null}
+
+      {!preview ? <RecentlyViewed currentSlug={product.slug} locale={locale} dict={dict} /> : null}
 
       {!preview ? (
         <>
