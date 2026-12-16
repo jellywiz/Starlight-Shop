@@ -42,7 +42,7 @@ export function ProductGrid({
             : 'md:grid-cols-3 xl:grid-cols-4'
   return (
     <ul
-      className={`grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 ${columns}`}
+      className={`product-grid grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 ${columns}`}
       role="list"
       data-few={few || undefined}
     >

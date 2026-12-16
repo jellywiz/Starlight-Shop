@@ -21,10 +21,13 @@ export function HowToOrder({ dict }: { dict: Dictionary }) {
       </h2>
       <ol className="mt-4 grid gap-3 sm:mt-5 sm:grid-cols-3 sm:gap-4" role="list">
         {steps.map((step, index) => (
-          <li key={step.title} className="card flex gap-3 p-4 sm:flex-col sm:gap-2 sm:p-5">
+          <li
+            key={step.title}
+            className="card card-hover how-step-card flex gap-3.5 p-4 sm:flex-col sm:gap-3 sm:p-5"
+          >
             <span
               aria-hidden="true"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-surface"
+              className="how-step-badge flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-on-primary"
             >
               {index + 1}
             </span>

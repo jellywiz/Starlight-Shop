@@ -37,7 +37,7 @@ export function SiteHeader({
     { href: `/${locale}/favourites`, label: dict.nav.favourites },
   ]
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-surface/95 text-ink backdrop-blur">
+    <header className="site-header sticky top-0 z-30 border-b border-line bg-surface/85 text-ink backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2.5 sm:gap-3 sm:px-6">
         <Link
           href={`/${locale}`}

@@ -23,6 +23,7 @@ import { dropFromCacheAfterResponse } from '@/lib/site/outage'
 
 import { CatalogUnavailable } from './CatalogUnavailable'
 import { DeliveryFees } from './DeliveryFees'
+import { Reveal } from './Reveal'
 import { InstagramLink } from './InstagramLink'
 import { LinkDot } from './LinkPending'
 import { HeroSlideshow } from './HeroSlideshow'
@@ -119,12 +120,16 @@ export async function HomeView({ locale, cityId }: { locale: Locale; cityId: num
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -end-24 h-72 w-72 rounded-full bg-white/10 blur-3xl"
+          className="hero-orb hero-orb--primary pointer-events-none absolute -top-24 -end-24 h-72 w-72 rounded-full blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="hero-orb hero-orb--secondary pointer-events-none absolute -bottom-24 -start-20 h-64 w-64 rounded-full blur-3xl"
         />
         <div className="relative grid items-center gap-5 sm:gap-8 md:grid-cols-[1fr_260px] lg:grid-cols-[1fr_300px]">
           <div className="max-w-2xl text-center sm:text-start">
-            <p className="mb-4 hidden items-center gap-2 text-sm font-medium text-accent sm:flex">
-              <SparkleIcon className="h-4 w-4" />
+            <p className="mb-4 hidden w-fit items-center gap-2 rounded-full bg-surface/75 px-3.5 py-1 text-sm font-medium text-accent shadow-xs ring-1 ring-primary/15 backdrop-blur-sm sm:inline-flex">
+              <SparkleIcon className="h-3.5 w-3.5 text-accent-soft" />
               {dict.footer.tagline}
             </p>
             <h1 className="mx-auto max-w-xl text-2xl font-bold leading-tight sm:mx-0 sm:text-4xl lg:text-5xl">
@@ -222,95 +227,103 @@ export async function HomeView({ locale, cityId }: { locale: Locale; cityId: num
       ) : null}
 
       {featured.length > 0 ? (
-        <section aria-labelledby="home-featured">
-          <div className="flex items-baseline justify-between gap-4">
-            <h2 id="home-featured" className="section-title flex items-center gap-2">
-              <SparkleIcon className="h-5 w-5 text-accent-muted" />
-              {dict.home.featuredHeading}
-            </h2>
-            <Link href={`/${locale}/products`} className="link-plum text-sm">
-              {dict.common.viewAll}
-              <LinkDot />
-            </Link>
-          </div>
-          <div className="mt-5">
-            {/* Below the slideshow (phones) or the hero (larger screens): never more urgent
-                than the slideshow's photo, so no card is loaded eagerly. */}
-            <ProductGrid items={featured} locale={locale} dict={dict} />
-          </div>
-        </section>
+        <Reveal>
+          <section aria-labelledby="home-featured">
+            <div className="flex items-baseline justify-between gap-4">
+              <h2 id="home-featured" className="section-title flex items-center gap-2">
+                <SparkleIcon className="h-5 w-5 text-accent-muted" />
+                {dict.home.featuredHeading}
+              </h2>
+              <Link href={`/${locale}/products`} className="link-plum text-sm">
+                {dict.common.viewAll}
+                <LinkDot />
+              </Link>
+            </div>
+            <div className="mt-5">
+              {/* Below the slideshow (phones) or the hero (larger screens): never more urgent
+                  than the slideshow's photo, so no card is loaded eagerly. */}
+              <ProductGrid items={featured} locale={locale} dict={dict} />
+            </div>
+          </section>
+        </Reveal>
       ) : null}
 
-      <HowToOrder dict={dict} />
+      <Reveal>
+        <HowToOrder dict={dict} />
+      </Reveal>
 
       {/* Delivery fees: clearly separate from every product card (spec section 2). */}
-      <section
-        id="delivery"
-        aria-labelledby="delivery-heading"
-        className="panel-lilac relative scroll-mt-24 overflow-hidden p-6 sm:p-8"
-      >
-        <Sparkles
-          count={5}
-          seed={23}
-          className="text-accent-muted/70"
-          minSize={5}
-          maxSize={14}
-          avoidTopStart
-        />
-        <div className="relative">
-          <h2 id="delivery-heading" className="section-title flex items-center gap-2">
-            <SparkleIcon className="h-5 w-5 text-accent-soft" />
-            {dict.delivery.heading}
-          </h2>
-          <p className="mt-2 max-w-prose text-ink-soft">{dict.delivery.intro}</p>
-          <DeliveryFees
-            locale={locale}
-            dict={dict}
-            cities={cities}
-            loadFailed={citiesFailed}
-            initialCityId={initialCity?.id ?? null}
-            initialNotListed={initialNotListed}
-            instagramUrl={settings.instagramChatUrl}
+      <Reveal>
+        <section
+          id="delivery"
+          aria-labelledby="delivery-heading"
+          className="panel-lilac relative scroll-mt-24 overflow-hidden p-6 sm:p-8"
+        >
+          <Sparkles
+            count={5}
+            seed={23}
+            className="text-accent-muted/70"
+            minSize={5}
+            maxSize={14}
+            avoidTopStart
           />
-        </div>
-      </section>
+          <div className="relative">
+            <h2 id="delivery-heading" className="section-title flex items-center gap-2">
+              <SparkleIcon className="h-5 w-5 text-accent-soft" />
+              {dict.delivery.heading}
+            </h2>
+            <p className="mt-2 max-w-prose text-ink-soft">{dict.delivery.intro}</p>
+            <DeliveryFees
+              locale={locale}
+              dict={dict}
+              cities={cities}
+              loadFailed={citiesFailed}
+              initialCityId={initialCity?.id ?? null}
+              initialNotListed={initialNotListed}
+              instagramUrl={settings.instagramChatUrl}
+            />
+          </div>
+        </section>
+      </Reveal>
 
       {/* One closing block (U15): who we are and the one thing to do next. The footer below
           already repeats the Instagram note and the About / Contact links. */}
-      <section
-        aria-labelledby="home-about"
-        className="card relative overflow-hidden p-6 sm:p-8 md:grid md:grid-cols-[1.4fr_1fr] md:items-center md:gap-10"
-      >
-        <Sparkles
-          count={4}
-          seed={5}
-          className="text-accent-muted/60"
-          minSize={6}
-          maxSize={14}
-          avoidTopStart
-        />
-        <div className="relative">
-          <h2 id="home-about" className="section-title">
-            {dict.home.aboutHeading}
-          </h2>
-          <p className="prose-plain mt-4 leading-relaxed text-ink-soft">
-            {settings.aboutText ?? dict.about.fallback}
-          </p>
-          <Link href={`/${locale}/about`} className="link-plum mt-4 inline-block text-sm">
-            {dict.nav.about}
-          </Link>
-        </div>
-        <div className="relative mt-6 flex flex-wrap items-center gap-3 md:mt-0 md:flex-col md:items-start">
-          <InstagramLink
-            href={settings.instagramChatUrl}
-            label={dict.home.instagramAction}
-            dict={dict}
+      <Reveal>
+        <section
+          aria-labelledby="home-about"
+          className="card relative overflow-hidden p-6 sm:p-8 md:grid md:grid-cols-[1.4fr_1fr] md:items-center md:gap-10"
+        >
+          <Sparkles
+            count={4}
+            seed={5}
+            className="text-accent-muted/60"
+            minSize={6}
+            maxSize={14}
+            avoidTopStart
           />
-          <bdi dir="ltr" className="ltr-isolate font-medium text-emphasis">
-            {settings.instagramHandle}
-          </bdi>
-        </div>
-      </section>
+          <div className="relative">
+            <h2 id="home-about" className="section-title">
+              {dict.home.aboutHeading}
+            </h2>
+            <p className="prose-plain mt-4 leading-relaxed text-ink-soft">
+              {settings.aboutText ?? dict.about.fallback}
+            </p>
+            <Link href={`/${locale}/about`} className="link-plum mt-4 inline-block text-sm">
+              {dict.nav.about}
+            </Link>
+          </div>
+          <div className="relative mt-6 flex flex-wrap items-center gap-3 md:mt-0 md:flex-col md:items-start">
+            <InstagramLink
+              href={settings.instagramChatUrl}
+              label={dict.home.instagramAction}
+              dict={dict}
+            />
+            <bdi dir="ltr" className="ltr-isolate font-medium text-emphasis">
+              {settings.instagramHandle}
+            </bdi>
+          </div>
+        </section>
+      </Reveal>
     </div>
   )
 }
