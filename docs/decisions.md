@@ -732,6 +732,12 @@ Netlify, and both are now handled:
   set to 0: Payload would then drop the `login_attempts`/`lock_until` columns, and the
   deployed code reads them until the new version is live. The counter is written outside
   the sign-in transaction, so a failed attempt still counts.
+- **The shared limits count in one database statement** (2026-12-20). Sign-in attempts,
+  reset emails and enquiry counts used to read the count and then save it, so requests sent
+  at the same moment could pass the limit together. `takeUses` in `src/lib/login-throttle.ts`
+  now does both in a single `INSERT … ON CONFLICT … DO UPDATE` (raw SQL, because Payload's
+  API has no conditional update). The limits themselves are unchanged and no migration is
+  needed: the key was already unique. The in-memory `/api` throttles stay per instance.
 - **Enquire copies the product link** (2026-11-19). "Enquire on Instagram" on the product
   page and in the phone bar copies the canonical product URL in the same tap, then opens the
   profile as before. The copy is synchronous (`execCommand('copy')`), because the

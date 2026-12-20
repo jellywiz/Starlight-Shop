@@ -1,6 +1,8 @@
 import { type AdminLanguage, adminCount } from '@/i18n/admin'
+import { SCHEMA_NAME } from '@/lib/db'
 import { createHmac } from 'node:crypto'
 
+import { sql } from '@payloadcms/db-postgres'
 import type { Payload, PayloadRequest } from 'payload'
 
 /**
@@ -34,36 +36,69 @@ export function networkKey(address: string, secret: string): string {
   return createHmac('sha256', secret).update(`login-throttle:${address}`).digest('hex').slice(0, 40)
 }
 
-export type ThrottleRecord = { attempts: number; windowStart: string }
+const TABLE = sql`${sql.identifier(SCHEMA_NAME)}.${sql.identifier('login_throttle')}`
 
-export type ThrottleDecision =
-  { blocked: true; retryAfterMs: number } | { blocked: false; next: ThrottleRecord }
-
-/** Pure decision: block, or record this attempt (new window when the old one expired). */
-export function decide(record: ThrottleRecord | null, now: number): ThrottleDecision {
-  const start = record ? Date.parse(record.windowStart) : NaN
-  const windowOpen = Number.isFinite(start) && now - start < LOGIN_WINDOW_MS
-  if (!record || !windowOpen) {
-    return { blocked: false, next: { attempts: 1, windowStart: new Date(now).toISOString() } }
+/**
+ * Takes up to `amount` uses of a limit and returns how many were granted (0 when it is
+ * used up). One SQL statement reads and writes the count, so requests arriving at the same
+ * moment, on any server instance, queue on the row and can never pass `max` together.
+ *
+ * The last grant may be smaller than `amount`; the stored count still grows by the full
+ * `amount`, which is how the old count is known from the new one. Any stored count of `max`
+ * or more means "used up".
+ *
+ * Runs on its own connection (no `req`), so the count survives a failed sign-in's
+ * rolled-back transaction.
+ */
+async function takeUses(
+  payload: Payload,
+  key: string,
+  { max, windowMs, amount }: { max: number; windowMs: number; amount: number },
+  now: number,
+): Promise<number> {
+  if (amount <= 0 || max <= 0) {
+    return 0
   }
-  if (record.attempts >= MAX_LOGIN_ATTEMPTS_PER_NETWORK) {
-    return { blocked: true, retryAfterMs: start + LOGIN_WINDOW_MS - now }
+  const start = new Date(now).toISOString()
+  const windowOpen = sql`t."window_start" > ${new Date(now - windowMs).toISOString()}::timestamptz`
+  const { rows } = await payload.db.drizzle.execute<{ attempts: number; inserted: boolean }>(sql`
+    INSERT INTO ${TABLE} AS t ("key", "attempts", "window_start")
+    VALUES (${key}, ${amount}::int, ${start}::timestamptz)
+    ON CONFLICT ("key") DO UPDATE SET
+      "attempts" = CASE WHEN ${windowOpen} THEN t."attempts" ELSE 0 END + ${amount}::int,
+      "window_start" = CASE WHEN ${windowOpen} THEN t."window_start" ELSE excluded."window_start" END,
+      "updated_at" = now()
+    WHERE NOT (${windowOpen}) OR t."attempts" < ${max}::int
+    RETURNING t."attempts"::int AS "attempts", (t.xmax = 0) AS "inserted"
+  `)
+  const row = rows[0]
+  if (!row) {
+    return 0
   }
-  return {
-    blocked: false,
-    next: { attempts: record.attempts + 1, windowStart: record.windowStart },
+  if (row.inserted) {
+    await pruneExpired(payload, now)
   }
+  return Math.min(amount, max - (row.attempts - amount))
 }
 
 /**
  * Called before every sign-in. Returns the wait in ms when this network is blocked,
- * otherwise records the attempt and returns null. Uses its own database calls (no `req`)
- * so the count survives the failed sign-in's rolled-back transaction.
+ * otherwise records the attempt and returns null.
  */
 export async function registerLoginAttempt(req: PayloadRequest): Promise<number | null> {
   const payload = req.payload
   const key = networkKey(clientAddress(req.headers), payload.secret)
   const now = Date.now()
+  const granted = await takeUses(
+    payload,
+    key,
+    { max: MAX_LOGIN_ATTEMPTS_PER_NETWORK, windowMs: LOGIN_WINDOW_MS, amount: 1 },
+    now,
+  )
+  if (granted > 0) {
+    return null
+  }
+  // Only for the message: how long until the window ends.
   const found = await payload.find({
     collection: LOGIN_THROTTLE_SLUG,
     where: { key: { equals: key } },
@@ -72,32 +107,8 @@ export async function registerLoginAttempt(req: PayloadRequest): Promise<number 
     pagination: false,
     overrideAccess: true,
   })
-  const existing = found.docs[0]
-  const decision = decide(
-    existing ? { attempts: existing.attempts, windowStart: existing.windowStart } : null,
-    now,
-  )
-  if (decision.blocked) {
-    return decision.retryAfterMs
-  }
-  if (existing) {
-    await payload.update({
-      collection: LOGIN_THROTTLE_SLUG,
-      id: existing.id,
-      data: decision.next,
-      depth: 0,
-      overrideAccess: true,
-    })
-  } else {
-    await payload.create({
-      collection: LOGIN_THROTTLE_SLUG,
-      data: { key, ...decision.next },
-      depth: 0,
-      overrideAccess: true,
-    })
-    await pruneExpired(payload, now)
-  }
-  return null
+  const start = found.docs[0] ? Date.parse(found.docs[0].windowStart) : now
+  return Math.min(LOGIN_WINDOW_MS, Math.max(1, start + LOGIN_WINDOW_MS - now))
 }
 
 /**
@@ -124,47 +135,9 @@ export async function takeAllowance(
   id: string,
   { max, windowMs, amount = 1 }: { max: number; windowMs: number; amount?: number },
 ): Promise<number> {
-  const key = limitKey(scope, id, payload.secret)
-  const now = Date.now()
   try {
-    const found = await payload.find({
-      collection: LOGIN_THROTTLE_SLUG,
-      where: { key: { equals: key } },
-      limit: 1,
-      depth: 0,
-      pagination: false,
-      overrideAccess: true,
-    })
-    const existing = found.docs[0]
-    const start = existing ? Date.parse(existing.windowStart) : NaN
-    const windowOpen = Number.isFinite(start) && now - start < windowMs
-    const used = existing && windowOpen ? existing.attempts : 0
-    const allowed = Math.max(0, Math.min(amount, max - used))
-    if (allowed === 0) {
-      return 0
-    }
-    const next = {
-      attempts: used + allowed,
-      windowStart: windowOpen ? existing!.windowStart : new Date(now).toISOString(),
-    }
-    if (existing) {
-      await payload.update({
-        collection: LOGIN_THROTTLE_SLUG,
-        id: existing.id,
-        data: next,
-        depth: 0,
-        overrideAccess: true,
-      })
-    } else {
-      await payload.create({
-        collection: LOGIN_THROTTLE_SLUG,
-        data: { key, ...next },
-        depth: 0,
-        overrideAccess: true,
-      })
-      await pruneExpired(payload, now)
-    }
-    return allowed
+    const key = limitKey(scope, id, payload.secret)
+    return await takeUses(payload, key, { max, windowMs, amount }, Date.now())
   } catch (error) {
     payload.logger.warn(`[limit] ${scope}: not counted, refused: ${String(error)}`)
     return 0
@@ -183,28 +156,16 @@ export async function clearLoginAttempts(req: PayloadRequest): Promise<void> {
 
 /**
  * Keeps the table tiny: sign-in rows whose 15-minute window ended, and other limits' rows
- * older than the longest window (takeAllowance).
+ * older than the longest window (takeAllowance). One statement, so a row that another
+ * request renews at the same moment is kept.
  */
 async function pruneExpired(payload: Payload, now: number): Promise<void> {
-  await payload.delete({
-    collection: LOGIN_THROTTLE_SLUG,
-    where: {
-      or: [
-        {
-          and: [
-            { windowStart: { less_than: new Date(now - LOGIN_WINDOW_MS).toISOString() } },
-            { key: { not_like: ':' } },
-          ],
-        },
-        {
-          windowStart: {
-            less_than: new Date(now - LONGEST_LIMIT_WINDOW_MS).toISOString(),
-          },
-        },
-      ],
-    },
-    overrideAccess: true,
-  })
+  await payload.db.drizzle.execute(sql`
+    DELETE FROM ${TABLE}
+    WHERE "window_start" < ${new Date(now - LONGEST_LIMIT_WINDOW_MS).toISOString()}::timestamptz
+      OR ("window_start" < ${new Date(now - LOGIN_WINDOW_MS).toISOString()}::timestamptz
+        AND "key" NOT LIKE '%:%')
+  `)
 }
 
 export function blockedMessage(retryAfterMs: number, lang: AdminLanguage = 'en'): string {
