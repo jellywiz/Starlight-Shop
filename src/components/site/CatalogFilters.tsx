@@ -25,8 +25,6 @@ type Props = {
   options: FilterOptions
   raw: RawCatalogParams
   errors: CatalogError[]
-  /** "Show 12 products" for the phone filter screen; null when there are no results to count. */
-  showResultsLabel: string | null
 }
 
 const DEBOUNCE_MS = 300
@@ -88,8 +86,8 @@ function priceProblem(values: FieldValues): CatalogError | null {
 
 /**
  * Filter form (spec section 3). Works without JavaScript as a plain GET form; with
- * JavaScript, changes are applied after a 300 ms debounce through client navigation,
- * which lets React cancel superseded renders so stale results never replace newer ones.
+ * JavaScript, desktop changes apply after a 300 ms debounce. Phone changes stay in
+ * a draft until submitted; closing the dialog discards them.
  */
 function FilterForm({
   locale,
@@ -100,21 +98,16 @@ function FilterForm({
   idPrefix,
   onApplied,
   showSearch,
-  showResultsLabel,
-  flushOnUnmount = false,
-}: Omit<Props, 'showResultsLabel'> & {
+  manual = false,
+}: Props & {
   idPrefix: string
   onApplied?: () => void
   showSearch: boolean
-  /** Set for the phone screen: its main button reads "Show 12 products". */
-  showResultsLabel?: string | null
-  /** Apply a change that is still waiting for the debounce when the form goes away. */
-  flushOnUnmount?: boolean
+  /** Phone choices stay local until submitted; closing discards the draft. */
+  manual?: boolean
 }) {
   const router = useRouter()
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  // The change waiting for the debounce, so closing the phone screen can apply it at once.
-  const pendingValues = useRef<FieldValues | null>(null)
   const [waiting, setWaiting] = useState(false)
   const [pending, startTransition] = useTransition()
   const errorFor = (field: string) => errors.find((e) => e.field === field)
@@ -166,7 +159,6 @@ function FilterForm({
       clearTimeout(timer.current)
       timer.current = null
     }
-    pendingValues.current = null
     setWaiting(false)
   }
 
@@ -175,15 +167,13 @@ function FilterForm({
     const next = { ...values, ...patch }
     setValues(next)
     cancelPending()
-    if (priceProblem(next)) {
+    if (manual || priceProblem(next)) {
       // Keep the current results on screen until the price makes sense.
       return
     }
-    pendingValues.current = next
     setWaiting(true)
     timer.current = setTimeout(() => {
       timer.current = null
-      pendingValues.current = null
       setWaiting(false)
       navigate(next, true)
     }, DEBOUNCE_MS)
@@ -194,12 +184,8 @@ function FilterForm({
       if (timer.current) {
         clearTimeout(timer.current)
       }
-      // Closing the phone screen right after a change must not lose it.
-      if (flushOnUnmount && pendingValues.current) {
-        router.replace(catalogUrl(pendingValues.current, locale), { scroll: false })
-      }
     },
-    [flushOnUnmount, locale, router],
+    [],
   )
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -223,7 +209,7 @@ function FilterForm({
       action={`/${locale}/products`}
       onSubmit={onSubmit}
       aria-busy={busy}
-      className={`flex flex-col gap-5${showResultsLabel !== undefined ? ' flex-1' : ''}`}
+      className={`flex flex-col gap-5${manual ? ' flex-1' : ''}`}
       aria-describedby={errors.length ? id('errors') : undefined}
     >
       {errors.length > 0 ? (
@@ -258,9 +244,11 @@ function FilterForm({
               onChange={(event) => update({ q: event.target.value })}
               aria-invalid={Boolean(errorFor('q'))}
             />
-            <button type="submit" className="btn-primary shrink-0">
-              {dict.catalog.searchButton}
-            </button>
+            {!manual ? (
+              <button type="submit" className="btn-primary shrink-0">
+                {dict.catalog.searchButton}
+              </button>
+            ) : null}
           </div>
           {errorFor('q') ? (
             <p className="mt-1 text-sm text-danger-700">{dict.errors[errorFor('q')!.code]}</p>
@@ -411,33 +399,37 @@ function FilterForm({
 
       <div
         className={
-          showResultsLabel !== undefined
+          manual
             ? // Phone screen: always in reach at the bottom, however long the form is.
               'sticky bottom-0 -mx-4 -mb-4 mt-auto flex items-center gap-3 border-t border-line bg-surface px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]'
             : 'flex flex-wrap items-center gap-3'
         }
       >
-        {/* A link, so it also works without JavaScript; with it, the fields clear at once
-            and the results follow through a client-side navigation instead of a reload. */}
-        <Link
-          href={`/${locale}/products`}
-          className="btn-secondary"
-          onClick={() => {
-            cancelPending()
-            setValues(EMPTY_FIELDS)
-            onApplied?.()
-          }}
-        >
-          {dict.catalog.clearFilters}
-        </Link>
-        {showResultsLabel !== undefined ? (
+        {manual ? (
+          <button type="button" className="btn-secondary" onClick={() => setValues(EMPTY_FIELDS)}>
+            {dict.catalog.clearFilters}
+          </button>
+        ) : (
+          <Link
+            href={`/${locale}/products`}
+            className="btn-secondary"
+            onClick={() => {
+              cancelPending()
+              setValues(EMPTY_FIELDS)
+              onApplied?.()
+            }}
+          >
+            {dict.catalog.clearFilters}
+          </Link>
+        )}
+        {manual ? (
           <button
             type="submit"
             className="btn-primary flex-1"
             data-testid="show-results"
             aria-live="polite"
           >
-            {busy ? dict.common.updating : (showResultsLabel ?? dict.catalog.applyFilters)}
+            {busy ? dict.common.updating : dict.catalog.showProducts}
           </button>
         ) : (
           <>
@@ -476,8 +468,6 @@ export function CatalogFilters(props: Props) {
     dialog.addEventListener('close', onClose)
     return () => dialog.removeEventListener('close', onClose)
   }, [])
-
-  const { showResultsLabel, ...formProps } = props
 
   return (
     <>
@@ -524,14 +514,7 @@ export function CatalogFilters(props: Props) {
           {/* overscroll-contain: scrolling the filters never scrolls the page behind. */}
           <div className="flex flex-1 flex-col overflow-y-auto overscroll-contain px-4 py-4">
             {open ? (
-              <FilterForm
-                {...formProps}
-                idPrefix="mobile"
-                onApplied={close}
-                showSearch
-                showResultsLabel={showResultsLabel}
-                flushOnUnmount
-              />
+              <FilterForm {...props} idPrefix="mobile" onApplied={close} showSearch manual />
             ) : null}
           </div>
         </dialog>
@@ -546,7 +529,7 @@ export function CatalogFilters(props: Props) {
         >
           {props.dict.catalog.filtersHeading}
         </h2>
-        <FilterForm {...formProps} idPrefix="desktop" showSearch />
+        <FilterForm {...props} idPrefix="desktop" showSearch />
       </aside>
     </>
   )

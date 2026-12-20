@@ -138,8 +138,6 @@ export default async function ProductsPage({ params, searchParams }: Props) {
         ? tp(dict.catalog.resultsCountFor, result.total, locale, { query: parsed.query.q })
         : tp(dict.catalog.resultsCount, result.total, locale)
       : ''
-  const showResultsLabel =
-    result && parsed.ok ? tp(dict.catalog.showResults, result.total, locale) : null
   // A category page is titled with the category itself (also what search engines show).
   const currentCategory =
     parsed.ok && parsed.query.category
@@ -194,7 +192,6 @@ export default async function ProductsPage({ params, searchParams }: Props) {
           options={options}
           raw={parsed.raw}
           errors={parsed.ok ? [] : parsed.errors}
-          showResultsLabel={showResultsLabel}
         />
         <section aria-label={dict.catalog.resultsRegion} className="flex min-w-0 flex-col gap-4">
           {unavailable && settings ? <CatalogUnavailable dict={dict} settings={settings} /> : null}
@@ -249,12 +246,7 @@ export default async function ProductsPage({ params, searchParams }: Props) {
                       <h2 id="catalog-recovery" className="section-title">
                         {dict.catalog.zeroResultsFeatured}
                       </h2>
-                      <ProductGrid
-                        items={recovery}
-                        locale={locale}
-                        dict={dict}
-                        layout="catalog"
-                      />
+                      <ProductGrid items={recovery} locale={locale} dict={dict} layout="catalog" />
                     </section>
                   ) : null}
                 </div>
