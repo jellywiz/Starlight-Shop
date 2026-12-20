@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 import { InstagramIcon } from '@/components/site/InstagramLink'
 
@@ -72,8 +72,11 @@ function countEnquiry(slugs: string[]) {
 export function EnquireLink({
   href,
   label,
+  shortLabel,
   copyValue,
   copiedLabel,
+  failedLabel,
+  closeLabel,
   opensInNewTab,
   className,
   toastPlacement = 'above',
@@ -81,14 +84,21 @@ export function EnquireLink({
 }: {
   href: string
   label: string
+  shortLabel?: string
   copyValue: string
   copiedLabel: string
+  failedLabel: string
+  closeLabel: string
   opensInNewTab: string
   className: string
   toastPlacement?: 'above' | 'below'
   countSlugs?: string[]
 }) {
   const [copied, setCopied] = useState(false)
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const fieldRef = useRef<HTMLTextAreaElement>(null)
+  const recoveryId = useId()
+  const [recovered, setRecovered] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(
@@ -117,18 +127,32 @@ export function EnquireLink({
         target="_blank"
         rel="noopener noreferrer external"
         data-testid="enquire-link"
-        onClick={() => {
+        onClick={(event) => {
           countEnquiry(countSlugs)
           if (copyNow(copyValue)) {
             showCopied()
             return
           }
-          // Fallback for browsers without execCommand copy; may be refused once focus moves.
-          navigator.clipboard?.writeText(copyValue).then(showCopied, () => undefined)
+          // Keep the visitor here if copying failed. A real second tap opens Instagram,
+          // so asynchronous clipboard access cannot lose focus or trigger popup blocking.
+          event.preventDefault()
+          setRecovered(false)
+          dialogRef.current?.showModal()
+          fieldRef.current?.focus()
+          fieldRef.current?.select()
+          void (async () => {
+            try {
+              await navigator.clipboard.writeText(copyValue)
+              setRecovered(true)
+            } catch {
+              // The selected text remains available for manual copying.
+            }
+          })()
         }}
       >
         <InstagramIcon />
-        <span>{label}</span>
+        <span className={shortLabel ? 'sr-only' : undefined}>{label}</span>
+        {shortLabel ? <span aria-hidden="true">{shortLabel}</span> : null}
         <span className="sr-only"> ({opensInNewTab})</span>
       </a>
       <p
@@ -145,6 +169,45 @@ export function EnquireLink({
       >
         {copied ? copiedLabel : ''}
       </p>
+      <dialog
+        ref={dialogRef}
+        aria-labelledby={recoveryId}
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line bg-surface p-5 text-ink shadow-lg backdrop:bg-plum-950/80"
+      >
+        <div className="flex flex-col gap-4">
+          <p id={recoveryId} className="text-sm text-ink-soft" aria-live="polite">
+            {recovered ? copiedLabel : failedLabel}
+          </p>
+          <textarea
+            ref={fieldRef}
+            aria-labelledby={recoveryId}
+            readOnly
+            value={copyValue}
+            dir="auto"
+            rows={3}
+            className="input w-full select-all text-base"
+            onFocus={(event) => event.currentTarget.select()}
+          />
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer external"
+            className={className}
+            onClick={() => dialogRef.current?.close()}
+          >
+            <InstagramIcon />
+            <span>{label}</span>
+            <span className="sr-only"> ({opensInNewTab})</span>
+          </a>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => dialogRef.current?.close()}
+          >
+            {closeLabel}
+          </button>
+        </div>
+      </dialog>
     </div>
   )
 }

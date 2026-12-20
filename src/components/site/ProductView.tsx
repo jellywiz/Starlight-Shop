@@ -67,7 +67,10 @@ export function ProductView({
       <nav aria-label={dict.product.breadcrumb} className="text-sm text-ink-soft">
         <ol className="flex flex-wrap items-center gap-1.5">
           <li>
-            <Link href={`/${locale}`} className="transition-colors hover:text-heading hover:underline">
+            <Link
+              href={`/${locale}`}
+              className="transition-colors hover:text-heading hover:underline"
+            >
               {dict.nav.home}
             </Link>
           </li>
@@ -141,15 +144,50 @@ export function ProductView({
               </span>
             ) : null}
           </div>
+          <div className="flex flex-col gap-4">
+            <p className="line-clamp-3 leading-relaxed text-ink-soft">{product.description}</p>
+            <a href="#product-description" className="link-plum w-fit text-sm">
+              {dict.product.readDescription}
+            </a>
+            {detailRows.length > 0 || product.details.madeToOrder ? (
+              <div className="border-t border-line-soft pt-4" data-testid="product-details">
+                <h2 className="flex items-center gap-2 text-base font-semibold text-heading">
+                  <SparkleIcon className="h-4 w-4 text-accent-soft" />
+                  {dict.product.details}
+                </h2>
+                <dl className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {detailRows.map((row) => (
+                    <div key={row.label} className="detail-pill">
+                      <dt className="text-xs font-medium tracking-wide text-accent-soft uppercase">
+                        {row.label}
+                      </dt>
+                      <dd className="mt-1 text-sm font-semibold text-heading">{row.value}</dd>
+                    </div>
+                  ))}
+                  {product.details.madeToOrder ? (
+                    <div className="detail-pill sm:col-span-2">
+                      <dt className="text-xs font-medium tracking-wide text-accent-soft uppercase">
+                        {dict.product.madeToOrder}
+                      </dt>
+                      <dd className="mt-1 text-sm text-heading">{dict.product.madeToOrderNote}</dd>
+                    </div>
+                  ) : null}
+                </dl>
+              </div>
+            ) : null}
+          </div>
           {/* One action, one short line: the main button copies the link itself, so sharing
               (or, without a share sheet, copying) is a small secondary icon. */}
-          <div id="product-actions" className="flex flex-col gap-2">
+          <div id="product-actions" className="flex flex-col gap-3">
+            <p className="text-sm text-ink-soft">{dict.product.enquiryHint}</p>
             <div className="flex items-start gap-3">
               <EnquireLink
                 href={settings.instagramChatUrl}
                 label={dict.product.enquire}
                 copyValue={canonical}
                 copiedLabel={dict.product.enquireCopied}
+                failedLabel={dict.product.copyFailed}
+                closeLabel={dict.common.close}
                 countSlugs={[product.slug]}
                 opensInNewTab={dict.common.opensInNewTab}
                 className="btn-instagram px-6 py-3 text-base"
@@ -171,7 +209,6 @@ export function ProductView({
                 variant="page"
               />
             </div>
-            <p className="text-xs text-ink-soft">{dict.product.enquiryHint}</p>
           </div>
           {/* Delivery fees: separate from the product pricing block and checked inline so a
               visitor never has to leave the piece they are looking at. */}
@@ -220,47 +257,24 @@ export function ProductView({
             <EnquireLink
               href={settings.instagramChatUrl}
               label={dict.product.enquire}
+              shortLabel={dict.product.enquireShort}
               copyValue={canonical}
               copiedLabel={dict.product.enquireCopied}
+              failedLabel={dict.product.copyFailed}
+              closeLabel={dict.common.close}
               countSlugs={[product.slug]}
               opensInNewTab={dict.common.opensInNewTab}
-              className="btn-instagram shrink-0 px-5 py-2.5 text-sm"
+              className="btn-instagram shrink-0 px-3 py-2.5 text-sm sm:px-5"
             />
           </div>
         </div>
       </StickyEnquire>
 
       <section aria-labelledby="product-description" className="card p-6 sm:p-8">
-        <h2 id="product-description" className="section-title">
+        <h2 id="product-description" className="section-title scroll-mt-24">
           {dict.product.description}
         </h2>
         <p className="prose-plain mt-4 leading-relaxed text-ink-soft">{product.description}</p>
-        {detailRows.length > 0 || product.details.madeToOrder ? (
-          <div className="mt-6 border-t border-line-soft pt-5" data-testid="product-details">
-            <h3 className="flex items-center gap-2 text-base font-semibold text-heading">
-              <SparkleIcon className="h-4 w-4 text-accent-soft" />
-              {dict.product.details}
-            </h3>
-            <dl className="mt-3 grid gap-3 sm:grid-cols-2">
-              {detailRows.map((row) => (
-                <div key={row.label} className="detail-pill">
-                  <dt className="text-xs font-medium tracking-wide text-accent-soft uppercase">
-                    {row.label}
-                  </dt>
-                  <dd className="mt-1 text-sm font-semibold text-heading">{row.value}</dd>
-                </div>
-              ))}
-              {product.details.madeToOrder ? (
-                <div className="detail-pill sm:col-span-2">
-                  <dt className="text-xs font-medium tracking-wide text-accent-soft uppercase">
-                    {dict.product.madeToOrder}
-                  </dt>
-                  <dd className="mt-1 text-sm text-heading">{dict.product.madeToOrderNote}</dd>
-                </div>
-              ) : null}
-            </dl>
-          </div>
-        ) : null}
       </section>
 
       {related.length > 0 ? (

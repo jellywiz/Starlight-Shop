@@ -164,6 +164,8 @@ export function FavouritesList({
             label={dict.favourites.send}
             copyValue={message}
             copiedLabel={dict.favourites.sendCopied}
+            failedLabel={dict.product.copyFailed}
+            closeLabel={dict.common.close}
             countSlugs={items.map((item) => item.slug)}
             opensInNewTab={dict.common.opensInNewTab}
             className="btn-instagram px-6 py-3 text-base"

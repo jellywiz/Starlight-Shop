@@ -22,12 +22,17 @@ for (const theme of ['dark', 'light'] as const) {
     await expect(page).toHaveURL(/\/en\/products$/)
     await expectTheme()
 
-    // The filter form's Clear filters link performs a full navigation.
+    // Clear filters resets the mobile draft before applying, or navigates on desktop.
     await page.goto('/en/products?availability=available')
     if ((page.viewportSize()?.width ?? 1280) < 768) {
       await page.getByRole('button', { name: 'Filters', exact: true }).click()
     }
-    await page.getByRole('link', { name: 'Clear filters', exact: true }).click()
+    if ((page.viewportSize()?.width ?? 1280) < 768) {
+      await page.getByRole('button', { name: 'Clear filters', exact: true }).click()
+      await page.getByTestId('show-results').click()
+    } else {
+      await page.getByRole('link', { name: 'Clear filters', exact: true }).click()
+    }
     await expect(page).toHaveURL(/\/en\/products$/)
     await expectTheme()
 

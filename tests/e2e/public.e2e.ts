@@ -38,7 +38,7 @@ test.describe('public catalogue journeys (A01, A07, A10, A11, A22, A24)', () => 
       await page.getByRole('button', { name: 'Filters' }).click()
       const dialog = page.getByRole('dialog')
       await dialog.getByLabel('Search products').fill('star necklace')
-      await dialog.getByRole('button', { name: 'Search' }).click()
+      await dialog.getByTestId('show-results').click()
     } else {
       const form = page.locator('aside form')
       await form.getByLabel('Search products').fill('star necklace')
@@ -126,13 +126,12 @@ test.describe('public catalogue journeys (A01, A07, A10, A11, A22, A24)', () => 
   }) => {
     await page.goto('/en/products')
     if (filtersInDialog(page)) {
-      // On a phone the form lives in a dialog: a change applies while it is open, and
-      // reopening it after the results changed elsewhere shows the current filters.
+      // Applied drafts follow the URL when the dialog is reopened.
       await page.getByRole('button', { name: 'Filters' }).click()
       const dialog = page.getByRole('dialog')
       await dialog.getByLabel('Category').selectOption('necklaces')
+      await dialog.getByTestId('show-results').click()
       await expect(page).toHaveURL(/category=necklaces/)
-      await dialog.getByRole('button', { name: 'Close filters' }).click()
       await page.getByRole('link', { name: /Remove filter: Category: Necklaces/ }).click()
       await expect(page).toHaveURL(/\/en\/products$/)
       await page.getByRole('button', { name: 'Filters' }).click()
@@ -569,32 +568,47 @@ test.describe('public catalogue journeys (A01, A07, A10, A11, A22, A24)', () => 
     await expect(grid).toBeAttached()
     // (Next.js's own route announcer is an alert too, so look inside the page content.)
     await expect(page.getByRole('main').getByRole('alert')).toHaveCount(0)
-    // Finishing the number applies it.
+    // Mobile waits for explicit application; desktop still updates automatically.
     await scope.getByLabel('Maximum price').pressSequentially('000', { delay: 30 })
     await expect(scope.getByTestId('price-hint')).toHaveText('')
+    if (filtersInDialog(page)) {
+      await scope.getByTestId('show-results').click()
+    }
     await expect(page).toHaveURL(/min=10000&max=15000/)
   })
 
-  test('the phone filter screen shows the result count and keeps a last-moment change (P1-7)', async ({
-    page,
-  }) => {
+  test('phone filters apply only on submit and discard closed drafts', async ({ page }) => {
     test.skip(!filtersInDialog(page), 'The filter screen is a phone layout')
     await page.goto('/en/products')
-    await page.getByRole('button', { name: 'Filters' }).click()
+    const opener = page.getByRole('button', { name: 'Filters', exact: true })
+    await opener.click()
     const dialog = page.getByRole('dialog')
-    await expect(dialog.getByTestId('show-results')).toHaveText('Show 6 products')
+    await expect(dialog.getByTestId('show-results')).toHaveText('Show products')
     await dialog.getByLabel('Category').selectOption('rings')
-    await expect(dialog.getByTestId('show-results')).toHaveText('Show 1 product')
-    await expect(page).toHaveURL(/category=rings/)
-    // The page behind does not scroll while the screen is open.
+    await page.waitForTimeout(600)
+    await expect(page).toHaveURL(/\/en\/products$/)
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe(
       'hidden',
     )
-    // A change made just before closing is applied, not dropped.
+    await dialog.getByTestId('show-results').click()
+    await expect(dialog).not.toBeVisible()
+    await expect(page).toHaveURL(/category=rings/)
+    await expect(page.getByRole('link', { name: 'Sample twist ring' })).toBeVisible()
+    await opener.click()
     await dialog.getByLabel('Category').selectOption('bracelets')
     await dialog.getByRole('button', { name: 'Close filters' }).click()
+    await expect(opener).toBeFocused()
+    await expect(page).toHaveURL(/category=rings/)
+    await opener.click()
+    await expect(dialog.getByLabel('Category')).toHaveValue('rings')
+    await dialog.getByRole('button', { name: 'Clear filters', exact: true }).click()
+    await expect(dialog.getByLabel('Category')).toHaveValue('')
+    await expect(page).toHaveURL(/category=rings/)
+    await dialog.getByLabel('Category').selectOption('bracelets')
+    await dialog.getByTestId('show-results').click()
     await expect(page).toHaveURL(/category=bracelets/)
-    await expect(page.getByRole('link', { name: 'Sample beaded bracelet' })).toBeVisible()
+    await page.goBack()
+    await expect(page).toHaveURL(/category=rings/)
   })
 
   test('titles and category landing pages are ready for search engines (P1-8, P1-9)', async ({
