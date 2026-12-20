@@ -2,7 +2,7 @@
 
 A short briefing for a developer or AI assistant picking up this repository. It says what
 the project is, where things live and what is in progress. Details live in the docs linked
-below. **Last updated: 16 December 2026**.
+below. **Last updated: 20 December 2026**.
 
 > **Keep this file current.** When a change lands that a newcomer would need to know about
 > (new stack piece, new env variable, a migration, an owner decision, a backlog item done
@@ -112,7 +112,9 @@ browser job that seeds a database, builds, serves and runs every Playwright jour
   anonymous "Most asked about" enquiry counts, simplified forms, whole-product translation,
   Instagram caption helper, "Make a similar piece").
 - Login is throttled per network; sessions last 7 days. Reset emails: 3 an hour per
-  address; enquiry counts: once per piece per network per day, 30 a day.
+  address; enquiry counts: once per piece per network per day, 30 a day. These shared
+  limits count atomically in PostgreSQL through `takeUses` in `src/lib/login-throttle.ts`,
+  including window resets and expired-row cleanup. No migration is needed.
 - Generated Payload REST routes (`/api/<collection>`, `/api/globals/*`) are owner-only
   (403 for visitors); visitors use the pages and `/api/catalog`, `/api/favourites`,
   `/api/delivery-cities` and `POST /api/enquiry`. Non-owner `/api` requests are capped at
@@ -123,11 +125,11 @@ browser job that seeds a database, builds, serves and runs every Playwright jour
   as Google rejects `MadeToOrder`) and `BreadcrumbList`; bare paths (`/about`,
   `/products/...`) 308-redirect to `/ckb/...`.
 
-## Work in flight (as of 16 December 2026)
+## Recent changes (20 December 2026)
 
-None — PRs #1–#14, the security review fixes (`1dae4d0`), and Product Owner Roadmap Waves 1–7
-(`05c40b3`, `189c598`, `2592eb4`, `f210d5a`, `360352a`, `e7f3a0c`, and Wave 7) are all on
-`main`.
+PRs #1–#15, the security review fixes and Product Owner Roadmap Waves 1–7 are on `main`.
+PR #16 makes sign-in and usage limits atomic without a migration. Merging does not prove
+a production deploy was published; check Netlify before calling a change live.
 
 ## Open backlog (docs/improvements.md & docs/roadmap.md)
 

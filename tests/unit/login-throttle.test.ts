@@ -1,45 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  LOGIN_WINDOW_MS,
-  MAX_LOGIN_ATTEMPTS_PER_NETWORK,
-  blockedMessage,
-  clientAddress,
-  decide,
-  limitKey,
-  networkKey,
-} from '@/lib/login-throttle'
-
-const NOW = Date.parse('2026-11-19T10:00:00.000Z')
+import { blockedMessage, clientAddress, limitKey, networkKey } from '@/lib/login-throttle'
 
 describe('login throttle per network', () => {
-  it('starts a new window for an unknown network', () => {
-    expect(decide(null, NOW)).toEqual({
-      blocked: false,
-      next: { attempts: 1, windowStart: new Date(NOW).toISOString() },
-    })
-  })
-
-  it('counts attempts inside the window and blocks after the limit', () => {
-    const windowStart = new Date(NOW - 60_000).toISOString()
-    expect(decide({ attempts: MAX_LOGIN_ATTEMPTS_PER_NETWORK - 1, windowStart }, NOW)).toEqual({
-      blocked: false,
-      next: { attempts: MAX_LOGIN_ATTEMPTS_PER_NETWORK, windowStart },
-    })
-    expect(decide({ attempts: MAX_LOGIN_ATTEMPTS_PER_NETWORK, windowStart }, NOW)).toEqual({
-      blocked: true,
-      retryAfterMs: LOGIN_WINDOW_MS - 60_000,
-    })
-  })
-
-  it('opens a fresh window once the old one has ended', () => {
-    const windowStart = new Date(NOW - LOGIN_WINDOW_MS).toISOString()
-    expect(decide({ attempts: 99, windowStart }, NOW)).toEqual({
-      blocked: false,
-      next: { attempts: 1, windowStart: new Date(NOW).toISOString() },
-    })
-  })
-
   it('prefers the address Netlify sets over x-forwarded-for', () => {
     const headers = new Headers({
       'x-nf-client-connection-ip': '203.0.113.7',

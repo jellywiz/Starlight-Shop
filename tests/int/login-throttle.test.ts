@@ -1,7 +1,15 @@
+import type { PayloadRequest } from 'payload'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import { RESET_EMAILS_PER_HOUR } from '@/collections/Users'
-import { MAX_LOGIN_ATTEMPTS_PER_NETWORK, takeAllowance } from '@/lib/login-throttle'
+import {
+  LOGIN_WINDOW_MS,
+  MAX_LOGIN_ATTEMPTS_PER_NETWORK,
+  limitKey,
+  networkKey,
+  registerLoginAttempt,
+  takeAllowance,
+} from '@/lib/login-throttle'
 
 import { createOwner, expectFailure, resetDatabase, testPayload } from './helpers'
 
@@ -74,6 +82,96 @@ describe('sign-in throttle per network (P1-1)', () => {
     // A new sign-in row prunes old sign-in rows, but not this hour-long limit.
     await expectFailure(() => login('192.0.2.200', 'wrong-password-123'))
     expect(await takeAllowance(payload, 'test-limit', 'a', opts)).toBe(0)
+  })
+
+  it('simultaneous sign-in attempts cannot pass the limit', async () => {
+    const payload = await testPayload()
+    const req = {
+      payload,
+      headers: fromNetwork('203.0.113.77').headers,
+    } as unknown as PayloadRequest
+    // The first round starts with no row for this network, the second with a full one.
+    for (const expected of [MAX_LOGIN_ATTEMPTS_PER_NETWORK, 0]) {
+      const waits = await Promise.all(Array.from({ length: 30 }, () => registerLoginAttempt(req)))
+      expect(waits.filter((wait) => wait === null)).toHaveLength(expected)
+      for (const wait of waits.filter((value) => value !== null)) {
+        expect(wait).toBeGreaterThan(0)
+        expect(wait).toBeLessThanOrEqual(LOGIN_WINDOW_MS)
+      }
+    }
+  })
+
+  it('simultaneous uses of an allowance never add up to more than the maximum', async () => {
+    const payload = await testPayload()
+    const opts = { max: 10, windowMs: 60 * 60 * 1000, amount: 3 }
+    for (const expected of [10, 0]) {
+      const granted = await Promise.all(
+        Array.from({ length: 20 }, () => takeAllowance(payload, 'race', 'same', opts)),
+      )
+      expect(granted.reduce((sum, value) => sum + value, 0)).toBe(expected)
+    }
+  })
+
+  it('simultaneous uses after an expired window share one new window', async () => {
+    const payload = await testPayload()
+    const opts = { max: 3, windowMs: 60 * 60 * 1000 }
+    await payload.create({
+      collection: 'login-throttle',
+      data: {
+        key: limitKey('race', 'expired', payload.secret),
+        attempts: 3,
+        windowStart: new Date(Date.now() - opts.windowMs - 1000).toISOString(),
+      },
+      overrideAccess: true,
+    })
+    const granted = await Promise.all(
+      Array.from({ length: 20 }, () => takeAllowance(payload, 'race', 'expired', opts)),
+    )
+    expect(granted.reduce((sum, value) => sum + value, 0)).toBe(3)
+  })
+
+  it('tells a blocked network the time left, and lets it in again once the window ends', async () => {
+    const payload = await testPayload()
+    const ip = '203.0.113.88'
+    const req = { payload, headers: fromNetwork(ip).headers } as unknown as PayloadRequest
+    const row = await payload.create({
+      collection: 'login-throttle',
+      data: {
+        key: networkKey(ip, payload.secret),
+        attempts: MAX_LOGIN_ATTEMPTS_PER_NETWORK,
+        windowStart: new Date(Date.now() - 5 * 60_000).toISOString(),
+      },
+      overrideAccess: true,
+    })
+    const wait = await registerLoginAttempt(req)
+    expect(wait).toBeLessThanOrEqual(LOGIN_WINDOW_MS - 5 * 60_000)
+    expect(wait).toBeGreaterThan(LOGIN_WINDOW_MS - 6 * 60_000)
+
+    await payload.update({
+      collection: 'login-throttle',
+      id: row.id,
+      data: { windowStart: new Date(Date.now() - LOGIN_WINDOW_MS - 1000).toISOString() },
+      overrideAccess: true,
+    })
+    expect(await registerLoginAttempt(req)).toBeNull()
+    const renewed = await payload.findByID({
+      collection: 'login-throttle',
+      id: row.id,
+      overrideAccess: true,
+    })
+    expect(renewed.attempts).toBe(1)
+  })
+
+  it('taking nothing records nothing', async () => {
+    const payload = await testPayload()
+    const opts = { max: 3, windowMs: 60_000, amount: 0 }
+    expect(await takeAllowance(payload, 'race', 'nothing', opts)).toBe(0)
+    const rows = await payload.count({
+      collection: 'login-throttle',
+      where: { key: { equals: limitKey('race', 'nothing', payload.secret) } },
+      overrideAccess: true,
+    })
+    expect(rows.totalDocs).toBe(0)
   })
 
   it('reset emails to one address are limited whichever network asks', async () => {
