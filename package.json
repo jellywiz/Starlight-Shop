@@ -45,7 +45,7 @@
     "check": "pnpm run typecheck && pnpm run lint && pnpm run test"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "3.1131.0",
+    "@aws-sdk/client-s3": "3.1194.0",
     "@payloadcms/db-postgres": "3.93.0",
     "@payloadcms/email-nodemailer": "3.93.0",
     "@payloadcms/email-resend": "3.93.0",
@@ -57,24 +57,24 @@
     "dotenv": "18.0.10",
     "file-type": "21.3.4",
     "graphql": "16.14.2",
-    "next": "16.4.6",
+    "next": "16.5.3",
     "payload": "3.93.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "sharp": "0.35.5"
+    "sharp": "0.35.6"
   },
   "devDependencies": {
-    "@playwright/test": "1.63.0",
-    "@tailwindcss/postcss": "4.3.3",
-    "@types/node": "22.20.2",
-    "@types/react": "19.3.0",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "embedded-postgres": "17.10.0-beta.17",
     "eslint": "9.39.5",
-    "eslint-config-next": "16.4.6",
-    "prettier": "3.9.6",
-    "tailwindcss": "4.3.3",
-    "tsx": "4.23.13",
+    "eslint-config-next": "16.5.3",
+    "prettier": "3.10.3",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.16",
     "typescript": "5.9.3",
     "vitest": "5.1.2"
   },
