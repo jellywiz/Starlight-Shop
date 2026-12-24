@@ -72,6 +72,15 @@ export type CatalogFilters = {
   hasSale: boolean
 }
 
+/** A section the owner made ("Valentine") with its published pieces, in the owner's order. */
+export type PublicSection = {
+  id: number
+  name: string
+  /** Last part of its page's address (src/lib/site/sections.ts), the same in every language. */
+  address: string
+  items: CatalogItem[]
+}
+
 /** Public delivery city record (spec section 8 and 10). */
 export type DeliveryCity = {
   id: number

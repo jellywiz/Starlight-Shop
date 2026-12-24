@@ -85,6 +85,13 @@ export const HeartIcon = (p: IconProps) => (
   </Svg>
 )
 
+export const LayersIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+    <path d="m3 12.5 9 5 9-5M3 17l9 5 9-5" />
+  </Svg>
+)
+
 export const ArrowIcon = (p: IconProps) => (
   <Svg {...p}>
     <path d="M5 12h14M13 6l6 6-6 6" />

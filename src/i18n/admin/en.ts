@@ -286,6 +286,37 @@ export const en = {
   'dinar.shownAs': 'Shown on the website as {amount}',
   'dinar.none': 'No amount stored yet',
 
+  // ----- Sections (src/collections/Sections.ts, src/components/admin/SectionPieces.tsx)
+  'sections.singular': 'Section',
+  'sections.plural': 'Sections',
+  'sections.help':
+    'Your own groups of pieces, such as “Valentine” or “Gifts”. Name a section and put pieces in it; you can add, remove or rename at any time. Each one shows on the home page and has its own link to share.',
+  'sections.untitled': 'Untitled section',
+  'sections.name.help':
+    'For example “Valentine”. All three languages are needed to show it on the website: write one and use Translate for the others.',
+  'sections.active.label': 'Show on the website',
+  'sections.active.help':
+    'Untick to hide the section without losing its pieces, for example until next year.',
+  'sections.error.activate':
+    'The section name is missing in {languages}. Fill it in, or untick “Show on the website” to save it hidden.',
+  'sections.pieces.label': 'Pieces in this section',
+  'sections.pieces.none':
+    'No pieces yet. The section appears on the website once it has a published piece.',
+  'sections.pieces.hint':
+    'The home page shows the first {count}; the section’s own page shows them all. Hold a row and drag it, or use the arrows. Press Save when you are done.',
+  'sections.pieces.add': 'Add or remove pieces',
+  'sections.pieces.done': 'Done choosing',
+  'sections.pieces.search': 'Search your pieces',
+  'sections.pieces.tap': 'Tap a piece to put it in the section; tap it again to take it out.',
+  'sections.pieces.noMatch': 'No piece matches.',
+  'sections.pieces.noProducts': 'There are no products yet. Add a product first.',
+  'sections.pieces.unpublished': 'Not published',
+  'sections.pieces.remove': 'Take {name} out of the section',
+  'sections.pieces.loading': 'Loading your pieces…',
+  'sections.pieces.loadFailed':
+    'Your pieces could not be loaded. Nothing in the section was changed.',
+  'sections.pieces.retry': 'Try again',
+
   // ----- Happy customers (src/collections/Customers.ts, src/components/admin/CustomersSection.tsx)
   'customers.singular': 'Happy customer',
   'customers.plural': 'Happy customers',
@@ -474,6 +505,7 @@ export const en = {
   'home.categoriesNote': 'Active categories',
   'home.citiesNote': 'Cities with a delivery fee shown',
   'home.settingsNote': 'Name, logo, Instagram link and the introduction text',
+  'home.sectionsNote': 'Shown on the website',
   'home.customersNote': 'Shown on the website',
   'home.customersHidden': 'The section is hidden from the website',
   'home.viewSite': 'View the website',

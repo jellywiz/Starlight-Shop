@@ -7,7 +7,7 @@ import { DEFAULT_LOCALE, isLocale } from '@/i18n/config'
  * but has no language (`/about`, `/products/ring?x=1`, an old or hand-typed link) is
  * sent permanently to the same address in the default language (P2-2).
  */
-const SECTIONS = new Set(['about', 'contact', 'products', 'favourites'])
+const SECTIONS = new Set(['about', 'contact', 'products', 'collections', 'favourites'])
 
 /**
  * Other paths whose first segment is not a language (`/fr`, `/wp-admin`, `/fr/products`) are

@@ -2,8 +2,8 @@ import type { CollectionBeforeChangeHook, Payload, PayloadRequest } from 'payloa
 
 import { revalidatePublicPages } from '@/hooks/revalidate'
 
-/** The collections the owner arranges by hand (A11); both store the order in `sortOrder`. */
-export const ORDERED = ['categories', 'cities', 'customers'] as const
+/** The collections the owner arranges by hand (A11); all store the order in `sortOrder`. */
+export const ORDERED = ['categories', 'cities', 'customers', 'sections'] as const
 export type OrderedCollection = (typeof ORDERED)[number]
 
 /** Gap between neighbours, so a number typed through the API can still go in between. */
@@ -70,8 +70,8 @@ export async function saveOrder(args: {
 }
 
 /**
- * New categories, cities and customers go to the end of the list (the order number is no longer on
- * the form). An explicit non-zero number from a script or the API is kept.
+ * New categories, cities, customers and sections go to the end of the list (the order number
+ * is no longer on the form). An explicit non-zero number from a script or the API is kept.
  */
 export function placeLastOnCreate(collection: OrderedCollection): CollectionBeforeChangeHook {
   return async ({ data, operation, req }) => {

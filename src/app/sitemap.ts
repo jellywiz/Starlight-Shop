@@ -5,6 +5,7 @@ import {
   getCatalogFilters,
   getShopSettings,
   listPublishedProductSlugs,
+  listSections,
 } from '@/lib/catalog/queries'
 import { siteUrl } from '@/lib/env'
 
@@ -54,6 +55,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
   for (const slug of categories) {
     const path = `/products?category=${encodeURIComponent(slug)}`
+    for (const code of LOCALES) {
+      entries.push({
+        url: `${base}/${code}${path}`,
+        changeFrequency: 'daily',
+        priority: 0.8,
+        alternates: { languages: languagesFor(path) },
+      })
+    }
+  }
+  // The owner's sections, while they have pieces to show.
+  let sections: string[] = []
+  try {
+    sections = (await listSections(DEFAULT_LOCALE))
+      .filter((s) => s.items.length > 0)
+      .map((s) => s.address)
+  } catch {
+    sections = []
+  }
+  for (const address of sections) {
+    const path = `/collections/${address}`
     for (const code of LOCALES) {
       entries.push({
         url: `${base}/${code}${path}`,

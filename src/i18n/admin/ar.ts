@@ -274,6 +274,34 @@ export const ar: AdminDictionary = {
   'dinar.shownAs': 'يظهر على الموقع هكذا: {amount}',
   'dinar.none': 'لم يُحفظ أي مبلغ بعد',
 
+  // ----- Sections (src/collections/Sections.ts, src/components/admin/SectionPieces.tsx)
+  'sections.singular': 'قسم',
+  'sections.plural': 'الأقسام',
+  'sections.help':
+    'مجموعاتك الخاصة من القطع، مثل "عيد الحب" أو "هدايا". سمِّ القسم وضع القطع فيه، ويمكنك الإضافة أو الإزالة أو تغيير الاسم في أي وقت. يظهر كل قسم في الصفحة الرئيسية وله رابط خاص لمشاركته.',
+  'sections.untitled': 'قسم بلا اسم',
+  'sections.name.help':
+    'مثل "عيد الحب". يلزم الاسم باللغات الثلاث لإظهار القسم على الموقع: اكتبه بلغة واحدة واستخدم الترجمة للباقي.',
+  'sections.active.label': 'إظهار على الموقع',
+  'sections.active.help': 'أزل العلامة لإخفاء القسم دون فقدان قطعه، مثلًا حتى العام القادم.',
+  'sections.error.activate':
+    'اسم القسم ناقص في: {languages}. أكمله، أو أزل علامة "إظهار على الموقع" لحفظه مخفيًا.',
+  'sections.pieces.label': 'القطع في هذا القسم',
+  'sections.pieces.none': 'لا توجد قطع بعد. يظهر القسم على الموقع عندما تكون فيه قطعة منشورة.',
+  'sections.pieces.hint':
+    'تعرض الصفحة الرئيسية أول {count}، وتعرض صفحة القسم كل القطع. اضغط مطولًا على صف واسحبه، أو استخدم الأسهم. اضغط حفظ عند الانتهاء.',
+  'sections.pieces.add': 'إضافة قطع أو إزالتها',
+  'sections.pieces.done': 'انتهيت من الاختيار',
+  'sections.pieces.search': 'ابحث في قطعك',
+  'sections.pieces.tap': 'اضغط على قطعة لوضعها في القسم، واضغط عليها مرة أخرى لإخراجها.',
+  'sections.pieces.noMatch': 'لا توجد قطعة مطابقة.',
+  'sections.pieces.noProducts': 'لا توجد منتجات بعد. أضف منتجًا أولًا.',
+  'sections.pieces.unpublished': 'غير منشور',
+  'sections.pieces.remove': 'إخراج {name} من القسم',
+  'sections.pieces.loading': 'جارٍ تحميل قطعك…',
+  'sections.pieces.loadFailed': 'تعذّر تحميل قطعك. لم يتغير شيء في القسم.',
+  'sections.pieces.retry': 'حاول مرة أخرى',
+
   // ----- Happy customers (src/collections/Customers.ts, src/components/admin/CustomersSection.tsx)
   'customers.singular': 'زبون سعيد',
   'customers.plural': 'زبائن سعداء',
@@ -455,6 +483,7 @@ export const ar: AdminDictionary = {
   'home.categoriesNote': 'الفئات المفعّلة',
   'home.citiesNote': 'المدن التي تظهر أجرة توصيلها',
   'home.settingsNote': 'الاسم والشعار ورابط Instagram ونص التعريف',
+  'home.sectionsNote': 'ظاهرة على الموقع',
   'home.customersNote': 'ظاهرون على الموقع',
   'home.customersHidden': 'القسم مخفي عن الموقع',
   'home.viewSite': 'عرض الموقع',

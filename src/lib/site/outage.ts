@@ -27,9 +27,9 @@ const MAX_FUTURE_SKEW_SECONDS = 60
 const DERIVED_KEY_PURPOSE = 'starlight-outage-drop-v1'
 
 /** Only the cached public routes can be dropped: the "/" redirect (/start/home), the home
- * pages (also per delivery city), About, Contact, Saved and product pages. */
+ * pages (also per delivery city), About, Contact, Saved, product and section pages. */
 const DROPPABLE =
-  /^\/start\/home$|^\/(ckb|ar|en)(\/(about|contact|favourites|city\/[1-9]\d{0,8}|products\/[a-z0-9]+(?:-[a-z0-9]+)*))?$/
+  /^\/start\/home$|^\/(ckb|ar|en)(\/(about|contact|favourites|city\/[1-9]\d{0,8}|(?:products|collections)\/[a-z0-9]+(?:-[a-z0-9]+)*))?$/
 
 export function isDroppablePath(path: string): boolean {
   return DROPPABLE.test(path)

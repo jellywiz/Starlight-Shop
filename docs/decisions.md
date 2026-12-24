@@ -61,6 +61,24 @@ schema; the old `dler` schema, if present in a local database, is simply left un
   piece is on sale. "Make a similar piece" starts at the full price.
 - Sales have no dates: the owner starts and ends them by hand.
 
+### Sections (25 December 2026)
+
+- Collection `sections`: a name the owner chooses ("Valentine", "Gifts") and pieces put in and
+  taken out by hand, in the owner's order. The owner asked for this instead of fixed occasion
+  pages, so nothing about occasions is in the code. A piece keeps its one category and may be
+  in any number of sections.
+- Each shown section is a row on the home page, between Categories and Featured pieces (its
+  first 4 pieces and "See all"), and a page of its own to share. With no published piece the row
+  is left out and the page says there is nothing right now. "Change order" arranges the rows.
+- The address is the English name and the section's number (`/ckb/collections/valentine-3`) and
+  only the number is looked up. Categories freeze their address instead, but a section is
+  meant to be renamed and reused, and an address stuck on an old occasion would be wrong. An
+  old address redirects (temporarily, because a name can come back).
+- Showing a section needs its name in all three languages, like a category; it can be saved
+  hidden without them. Hiding keeps the pieces, for next year.
+- The pieces are chosen from pictures of every product, not from Payload's drop-down list.
+  Unpublished pieces can be added; visitors see them once they are published.
+
 ### Happy customers (25 December 2026)
 
 - Collection `customers`: a photo, a comment or both, plus an optional name and the piece

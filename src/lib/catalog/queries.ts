@@ -13,6 +13,7 @@ import {
   isInstagramProfileUrl,
 } from '@/lib/shop'
 import { FEATURED_ON_HOME } from '@/lib/catalog/featured'
+import { sectionAddress } from '@/lib/site/sections'
 
 import { escapeLike, tokenize } from './normalize'
 import type { CatalogQuery } from './params'
@@ -34,6 +35,7 @@ import {
   type HappyCustomer,
   type ProductDetail,
   type PublicImage,
+  type PublicSection,
 } from './types'
 
 /**
@@ -532,6 +534,60 @@ export const listHappyCustomers = cache(async function listHappyCustomers(
     return result.docs
       .map((doc) => toHappyCustomer(doc, locale))
       .filter((c): c is HappyCustomer => c !== null)
+  })
+})
+
+/**
+ * The sections shown on the website, in the owner's order, each with its published pieces:
+ * the owner's order too, unavailable ones last like every other list. A section may be
+ * empty; callers decide what to do with it. Two queries, however many sections there are.
+ */
+export const listSections = cache(async function listSections(
+  locale: Locale,
+): Promise<PublicSection[]> {
+  return guard(async () => {
+    const payload = await getPayloadClient()
+    const sections = await payload.find({
+      collection: 'sections',
+      where: { isActive: { equals: true } },
+      sort: ['sortOrder', 'id'],
+      depth: 0,
+      pagination: false,
+      limit: 0,
+      overrideAccess: false,
+    })
+    const idsOf = (pieces: unknown) =>
+      (Array.isArray(pieces) ? pieces : []).map(relationId).filter((id) => id !== null)
+    const wanted = [...new Set(sections.docs.flatMap((doc) => idsOf(doc.pieces)))]
+    const items = new Map<number, CatalogItem>()
+    if (wanted.length > 0) {
+      const products = await payload.find({
+        collection: 'products',
+        where: { and: [PUBLISHED, { id: { in: wanted } }] },
+        depth: 1,
+        limit: 0,
+        pagination: false,
+        ...CATALOG_READ_ARGS,
+      })
+      for (const doc of products.docs) {
+        const item = toCatalogItem(doc, locale)
+        if (item) {
+          items.set(item.id, item)
+        }
+      }
+    }
+    return sections.docs.map((doc) => {
+      const address = sectionAddress(doc.id, doc.name?.en)
+      return {
+        id: doc.id,
+        name: pickTranslation(doc.name, locale) ?? address,
+        address,
+        items: idsOf(doc.pieces)
+          .map((id) => items.get(id))
+          .filter((item): item is CatalogItem => item !== undefined)
+          .sort((a, b) => Number(b.isAvailable) - Number(a.isAvailable)),
+      }
+    })
   })
 })
 

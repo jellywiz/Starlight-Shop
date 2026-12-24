@@ -90,6 +90,12 @@ export const en = {
     howTo3Title: 'We deliver to you',
     howTo3Text: 'We confirm the piece and the delivery fee with you, then deliver it to your city.',
   },
+  sections: {
+    seeAll: 'See all',
+    seeAllOf: 'See all: {name}',
+    empty: 'No pieces here right now',
+    emptyHint: 'Have a look at the rest of the shop.',
+  },
   customers: {
     heading: 'Happy customers',
     intro: 'Photos and words from people who bought from us.',

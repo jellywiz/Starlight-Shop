@@ -19,6 +19,7 @@ import { LoginThrottle } from '@/collections/LoginThrottle'
 import { Media, MAX_UPLOAD_BYTES } from '@/collections/Media'
 import { Products } from '@/collections/Products'
 import { Redirects } from '@/collections/Redirects'
+import { Sections } from '@/collections/Sections'
 import { Users } from '@/collections/Users'
 import { catalogEndpoint } from '@/endpoints/catalog'
 import { deliveryCitiesEndpoint } from '@/endpoints/deliveryCities'
@@ -117,6 +118,7 @@ export default buildConfig({
   collections: [
     Products,
     Categories,
+    Sections,
     DeliveryCities,
     Customers,
     Media,

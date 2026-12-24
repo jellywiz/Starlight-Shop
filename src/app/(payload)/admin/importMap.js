@@ -16,6 +16,8 @@ import { ProductTitleCell as ProductTitleCell_62070cda0ca3ef86eebbe0bd47d8ba85 }
 import { ProductFilterTabs as ProductFilterTabs_55710698a59d83f389bec17f67412e72 } from '@/components/admin/ProductFilterTabs'
 import { ActiveCell as ActiveCell_bb0038e2acbf6841e70f210b21d59171 } from '@/components/admin/BadgeCells'
 import { ReorderList as ReorderList_948b7e5aa732cfc1b93fd8e35f143427 } from '@/components/admin/ReorderList'
+import { SectionPieces as SectionPieces_88e00a5e12ea3677815193d7af004a90 } from '@/components/admin/SectionPieces'
+import { CopySectionLink as CopySectionLink_749fc54d28aab38880f7103378b52a31 } from '@/components/admin/CopySectionLink'
 import { FeeIqdCell as FeeIqdCell_78c60ecc295f8cc40552bc098790780c } from '@/components/admin/FeeIqdCell'
 import { FeeIqdField as FeeIqdField_1f7f35c84fb2b7ae9e60f7d42e8669bf } from '@/components/admin/FeeIqdField'
 import { CustomersSection as CustomersSection_5d23bd81ef0f659071d48eb964126cee } from '@/components/admin/CustomersSection'
@@ -49,6 +51,8 @@ export const importMap = {
   "@/components/admin/ProductFilterTabs#ProductFilterTabs": ProductFilterTabs_55710698a59d83f389bec17f67412e72,
   "@/components/admin/BadgeCells#ActiveCell": ActiveCell_bb0038e2acbf6841e70f210b21d59171,
   "@/components/admin/ReorderList#ReorderList": ReorderList_948b7e5aa732cfc1b93fd8e35f143427,
+  "@/components/admin/SectionPieces#SectionPieces": SectionPieces_88e00a5e12ea3677815193d7af004a90,
+  "@/components/admin/CopySectionLink#CopySectionLink": CopySectionLink_749fc54d28aab38880f7103378b52a31,
   "@/components/admin/FeeIqdCell#FeeIqdCell": FeeIqdCell_78c60ecc295f8cc40552bc098790780c,
   "@/components/admin/FeeIqdField#FeeIqdField": FeeIqdField_1f7f35c84fb2b7ae9e60f7d42e8669bf,
   "@/components/admin/CustomersSection#CustomersSection": CustomersSection_5d23bd81ef0f659071d48eb964126cee,

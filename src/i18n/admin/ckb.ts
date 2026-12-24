@@ -284,6 +284,37 @@ export const ckb: AdminDictionary = {
   'dinar.shownAs': 'لە ماڵپەڕ وا پیشان دەدرێت: {amount}',
   'dinar.none': 'هێشتا هیچ بڕێک هەڵنەگیراوە',
 
+  // ----- Sections (src/collections/Sections.ts, src/components/admin/SectionPieces.tsx)
+  'sections.singular': 'بەش',
+  'sections.plural': 'بەشەکان',
+  'sections.help':
+    'کۆمەڵە پارچەی تایبەت بە خۆت، وەک «ڤالەنتاین» یان «دیاری». ناوێک بۆ بەشەکە دابنێ و پارچەی تێدا دابنێ؛ هەر کاتێک بتەوێت دەتوانیت زیاد بکەیت، لایببەیت یان ناوەکەی بگۆڕیت. هەر بەشێک لە پەڕەی سەرەکی دەردەکەوێت و لینکی تایبەتی خۆی هەیە بۆ ناردن.',
+  'sections.untitled': 'بەشی بێ ناو',
+  'sections.name.help':
+    'بۆ نموونە «ڤالەنتاین». بۆ پیشاندانی لە ماڵپەڕ ناوەکە بە هەر سێ زمانەکە پێویستە: بە یەکێکیان بینووسە و بۆ ئەوانی تر وەرگێڕان بەکاربهێنە.',
+  'sections.active.label': 'پیشاندان لە ماڵپەڕ',
+  'sections.active.help':
+    'نیشانەکە لابە بۆ شاردنەوەی بەشەکە بەبێ لەدەستدانی پارچەکانی، بۆ نموونە تا ساڵی داهاتوو.',
+  'sections.error.activate':
+    'ناوی بەشەکە بەم زمانانە نییە: {languages}. پڕی بکەرەوە، یان نیشانەی «پیشاندان لە ماڵپەڕ» لابە بۆ پاشەکەوتکردنی بە شاراوەیی.',
+  'sections.pieces.label': 'پارچەکانی ئەم بەشە',
+  'sections.pieces.none':
+    'هێشتا هیچ پارچەیەک نییە. بەشەکە لە ماڵپەڕ دەردەکەوێت کاتێک پارچەیەکی بڵاوکراوەی تێدا بێت.',
+  'sections.pieces.hint':
+    'پەڕەی سەرەکی {count}ی یەکەم پیشان دەدات؛ پەڕەی بەشەکە هەموویان پیشان دەدات. ڕیزێک بگرە و ڕایبکێشە، یان تیرەکان بەکاربهێنە. کە تەواو بوویت پاشەکەوتی بکە.',
+  'sections.pieces.add': 'زیادکردن یان لابردنی پارچە',
+  'sections.pieces.done': 'هەڵبژاردن تەواو بوو',
+  'sections.pieces.search': 'لە پارچەکانت بگەڕێ',
+  'sections.pieces.tap':
+    'پەنجە لە پارچەیەک بدە بۆ دانانی لە بەشەکە؛ دووبارە پەنجەی لێ بدە بۆ دەرهێنانی.',
+  'sections.pieces.noMatch': 'هیچ پارچەیەک ناگونجێت.',
+  'sections.pieces.noProducts': 'هێشتا هیچ بەرهەمێک نییە. سەرەتا بەرهەمێک زیاد بکە.',
+  'sections.pieces.unpublished': 'بڵاونەکراوەتەوە',
+  'sections.pieces.remove': 'دەرهێنانی {name} لە بەشەکە',
+  'sections.pieces.loading': 'پارچەکانت بار دەکرێن…',
+  'sections.pieces.loadFailed': 'نەتوانرا پارچەکانت بار بکرێن. هیچ شتێک لە بەشەکە نەگۆڕاوە.',
+  'sections.pieces.retry': 'دووبارە هەوڵ بدەرەوە',
+
   // ----- Happy customers (src/collections/Customers.ts, src/components/admin/CustomersSection.tsx)
   'customers.singular': 'کڕیاری دڵخۆش',
   'customers.plural': 'کڕیارە دڵخۆشەکان',
@@ -474,6 +505,7 @@ export const ckb: AdminDictionary = {
   'home.categoriesNote': 'پۆلە چالاکەکان',
   'home.citiesNote': 'ئەو شارانەی کرێی گەیاندنیان پیشان دەدرێت',
   'home.settingsNote': 'ناو، لۆگۆ، لینکی Instagram و دەقی ناساندن',
+  'home.sectionsNote': 'لە ماڵپەڕ پیشان دەدرێن',
   'home.customersNote': 'لە ماڵپەڕ پیشان دەدرێن',
   'home.customersHidden': 'بەشەکە لە ماڵپەڕ شاراوەیە',
   'home.viewSite': 'بینینی ماڵپەڕ',

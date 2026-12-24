@@ -163,6 +163,14 @@ Active (or delete it after confirming). A fee of `0` must be confirmed with the 
 delivery" checkbox before the city can be activated; the site then shows "Free delivery".
 Fees are information only: they are never added to product prices and no total is shown.
 
+**Sections.** Sections → Create new: write a name, for example "Valentine", in the three
+languages (Translate fills the others), tap **Add or remove pieces**, tap the pieces you want,
+then Save. The section appears on the home page with its first 4 pieces and has its own page
+with all of them; **Copy customer link** gives that page's link for Instagram. Come back any time
+to add, take out or arrange pieces, or to rename it: links you already shared keep working.
+Untick **Show on the website** to hide a section and keep its pieces for next year. Deleting a
+section never deletes the pieces. **Change order** above the list decides which comes first.
+
 **Happy customers.** Happy customers → Create new: add a photo, a comment or both, and if you
 like a name and the piece they bought, then Save. Only add what the customer agreed to share.
 A comment in one language is enough; use Translate if you want the other two. They appear on
@@ -177,8 +185,8 @@ site is taken from it), the introduction text in all three languages and the def
 language. Test the public Instagram link on a phone and on a desktop after saving.
 
 **Difference between products and everything else.** Products have drafts: nothing changes
-publicly until Publish. Categories, delivery cities, happy customers and shop settings have
-no drafts: Save is live on the next page request.
+publicly until Publish. Categories, delivery cities, happy customers, sections and shop settings
+have no drafts: Save is live on the next page request.
 
 **Light and dark mode.** The admin follows the phone's or computer's setting until you
 choose otherwise: open the menu (☰) and under **Appearance** pick Light, Dark or Auto
@@ -226,7 +234,7 @@ Plain `./scripts/backup.sh` backs up the local development database and `media/`
 instead.
 
 Creates `backups/<timestamp>/db.dump` (schema `starlight`, custom format: products,
-categories, delivery cities, happy customers, settings and administrator records) and
+categories, delivery cities, happy customers, sections, settings and administrator records) and
 `backups/<timestamp>/storage/` (every image plus `manifest.json`). Move the folder to an
 encrypted, owner-controlled location outside the repository. Keep the last seven session
 backups and one monthly copy. The dump contains administrator password hashes: treat it as

@@ -37,6 +37,7 @@ describe('proxy', () => {
       ['/products', '/ckb/products'],
       ['/products?category=rings&sort=new', '/ckb/products?category=rings&sort=new'],
       ['/products/silver-ring', '/ckb/products/silver-ring'],
+      ['/collections/valentine-3', '/ckb/collections/valentine-3'],
     ]) {
       const response = proxy(request(path))
       expect(response.status, path).toBe(308)

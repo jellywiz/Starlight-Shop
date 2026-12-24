@@ -11,6 +11,7 @@ import {
   GemIcon,
   GlobeIcon,
   HeartIcon,
+  LayersIcon,
   PhotoIcon,
   PinIcon,
   PlusIcon,
@@ -34,7 +35,7 @@ export async function Home(props: AdminViewServerProps) {
   const t = (key: AdminKey, vars?: Record<string, number | string>) => adminText(lang, key, vars)
 
   const count = (
-    collection: 'categories' | 'cities' | 'customers' | 'media' | 'products',
+    collection: 'categories' | 'cities' | 'customers' | 'media' | 'products' | 'sections',
     where?: Where,
   ) =>
     payload
@@ -52,6 +53,7 @@ export async function Home(props: AdminViewServerProps) {
     featured,
     customers,
     customersShown,
+    sections,
   ] = await Promise.all([
     count('products', { _status: { equals: 'published' } }),
     // Waiting to be published: new drafts and unpublished changes to live pieces alike (the
@@ -80,6 +82,7 @@ export async function Home(props: AdminViewServerProps) {
       .findGlobal({ slug: 'shop-settings', depth: 0, overrideAccess: true })
       .then((settings) => settings.showCustomers !== false)
       .catch(() => true),
+    count('sections', { isActive: { equals: true } }),
   ])
 
   const n = (value: number | null) => (value === null ? '–' : value.toLocaleString('en-US'))
@@ -147,6 +150,13 @@ export async function Home(props: AdminViewServerProps) {
           <span className="sl-tile__label">{t('categories.plural')}</span>
           <span className="sl-tile__count">{n(categories)}</span>
           <span className="sl-tile__note">{t('home.categoriesNote')}</span>
+          <ArrowIcon className="sl-tile__arrow" />
+        </Link>
+        <Link className="sl-tile" href={`${admin}/collections/sections`}>
+          <LayersIcon className="sl-tile__icon" />
+          <span className="sl-tile__label">{t('sections.plural')}</span>
+          <span className="sl-tile__count">{n(sections)}</span>
+          <span className="sl-tile__note">{t('home.sectionsNote')}</span>
           <ArrowIcon className="sl-tile__arrow" />
         </Link>
         <Link className="sl-tile" href={`${admin}/collections/cities`}>

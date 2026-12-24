@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     products: Product;
     categories: Category;
+    sections: Section;
     cities: City;
     customers: Customer;
     media: Media;
@@ -85,6 +86,7 @@ export interface Config {
   collectionsSelect: {
     products: ProductsSelect<false> | ProductsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    sections: SectionsSelect<false> | SectionsSelect<true>;
     cities: CitiesSelect<false> | CitiesSelect<true>;
     customers: CustomersSelect<false> | CustomersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -329,6 +331,33 @@ export interface Media {
   };
 }
 /**
+ * Your own groups of pieces, such as “Valentine” or “Gifts”. Name a section and put pieces in it; you can add, remove or rename at any time. Each one shows on the home page and has its own link to share.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sections".
+ */
+export interface Section {
+  id: number;
+  /**
+   * For example “Valentine”. All three languages are needed to show it on the website: write one and use Translate for the others.
+   */
+  name?: {
+    ckb?: string | null;
+    ar?: string | null;
+    en?: string | null;
+  };
+  pieces?: (number | Product)[] | null;
+  /**
+   * Untick to hide the section without losing its pieces, for example until next year.
+   */
+  isActive?: boolean | null;
+  sortOrder?: number | null;
+  updatedBy?: (number | null) | User;
+  adminTitle?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Cities and their delivery fees in whole Iraqi dinars. Fees are information only; they are never added to product prices. Only active cities appear on the website.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -476,6 +505,10 @@ export interface PayloadLockedDocument {
         value: number | Category;
       } | null)
     | ({
+        relationTo: 'sections';
+        value: number | Section;
+      } | null)
+    | ({
         relationTo: 'cities';
         value: number | City;
       } | null)
@@ -610,6 +643,26 @@ export interface CategoriesSelect<T extends boolean = true> {
   activatedAt?: T;
   sortOrder?: T;
   isActive?: T;
+  updatedBy?: T;
+  adminTitle?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sections_select".
+ */
+export interface SectionsSelect<T extends boolean = true> {
+  name?:
+    | T
+    | {
+        ckb?: T;
+        ar?: T;
+        en?: T;
+      };
+  pieces?: T;
+  isActive?: T;
+  sortOrder?: T;
   updatedBy?: T;
   adminTitle?: T;
   updatedAt?: T;

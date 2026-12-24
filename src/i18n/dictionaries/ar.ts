@@ -90,6 +90,12 @@ export const ar: Dictionary = {
     howTo3Title: 'نوصلها إليك',
     howTo3Text: 'نؤكد معك القطعة وأجرة التوصيل، ثم نوصلها إلى مدينتك.',
   },
+  sections: {
+    seeAll: 'عرض الكل',
+    seeAllOf: 'عرض الكل: {name}',
+    empty: 'لا توجد قطع هنا حاليًا',
+    emptyHint: 'ألقِ نظرة على بقية المتجر.',
+  },
   customers: {
     heading: 'زبائننا السعداء',
     intro: 'صور وكلمات من أشخاص اشتروا منا.',

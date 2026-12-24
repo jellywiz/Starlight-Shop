@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
 import type { Locale } from '@/i18n/config'
-import { getDictionary } from '@/i18n/dictionary'
+import { getDictionary, t } from '@/i18n/dictionary'
 import { catalogPath } from '@/lib/catalog/params'
 import { heroPieces } from '@/lib/site/hero'
 import {
@@ -11,6 +11,7 @@ import {
   getShopSettings,
   listDeliveryCities,
   listHappyCustomers,
+  listSections,
 } from '@/lib/catalog/queries'
 import {
   type CatalogFilters,
@@ -19,10 +20,12 @@ import {
   type DeliveryCity,
   type HappyCustomer,
   type PublicImage,
+  type PublicSection,
 } from '@/lib/catalog/types'
 import { settle } from '@/lib/settle'
 import { CUSTOMERS_ON_HOME } from '@/lib/site/customers'
 import { dropFromCacheAfterResponse } from '@/lib/site/outage'
+import { SECTION_PIECES_ON_HOME } from '@/lib/site/sections'
 
 import { BackToTop } from './BackToTop'
 import { CatalogUnavailable } from './CatalogUnavailable'
@@ -53,11 +56,12 @@ export async function HomeView({ locale, cityId }: { locale: Locale; cityId: num
   // and the delivery fees are independent, and each round trip to the database is paid
   // in full on the serverless host. Delivery fees fail independently of products
   // (spec section 8).
-  const [{ settings, fromFallback }, catalog, delivery, happy] = await Promise.all([
+  const [{ settings, fromFallback }, catalog, delivery, happy, chosen] = await Promise.all([
     getShopSettings(locale),
     settle(Promise.all([getFeaturedProducts(locale), getCatalogFilters(locale)])),
     settle(listDeliveryCities(locale)),
     settle(listHappyCustomers(locale)),
+    settle(listSections(locale)),
   ])
 
   if (fromFallback) {
@@ -114,6 +118,16 @@ export async function HomeView({ locale, cityId }: { locale: Locale; cityId: num
     dropFromCacheAfterResponse(path)
   } else {
     throw happy.error
+  }
+
+  // A section appears once it has a published piece to show.
+  let sections: PublicSection[] = []
+  if (chosen.ok) {
+    sections = chosen.value.filter((section) => section.items.length > 0)
+  } else if (chosen.error instanceof CatalogUnavailableError) {
+    dropFromCacheAfterResponse(path)
+  } else {
+    throw chosen.error
   }
 
   const initialCity = cityId !== null ? (cities.find((c) => c.id === cityId) ?? null) : null
@@ -242,6 +256,39 @@ export async function HomeView({ locale, cityId }: { locale: Locale; cityId: num
           </ul>
         </section>
       ) : null}
+
+      {/* The owner's own sections ("Valentine") come before the standing Featured row: they are
+          made for the occasion of the moment. */}
+      {sections.map((section) => (
+        <Reveal key={section.id}>
+          <section aria-labelledby={`home-section-${section.id}`} data-testid="home-section">
+            <div className="flex items-baseline justify-between gap-4">
+              <h2
+                id={`home-section-${section.id}`}
+                className="section-title flex min-w-0 items-center gap-2"
+              >
+                <SparkleIcon className="h-5 w-5 shrink-0 text-accent-muted" />
+                <span className="min-w-0 break-words">{section.name}</span>
+              </h2>
+              <Link
+                href={`/${locale}/collections/${section.address}`}
+                className="link-plum shrink-0 text-sm"
+                aria-label={t(dict.sections.seeAllOf, { name: section.name })}
+              >
+                {dict.sections.seeAll}
+                <LinkDot />
+              </Link>
+            </div>
+            <div className="mt-5">
+              <ProductGrid
+                items={section.items.slice(0, SECTION_PIECES_ON_HOME)}
+                locale={locale}
+                dict={dict}
+              />
+            </div>
+          </section>
+        </Reveal>
+      ))}
 
       {featured.length > 0 ? (
         <Reveal>

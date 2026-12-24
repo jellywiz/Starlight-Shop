@@ -74,6 +74,10 @@ must be kept; plural entries list one line per form.
 | `home.howTo2Text` | Tap “Enquire on Instagram”: the piece’s link is copied, so just paste it into your message. | دوگمەی «لە ئینستاگرام پرسیار بکە» دابگرە: لینکی پارچەکە کۆپی دەکرێت، تەنها لە نامەکەتدا دایبنێ. | اضغط «استفسر عبر إنستغرام»: يُنسخ رابط القطعة، فقط ألصقه في رسالتك. | ☐ |
 | `home.howTo3Title` | We deliver to you | بۆت دەگەیەنین | نوصلها إليك | ☐ |
 | `home.howTo3Text` | We confirm the piece and the delivery fee with you, then deliver it to your city. | پارچەکە و کرێی گەیاندن لەگەڵت پشتڕاست دەکەینەوە، پاشان دەیگەیەنینە شارەکەت. | نؤكد معك القطعة وأجرة التوصيل، ثم نوصلها إلى مدينتك. | ☐ |
+| `sections.seeAll` | See all | هەمووی ببینە | عرض الكل | ☐ |
+| `sections.seeAllOf` | See all: {name} | هەمووی ببینە: {name} | عرض الكل: {name} | ☐ |
+| `sections.empty` | No pieces here right now | ئێستا هیچ پارچەیەک لێرە نییە | لا توجد قطع هنا حاليًا | ☐ |
+| `sections.emptyHint` | Have a look at the rest of the shop. | سەیری پارچەکانی تری فرۆشگاکە بکە. | ألقِ نظرة على بقية المتجر. | ☐ |
 | `customers.heading` | Happy customers | کڕیارە دڵخۆشەکانمان | زبائننا السعداء | ☐ |
 | `customers.intro` | Photos and words from people who bought from us. | وێنە و قسەی ئەو کەسانەی لە ئێمەیان کڕیوە. | صور وكلمات من أشخاص اشتروا منا. | ☐ |
 | `customers.photoFrom` | Photo from {name} | وێنە لەلایەن {name} | صورة من {name} | ☐ |
@@ -256,4 +260,4 @@ must be kept; plural entries list one line per form.
 | `footer.tagline` | Handmade jewellery and accessories. | خشڵ و ئەکسسواری دەستکرد. | مجوهرات وإكسسوارات مصنوعة يدويًا. | ☐ |
 | `footer.rights` | © {year} Starlight Jewellery. All rights reserved. | © {year} ستارلایت جوێلەری. هەموو مافەکان پارێزراون. | © {year} ستارلايت جوليري. جميع الحقوق محفوظة. | ☐ |
 
-248 strings.
+252 strings.
