@@ -131,8 +131,9 @@ browser job that seeds a database, builds, serves and runs every Playwright jour
 
 PRs #1–#15, the security review fixes and Product Owner Roadmap Waves 1–7 are on `main`.
 PR #16 makes sign-in and usage limits atomic without a migration. Sale prices (25 December)
-need migration `20261224_215625_sale_prices` on the live database BEFORE the next deploy. Merging does not prove
-a production deploy was published; check Netlify before calling a change live.
+use migration `20261224_215625_sale_prices`, applied to the live database the same day.
+Merging does not prove a production deploy was published; check Netlify before calling a
+change live.
 
 ## Open backlog (docs/improvements.md & docs/roadmap.md)
 

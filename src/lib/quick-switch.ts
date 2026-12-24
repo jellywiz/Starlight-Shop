@@ -8,10 +8,17 @@ export function isQuickField(value: unknown): value is QuickField {
   return typeof value === 'string' && (QUICK_FIELDS as readonly string[]).includes(value)
 }
 
-/** What the owner edits on the product form; everything else is derived by the hooks. */
+/**
+ * What the owner edits on the product form; everything else is derived by the hooks. A field
+ * missing here would publish its pending draft value with the switch, so add new ones.
+ */
 const EDITABLE = [
   'name',
   'description',
+  'material',
+  'colour',
+  'size',
+  'madeToOrder',
   'category',
   'photos',
   'priceIqd',

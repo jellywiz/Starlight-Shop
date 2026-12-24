@@ -104,6 +104,48 @@ describe('one-tap Available / Featured from the products list (A9)', () => {
     expect(latest.name?.en).toBe('Edited ring, new name')
   })
 
+  it('keeps pending changes to the optional details unpublished', async () => {
+    const product = await createProduct(payload, fixture('Detailed ring'), { publish: true })
+    const silver = { ckb: 'زیو', ar: 'فضة', en: 'Silver' }
+    const gold = { ckb: 'زێڕ', ar: 'ذهب', en: 'Gold' }
+    // Live: a silver ring, no colour or size, ready made.
+    await payload.update({
+      collection: 'products',
+      id: product.id,
+      data: { material: silver, _status: 'published' },
+      draft: false,
+      overrideAccess: true,
+    })
+    // Waiting in a draft: every detail changed.
+    await payload.update({
+      collection: 'products',
+      id: product.id,
+      data: { material: gold, colour: gold, size: gold, madeToOrder: true, _status: 'draft' },
+      draft: true,
+      overrideAccess: true,
+    })
+
+    await quickSwitchProduct({
+      payload,
+      req: await ownerReq(),
+      id: product.id,
+      field: 'isAvailable',
+      value: false,
+    })
+
+    const live = await read(product.id, false)
+    expect(live.isAvailable).toBe(false)
+    expect(live.material).toMatchObject(silver)
+    expect(live.colour?.en ?? null).toBeNull()
+    expect(live.size?.en ?? null).toBeNull()
+    expect(live.madeToOrder).toBe(false)
+
+    const latest = await read(product.id, true)
+    expect(latest._status).toBe('draft')
+    expect(latest.isAvailable).toBe(false)
+    expect(latest).toMatchObject({ material: gold, colour: gold, size: gold, madeToOrder: true })
+  })
+
   it('refuses anyone but the owner', async () => {
     const product = await createProduct(payload, fixture('Guarded ring'), { publish: true })
     await expect(
