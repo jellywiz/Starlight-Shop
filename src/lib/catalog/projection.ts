@@ -3,6 +3,7 @@ import type { Locale } from '@/i18n/config'
 import { isBlurPreview } from '@/lib/media-preview'
 import type { Category, City as DeliveryCityDoc, Media, Product } from '@/payload-types'
 
+import { isSalePrice } from './dinar'
 import type { CatalogItem, DeliveryCity, ProductDetail, PublicCategory, PublicImage } from './types'
 
 /**
@@ -103,6 +104,7 @@ export function toCatalogItem(doc: Product, locale: Locale): CatalogItem | null 
     name,
     category,
     priceIqd: doc.priceIqd,
+    oldPriceIqd: isSalePrice(doc.oldPriceIqd, doc.priceIqd) ? doc.oldPriceIqd : null,
     currency: 'IQD',
     isAvailable: Boolean(doc.isAvailable),
     isNew: isNewProduct(doc.publishedAt),

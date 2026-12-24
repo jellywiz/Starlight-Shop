@@ -60,7 +60,7 @@ export async function HomeView({ locale, cityId }: { locale: Locale; cityId: num
   }
 
   let featured: CatalogItem[] = []
-  let filters: CatalogFilters = { categories: [] }
+  let filters: CatalogFilters = { categories: [], hasSale: false }
   let unavailable = false
   if (catalog.ok) {
     ;[featured, filters] = catalog.value

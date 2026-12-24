@@ -50,6 +50,9 @@ export const ckb: Dictionary = {
     available: 'بەردەستە',
     unavailable: 'بەردەست نییە',
     newPiece: 'نوێ',
+    onSale: 'داشکاندن',
+    /** Read aloud before the crossed-out price. */
+    oldPrice: 'نرخی کۆن:',
     price: 'نرخ',
     category: 'پۆل',
     currencyFormat: '{amount} دینار',

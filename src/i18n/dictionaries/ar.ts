@@ -50,6 +50,9 @@ export const ar: Dictionary = {
     available: 'متوفر',
     unavailable: 'غير متوفر',
     newPiece: 'جديد',
+    onSale: 'تخفيضات',
+    /** Read aloud before the crossed-out price. */
+    oldPrice: 'السعر القديم:',
     price: 'السعر',
     category: 'الفئة',
     currencyFormat: '{amount} د.ع',

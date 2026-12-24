@@ -8,7 +8,7 @@ import { ValidationError } from 'payload'
 
 import { type AdminKey, adminText, requestLanguage } from '@/i18n/admin'
 import { LOCALES } from '@/i18n/config'
-import { isValidIqd } from '@/lib/catalog/dinar'
+import { isSalePrice, isValidIqd } from '@/lib/catalog/dinar'
 import { LIMITS } from '@/lib/catalog/publication'
 import { buildNormalizedName, buildSearchText } from '@/lib/catalog/normalize'
 import { isValidSlug } from '@/lib/slug'
@@ -191,6 +191,26 @@ export const productBeforeValidate: CollectionBeforeValidateHook = async ({
       ],
       req,
     })
+  }
+
+  // An old price only makes sense above the current one: anything else would show a fake or
+  // backwards discount. Checked on drafts too, and again when only the price changes. A draft
+  // without a price yet may already have an old price; publishing requires the price.
+  const oldPrice = data.oldPriceIqd === undefined ? originalDoc?.oldPriceIqd : data.oldPriceIqd
+  const price = data.priceIqd === undefined ? originalDoc?.priceIqd : data.priceIqd
+  if (oldPrice !== undefined && oldPrice !== null) {
+    const key: AdminKey | null = !isValidIqd(oldPrice)
+      ? 'products.error.priceDraft'
+      : isValidIqd(price) && !isSalePrice(oldPrice, price)
+        ? 'products.error.oldPrice'
+        : null
+    if (key) {
+      throw new ValidationError({
+        collection: 'products',
+        errors: [{ path: 'oldPriceIqd', message: adminText(requestLanguage(req), key) }],
+        req,
+      })
+    }
   }
 
   // The stored address is the only input; whatever a client sent is ignored. (Payload

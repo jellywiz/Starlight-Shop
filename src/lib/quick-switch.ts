@@ -15,6 +15,7 @@ const EDITABLE = [
   'category',
   'photos',
   'priceIqd',
+  'oldPriceIqd',
   'isAvailable',
   'featured',
 ] as const

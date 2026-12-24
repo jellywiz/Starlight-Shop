@@ -10,6 +10,7 @@ const product = (overrides: Partial<ProductDetail> = {}): ProductDetail => ({
   name: 'Silver ring',
   category: { name: 'Rings', slug: 'rings' },
   priceIqd: 25000,
+  oldPriceIqd: null,
   currency: 'IQD',
   isAvailable: true,
   isNew: false,

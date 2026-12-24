@@ -47,6 +47,9 @@ export async function getPayloadClient(): Promise<Payload> {
 
 const PUBLISHED: Where = { _status: { equals: 'published' } }
 
+/** Saving guarantees an old price is above the price (src/hooks/products.ts). */
+const ON_SALE: Where = { oldPriceIqd: { greater_than: 0 } }
+
 const CATALOG_READ_ARGS = {
   draft: false as const,
   overrideAccess: false as const,
@@ -130,6 +133,9 @@ async function buildWhere(payload: Payload, query: CatalogQuery): Promise<Where>
   }
   if (query.availability !== 'all') {
     and.push({ isAvailable: { equals: query.availability === 'available' } })
+  }
+  if (query.sale) {
+    and.push(ON_SALE)
   }
   // Every token must appear somewhere in the searchable content (names + descriptions).
   for (const token of tokenize(query.normalizedQ)) {
@@ -365,7 +371,7 @@ export const getCatalogFilters = cache(async function getCatalogFilters(
 ): Promise<CatalogFilters> {
   return guard(async () => {
     const payload = await getPayloadClient()
-    const [categories, published] = await Promise.all([
+    const [categories, published, onSale] = await Promise.all([
       payload.find({
         collection: 'categories',
         where: { isActive: { equals: true } },
@@ -384,6 +390,14 @@ export const getCatalogFilters = cache(async function getCatalogFilters(
         overrideAccess: false,
         context: { catalogRead: true },
       }),
+      payload.find({
+        collection: 'products',
+        where: { and: [PUBLISHED, ON_SALE] },
+        depth: 0,
+        limit: 1,
+        pagination: false,
+        ...CATALOG_READ_ARGS,
+      }),
     ])
     // One DISTINCT query instead of reading every published product's category.
     const used = new Set<number>()
@@ -394,6 +408,7 @@ export const getCatalogFilters = cache(async function getCatalogFilters(
       }
     }
     return {
+      hasSale: onSale.docs.length > 0,
       categories: categories.docs
         .filter((c: Category): c is Category & { slug: string } =>
           Boolean(used.has(c.id) && typeof c.slug === 'string' && c.slug),

@@ -7,6 +7,7 @@ import * as migration_20261119_053647_payload_3_93 from './20261119_053647_paylo
 import * as migration_20261119_063610_login_throttle from './20261119_063610_login_throttle';
 import * as migration_20261202_113532_product_details from './20261202_113532_product_details';
 import * as migration_20261207_115900_enquiry_taps from './20261207_115900_enquiry_taps';
+import * as migration_20261224_215625_sale_prices from './20261224_215625_sale_prices';
 
 export const migrations = [
   {
@@ -52,6 +53,11 @@ export const migrations = [
   {
     up: migration_20261207_115900_enquiry_taps.up,
     down: migration_20261207_115900_enquiry_taps.down,
-    name: '20261207_115900_enquiry_taps'
+    name: '20261207_115900_enquiry_taps',
+  },
+  {
+    up: migration_20261224_215625_sale_prices.up,
+    down: migration_20261224_215625_sale_prices.down,
+    name: '20261224_215625_sale_prices'
   },
 ];

@@ -92,7 +92,7 @@ export default async function ProductsPage({ params, searchParams }: Props) {
   const sp = await searchParams
   const parsed = parseCatalogParams(locale, sp)
 
-  let options: FilterOptions = { categories: [] }
+  let options: FilterOptions = { categories: [], hasSale: false }
   let result: CatalogResult | null = null
   let unavailable = false
   let categoryUnavailable = false
@@ -166,6 +166,21 @@ export default async function ProductsPage({ params, searchParams }: Props) {
           >
             {dict.catalog.allCategories}
           </Link>
+          {options.hasSale || parsed.query.sale ? (
+            // On and off, on top of whichever category is chosen.
+            <Link
+              href={catalogPath(locale, { ...parsed.query, sale: !parsed.query.sale, page: 1 })}
+              aria-current={parsed.query.sale ? 'true' : undefined}
+              data-testid="sale-pill"
+              className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-all ${
+                parsed.query.sale
+                  ? 'bg-primary text-on-primary shadow-sm'
+                  : 'bg-surface text-ink-soft ring-1 ring-line ring-inset hover:bg-surface-2 hover:text-heading'
+              }`}
+            >
+              {dict.common.onSale}
+            </Link>
+          ) : null}
           {options.categories.map((category) => {
             const active = parsed.query.category === category.slug
             return (

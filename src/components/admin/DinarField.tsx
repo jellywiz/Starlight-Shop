@@ -20,9 +20,12 @@ export function DinarField(
     allowZero: boolean
     defaultLabel: AdminKey
     zeroHint?: AdminKey
+    /** Replaces the line under the box that says how the amount is shown. */
+    hint?: string
+    placeholder?: string
   },
 ) {
-  const { field, path: pathFromProps, readOnly, allowZero, defaultLabel, zeroHint } = props
+  const { field, path: pathFromProps, readOnly, allowZero, defaultLabel, zeroHint, hint } = props
   const { t } = useAdminText()
   const { i18n } = useTranslation()
   const { value, setValue, showError, errorMessage, path } = useField<number | null>({
@@ -99,7 +102,7 @@ export function DinarField(
           inputMode="numeric"
           autoComplete="off"
           dir="ltr"
-          placeholder="25000"
+          placeholder={props.placeholder ?? '25000'}
           value={text}
           onChange={onChange}
           disabled={readOnly}
@@ -124,11 +127,12 @@ export function DinarField(
         }
       />
       <div id={`${inputId}-description`} className="dinar-field__stored">
-        {typeof value === 'number'
-          ? value === 0 && zeroHint
-            ? t(zeroHint)
-            : t('dinar.shownAs', { amount: formatIqd(value) })
-          : t('dinar.none')}
+        {hint ??
+          (typeof value === 'number'
+            ? value === 0 && zeroHint
+              ? t(zeroHint)
+              : t('dinar.shownAs', { amount: formatIqd(value) })
+            : t('dinar.none'))}
       </div>
     </div>
   )

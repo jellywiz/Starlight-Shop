@@ -11,7 +11,7 @@ import { NO_STORE, rateLimitedResponse, throttled, unavailableResponse } from '.
 /**
  * GET /api/catalog — the same bounded public result the pages render, for interactive
  * filtering (spec section 10). Inputs: locale, q, category, min, max, availability,
- * sort, page, limit. Errors use stable codes translated by the UI layer.
+ * sale, sort, page, limit. Errors use stable codes translated by the UI layer.
  */
 export const catalogEndpoint: Endpoint = {
   path: '/catalog',

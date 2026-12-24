@@ -39,6 +39,8 @@ export type CatalogQuery = {
   minIqd: number | null
   maxIqd: number | null
   availability: AvailabilityOption
+  /** Only pieces on sale (`sale=1`). */
+  sale: boolean
   sort: SortOption
   page: number
   limit: number
@@ -51,6 +53,7 @@ export type RawCatalogParams = {
   min: string
   max: string
   availability: string
+  sale: string
   sort: string
   page: string
   limit: string
@@ -93,6 +96,7 @@ export function parseCatalogParams(locale: string, source: ParamSource): ParsedC
     min: readOne(source, 'min'),
     max: readOne(source, 'max'),
     availability: readOne(source, 'availability'),
+    sale: readOne(source, 'sale'),
     sort: readOne(source, 'sort'),
     page: readOne(source, 'page'),
     limit: readOne(source, 'limit'),
@@ -196,6 +200,8 @@ export function parseCatalogParams(locale: string, source: ParamSource): ParsedC
       minIqd,
       maxIqd,
       availability,
+      // Anything but the form's own value is ignored, like an unknown parameter.
+      sale: raw.sale === '1',
       sort,
       page,
       limit,
@@ -225,6 +231,9 @@ export function catalogSearchParams(
   }
   if (query.availability && query.availability !== 'all') {
     params.set('availability', query.availability)
+  }
+  if (query.sale) {
+    params.set('sale', '1')
   }
   const defaultSort: SortOption = query.q && query.q.trim() ? 'relevance' : 'newest'
   if (query.sort && query.sort !== defaultSort) {

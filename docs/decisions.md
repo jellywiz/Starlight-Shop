@@ -49,6 +49,18 @@ schema; the old `dler` schema, if present in a local database, is simply left un
 - **Zero fee** must be confirmed with a checkbox before a city can be activated; the site
   then shows "Free delivery" (never a blank or a missing amount).
 
+### Sale prices (25 December 2026)
+
+- `products.oldPriceIqd` (optional) is the price before the sale. `priceIqd` stays what the
+  customer pays, so sorting, price filters, the Instagram text and Google's price need no
+  special case.
+- A piece is on sale when the old price is above the price (`isSalePrice`). The save hook
+  refuses anything else, drafts included, so the `sale=1` filter only has to look for an
+  old price.
+- The catalogue offers "On sale" (pill, form checkbox, removable chip) only while a published
+  piece is on sale. "Make a similar piece" starts at the full price.
+- Sales have no dates: the owner starts and ends them by hand.
+
 ## Search
 
 - The product `searchText` holds every translation of the name and description; every

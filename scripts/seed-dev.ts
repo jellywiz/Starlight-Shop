@@ -26,6 +26,8 @@ type SampleProduct = {
   key: string
   category: string
   priceIqd: number
+  /** On sale: the price before, shown crossed out. */
+  oldPriceIqd?: number
   available: boolean
   featured: boolean
   name: L
@@ -87,6 +89,7 @@ const PRODUCTS: SampleProduct[] = [
     key: 'twist-ring',
     category: 'rings',
     priceIqd: 12000,
+    oldPriceIqd: 16000,
     available: true,
     featured: false,
     color: '#3a1a3c',
@@ -241,6 +244,7 @@ async function main() {
         category: categoryIds.get(product.category)!,
         photos: photoIds,
         priceIqd: product.priceIqd,
+        oldPriceIqd: product.oldPriceIqd,
         isAvailable: product.available,
         featured: product.featured,
         ...(product.details

@@ -171,6 +171,13 @@ export const en = {
     'One shared price in whole Iraqi dinars for all languages, e.g. 25000. Stored exactly as entered.',
   'products.price.invalid':
     'Enter a positive whole Iraqi dinar amount without decimals (maximum 999,999,999).',
+  'products.oldPrice.label': 'Price before the sale (IQD)',
+  'products.oldPrice.help':
+    'Optional. To put this piece on sale, enter the price before the sale here and the new, lower price in the Price box. The old price is shown crossed out.',
+  'products.oldPrice.none': 'Not on sale',
+  'products.oldPrice.onSale': 'On sale: {old} crossed out, customers pay {price}',
+  'products.oldPrice.needsPrice': 'Enter the new price in the Price box too.',
+  'products.oldPrice.end': 'End the sale (back to the old price)',
   'products.available.label': 'Available',
   'products.available.help':
     'Available or Unavailable is a public label. Unavailable products stay visible; use Unpublish to hide a product.',
@@ -195,6 +202,8 @@ export const en = {
   'products.error.price': 'Enter a positive whole Iraqi dinar price (1 to 999,999,999).',
   'products.error.priceDraft':
     'Enter a positive whole Iraqi dinar amount without decimals (1 to 999,999,999).',
+  'products.error.oldPrice':
+    'The old price must be higher than the current price. To end the sale, clear it.',
   'products.error.availability': 'Choose Available or Unavailable explicitly.',
 
   // ----- Publishing checklist (src/components/admin/PublishChecklist.tsx)
@@ -468,6 +477,7 @@ export const en = {
   'products.filters.all': 'All',
   'products.filters.drafts': 'Drafts',
   'products.filters.unavailable': 'Unavailable',
+  'products.filters.sale': 'On sale',
   'products.filters.featured': 'Featured',
 } as const
 

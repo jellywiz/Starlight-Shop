@@ -35,9 +35,12 @@ must be kept; plural entries list one line per form.
 | `nav.switchToDark` | Switch to dark mode | گۆڕین بۆ دۆخی تاریک | التبديل إلى الوضع الداكن | ☐ |
 | `nav.switchToLight` | Switch to light mode | گۆڕین بۆ دۆخی ڕووناک | التبديل إلى الوضع الفاتح | ☐ |
 | `nav.switchToAuto` | Follow system theme | بەپێی ڕووکاری سیستەم | اتباع سمة النظام | ☐ |
+| `common.close` | Close | داخستن | إغلاق | ☐ |
 | `common.available` | Available | بەردەستە | متوفر | ☐ |
 | `common.unavailable` | Unavailable | بەردەست نییە | غير متوفر | ☐ |
 | `common.newPiece` | New | نوێ | جديد | ☐ |
+| `common.onSale` | On sale | داشکاندن | تخفيضات | ☐ |
+| `common.oldPrice` | Old price: | نرخی کۆن: | السعر القديم: | ☐ |
 | `common.price` | Price | نرخ | السعر | ☐ |
 | `common.category` | Category | پۆل | الفئة | ☐ |
 | `common.currencyFormat` | IQD {amount} | {amount} دینار | {amount} د.ع | ☐ |
@@ -92,6 +95,7 @@ must be kept; plural entries list one line per form.
 | `catalog.filtersHeading` | Filters | فلتەرەکان | التصفية | ☐ |
 | `catalog.openFilters` | Filters | فلتەرەکان | التصفية | ☐ |
 | `catalog.closeFilters` | Close filters | داخستنی فلتەرەکان | إغلاق التصفية | ☐ |
+| `catalog.showProducts` | Show products | پیشاندانی بەرهەمەکان | عرض المنتجات | ☐ |
 | `catalog.applyFilters` | Apply | جێبەجێکردن | تطبيق | ☐ |
 | `catalog.clearFilters` | Clear filters | سڕینەوەی فلتەرەکان | مسح التصفية | ☐ |
 | `catalog.clearAll` | Clear all | سڕینەوەی هەموو | مسح الكل | ☐ |
@@ -168,7 +172,9 @@ must be kept; plural entries list one line per form.
 | `product.zoomOut` | Zoom out | بچووککردنەوە | تصغير | ☐ |
 | `product.zoomReset` | Reset zoom | گەڕانەوە بۆ قەبارەی ئاسایی | إعادة الحجم الأصلي | ☐ |
 | `product.zoomHint` | Pinch or double-tap to zoom, swipe for the next photo | بۆ گەورەکردن دوو پەنجە بەکاربهێنە یان دوو جار دەست لێبدە، بۆ وێنەی دواتر ڕابکێشە | قرّب بإصبعين أو انقر مرتين للتكبير، واسحب للصورة التالية | ☐ |
+| `product.readDescription` | Read full description | خوێندنەوەی تەواوی وەسف | قراءة الوصف الكامل | ☐ |
 | `product.description` | Description | وەسف | الوصف | ☐ |
+| `product.enquireShort` | Message us | نامە بنێرە | راسلنا | ☐ |
 | `product.enquire` | Enquire on Instagram | لە ئینستاگرام پرسیار بکە | استفسر عبر إنستغرام | ☐ |
 | `product.copyLink` | Copy product link | لینکی بەرهەم کۆپی بکە | نسخ رابط المنتج | ☐ |
 | `product.share` | Share this piece | ئەم پارچەیە هاوبەش بکە | شارك هذه القطعة | ☐ |
@@ -181,7 +187,7 @@ must be kept; plural entries list one line per form.
 | `product.linkCopied` | Link copied | لینک کۆپی کرا | تم نسخ الرابط | ☐ |
 | `product.enquireCopied` | Product link copied. Paste it into your Instagram message. | لینکی بەرهەمەکە کۆپی کرا. لە نامەکەتدا لە ئینستاگرام دایبنێ. | تم نسخ رابط المنتج. ألصقه في رسالتك على إنستغرام. | ☐ |
 | `product.copyFailed` | Copying is not available here. Select and copy the link below: | کۆپیکردن لێرە بەردەست نییە. لینکی خوارەوە دیاری بکە و کۆپی بکە: | النسخ غير متاح هنا. حدّد الرابط أدناه وانسخه: | ☐ |
-| `product.enquiryHint` | Tapping Enquire copies this piece’s link: paste it into your message so we know which one you mean. | دوگمەی پرسیارکردن لینکی ئەم پارچەیە کۆپی دەکات؛ لە نامەکەتدا دایبنێ تا بزانین مەبەستت کامەیە. | زر الاستفسار ينسخ رابط هذه القطعة؛ ألصقه في رسالتك لنعرف القطعة التي تقصدها. | ☐ |
+| `product.enquiryHint` | Tap to copy this piece’s link and open Instagram. Paste the link into your message. | کرتە بکە بۆ کۆپیکردنی لینکی ئەم پارچەیە و کردنەوەی ئینستاگرام. لینکەکە لە نامەکەتدا دایبنێ. | اضغط لنسخ رابط هذه القطعة وفتح إنستغرام. ألصق الرابط في رسالتك. | ☐ |
 | `product.related` | More from this category | زیاتر لەم پۆلە | المزيد من هذه الفئة | ☐ |
 | `product.recentlyViewed` | Recently viewed | دوایین بینراوەکان | شاهدت مؤخرًا | ☐ |
 | `product.noPhoto` | No photo available | وێنە بەردەست نییە | لا توجد صورة | ☐ |
@@ -244,4 +250,4 @@ must be kept; plural entries list one line per form.
 | `footer.tagline` | Handmade jewellery and accessories. | خشڵ و ئەکسسواری دەستکرد. | مجوهرات وإكسسوارات مصنوعة يدويًا. | ☐ |
 | `footer.rights` | © {year} Starlight Jewellery. All rights reserved. | © {year} ستارلایت جوێلەری. هەموو مافەکان پارێزراون. | © {year} ستارلايت جوليري. جميع الحقوق محفوظة. | ☐ |
 
-236 strings.
+242 strings.

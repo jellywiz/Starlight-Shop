@@ -8,12 +8,13 @@ import React from 'react'
 import { useAdminText } from './useAdminText'
 
 type FilterTab = {
-  id: 'all' | 'drafts' | 'unavailable' | 'featured'
+  id: 'all' | 'drafts' | 'unavailable' | 'featured' | 'sale'
   labelKey:
     | 'products.filters.all'
     | 'products.filters.drafts'
     | 'products.filters.unavailable'
     | 'products.filters.featured'
+    | 'products.filters.sale'
   query: string
   matches: (params: URLSearchParams) => boolean
 }
@@ -26,7 +27,8 @@ const TABS: readonly FilterTab[] = [
     matches: (params) =>
       !params.get('where[_status][equals]') &&
       !params.get('where[isAvailable][equals]') &&
-      !params.get('where[featured][equals]'),
+      !params.get('where[featured][equals]') &&
+      !params.get('where[oldPriceIqd][exists]'),
   },
   {
     id: 'drafts',
@@ -46,10 +48,16 @@ const TABS: readonly FilterTab[] = [
     query: '?where[featured][equals]=true',
     matches: (params) => params.get('where[featured][equals]') === 'true',
   },
+  {
+    id: 'sale',
+    labelKey: 'products.filters.sale',
+    query: '?where[oldPriceIqd][exists]=true',
+    matches: (params) => params.get('where[oldPriceIqd][exists]') === 'true',
+  },
 ]
 
 /**
- * One-tap filter pills above the Products list (All · Drafts · Unavailable · Featured)
+ * One-tap filter pills above the Products list (All · Drafts · Unavailable · Featured · On sale)
  * so the owner can narrow the list on an iPad without building Payload `where` filters.
  */
 export function ProductFilterTabs() {

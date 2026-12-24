@@ -136,7 +136,15 @@ export function ProductView({
             data-testid="product-pricing"
             className="panel-lilac flex flex-wrap items-center gap-3 px-5 py-4"
           >
-            <Price amount={product.priceIqd} dict={dict} className="text-3xl text-heading" />
+            <Price
+              amount={product.priceIqd}
+              oldAmount={product.oldPriceIqd}
+              dict={dict}
+              className="text-3xl text-heading"
+            />
+            {product.oldPriceIqd !== null ? (
+              <span className="badge-sale">{dict.common.onSale}</span>
+            ) : null}
             <AvailabilityBadge available={product.isAvailable} dict={dict} />
             {product.details.madeToOrder ? (
               <span className="inline-flex items-center rounded-full bg-surface px-2.5 py-1 text-xs font-semibold text-heading ring-1 ring-accent-soft/40 ring-inset">
@@ -244,7 +252,12 @@ export function ProductView({
       <StickyEnquire anchorId="product-actions">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 flex-col">
-            <Price amount={product.priceIqd} dict={dict} className="text-lg text-heading" />
+            <Price
+              amount={product.priceIqd}
+              oldAmount={product.oldPriceIqd}
+              dict={dict}
+              className="text-lg text-heading"
+            />
             <span className="truncate text-xs text-ink-soft">{product.name}</span>
           </div>
           <div className="flex shrink-0 items-center gap-2">

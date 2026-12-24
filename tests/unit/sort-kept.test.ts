@@ -17,6 +17,7 @@ const fields = (patch: Partial<FieldValues>): FieldValues => ({
   min: '',
   max: '',
   availability: 'all',
+  sale: '',
   sort: '',
   ...patch,
 })

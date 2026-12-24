@@ -36,6 +36,7 @@ const EMPTY_FIELDS: FieldValues = {
   min: '',
   max: '',
   availability: 'all',
+  sale: '',
   sort: '',
 }
 
@@ -46,6 +47,7 @@ function fieldsFromRaw(raw: RawCatalogParams): FieldValues {
     min: raw.min,
     max: raw.max,
     availability: raw.availability || 'all',
+    sale: raw.sale === '1' ? '1' : '',
     sort: raw.sort,
   }
 }
@@ -378,6 +380,21 @@ function FilterForm({
           ))}
         </div>
       </fieldset>
+
+      {/* Only while something is on sale (or the filter is already on, to switch it off). */}
+      {options.hasSale || values.sale ? (
+        <label className="flex min-h-6 items-center gap-2 text-sm font-semibold">
+          <input
+            type="checkbox"
+            name="sale"
+            value="1"
+            checked={values.sale === '1'}
+            onChange={(event) => update({ sale: event.target.checked ? '1' : '' })}
+            className="h-4 w-4 accent-plum-700"
+          />
+          {dict.common.onSale}
+        </label>
+      ) : null}
 
       <div>
         <label htmlFor={id('sort')} className="block text-sm font-semibold">

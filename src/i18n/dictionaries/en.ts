@@ -47,6 +47,9 @@ export const en = {
     available: 'Available',
     unavailable: 'Unavailable',
     newPiece: 'New',
+    onSale: 'On sale',
+    /** Read aloud before the crossed-out price. */
+    oldPrice: 'Old price:',
     price: 'Price',
     category: 'Category',
     /** Currency template: {amount} is always ASCII digits with comma grouping. */

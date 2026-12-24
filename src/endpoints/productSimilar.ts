@@ -38,7 +38,8 @@ export const productSimilarEndpoint: Endpoint = {
       })
       const data: Record<string, unknown> = {
         category: relationIdOf(source.category),
-        priceIqd: source.priceIqd,
+        // The sale belongs to the original piece, so the copy starts at the full price.
+        priceIqd: source.oldPriceIqd ?? source.priceIqd,
         isAvailable: false,
         featured: false,
         photos: [],

@@ -15,7 +15,7 @@ import { ResponsiveImage } from './ResponsiveImage'
 /**
  * Catalogue card: an upright 4:5 photo frame, the photo shown whole (contain) over a soft
  * blurred copy of itself, then category, name and dinar price. Pieces published in the last
- * three weeks carry "New" on the photo; an unavailable piece is faded and labelled
+ * three weeks carry "New" on the photo and pieces on sale "On sale"; an unavailable piece is faded and labelled
  * "Unavailable" (available is the normal case, so it needs no label; U12). With a mouse, the
  * second photo fades in while the pointer rests on the card (U13). No delivery fee
  * or total is ever shown inside a card (spec section 2).
@@ -91,9 +91,12 @@ export function ProductCard({
             />
           </div>
         ) : null}
-        {item.isNew && item.isAvailable ? (
-          <span className="badge-new pointer-events-none absolute start-2 top-2">
-            {dict.common.newPiece}
+        {item.isAvailable && (item.isNew || item.oldPriceIqd !== null) ? (
+          <span className="pointer-events-none absolute start-2 top-2 flex flex-col items-start gap-1">
+            {item.oldPriceIqd !== null ? (
+              <span className="badge-sale">{dict.common.onSale}</span>
+            ) : null}
+            {item.isNew ? <span className="badge-new">{dict.common.newPiece}</span> : null}
           </span>
         ) : null}
         <Link href={href} className="absolute inset-0" tabIndex={-1} aria-hidden="true">
@@ -117,7 +120,12 @@ export function ProductCard({
           </Link>
         </Heading>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3">
-          <Price amount={item.priceIqd} dict={dict} className="text-lg text-heading" />
+          <Price
+            amount={item.priceIqd}
+            oldAmount={item.oldPriceIqd}
+            dict={dict}
+            className="text-lg text-heading"
+          />
           {item.isAvailable ? null : <AvailabilityBadge available={false} dict={dict} />}
         </div>
       </div>

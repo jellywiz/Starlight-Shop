@@ -65,6 +65,9 @@ export function FilterChips({
       href: without({ availability: 'all' }),
     })
   }
+  if (query.sale) {
+    chips.push({ key: 'sale', label: dict.common.onSale, href: without({ sale: false }) })
+  }
   if (chips.length === 0) {
     return null
   }

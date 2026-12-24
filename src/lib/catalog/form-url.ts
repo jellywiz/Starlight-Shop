@@ -7,10 +7,12 @@ export type FieldValues = {
   min: string
   max: string
   availability: string
+  /** '1' when only pieces on sale are wanted, else empty. */
+  sale: string
   sort: string
 }
 
-const FIELD_NAMES = ['q', 'category', 'min', 'max', 'availability', 'sort'] as const
+const FIELD_NAMES = ['q', 'category', 'min', 'max', 'availability', 'sale', 'sort'] as const
 
 /**
  * Builds the canonical catalogue URL from the filter form, dropping empty values, defaults

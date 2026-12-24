@@ -167,6 +167,13 @@ export const ckb: AdminDictionary = {
     'یەک نرخی هاوبەش بە دیناری عێراقیی تەواو بۆ هەموو زمانەکان، بۆ نموونە 25000. وەک خۆی هەڵدەگیرێت.',
   'products.price.invalid':
     'بڕێکی پۆزەتیڤ بە دیناری عێراقیی تەواو بنووسە، بێ پاشفاریزە (زۆرترین 999,999,999).',
+  'products.oldPrice.label': 'نرخی پێش داشکاندن (IQD)',
+  'products.oldPrice.help':
+    'ئارەزوومەندانەیە. بۆ داشکاندنی ئەم پارچەیە، نرخی پێش داشکاندن لێرە بنووسە و نرخە نوێیە کەمترەکە لە خانەی نرخ. نرخە کۆنەکە بە هێڵ بەسەرداهاتوویی پیشان دەدرێت.',
+  'products.oldPrice.none': 'داشکاندنی نییە',
+  'products.oldPrice.onSale': 'داشکاندنی هەیە: {old} هێڵی بەسەردا هاتووە و کڕیار {price} دەدات',
+  'products.oldPrice.needsPrice': 'نرخە نوێیەکەش لە خانەی نرخ بنووسە.',
+  'products.oldPrice.end': 'کۆتاییهێنان بە داشکاندن (گەڕانەوە بۆ نرخی کۆن)',
   'products.available.label': 'بەردەستە',
   'products.available.help':
     '«بەردەستە» یان «بەردەست نییە» نیشانەیەکی گشتییە. بەرهەمی بەردەست نییە هەر دیار دەبێت؛ بۆ شاردنەوەی بەرهەم «لابردن لە بڵاوکردنەوە» بەکاربهێنە.',
@@ -191,6 +198,8 @@ export const ckb: AdminDictionary = {
   'products.error.price': 'نرخێکی پۆزەتیڤ بە دیناری عێراقیی تەواو بنووسە (1 تا 999,999,999).',
   'products.error.priceDraft':
     'بڕێکی پۆزەتیڤ بە دیناری عێراقیی تەواو بنووسە، بێ پاشفاریزە (1 تا 999,999,999).',
+  'products.error.oldPrice':
+    'نرخی کۆن دەبێت لە نرخی ئێستا زیاتر بێت. بۆ کۆتاییهێنان بە داشکاندن، بیسڕەوە.',
   'products.error.availability': 'بە ڕوونی «بەردەستە» یان «بەردەست نییە» هەڵبژێرە.',
 
   // ----- Publishing checklist (src/components/admin/PublishChecklist.tsx)
@@ -467,5 +476,6 @@ export const ckb: AdminDictionary = {
   'products.filters.all': 'هەموو',
   'products.filters.drafts': 'ڕەشنووسەکان',
   'products.filters.unavailable': 'بەردەست نییە',
+  'products.filters.sale': 'داشکاندن',
   'products.filters.featured': 'دیارکراوەکان',
 }

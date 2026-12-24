@@ -25,6 +25,8 @@ export type CatalogItem = {
   name: string
   category: PublicCategory
   priceIqd: number
+  /** The price before the sale, shown crossed out; null when the piece is not on sale. */
+  oldPriceIqd: number | null
   currency: 'IQD'
   isAvailable: boolean
   /** Published within the last NEW_FOR_DAYS days (the "New" badge on cards). */
@@ -66,6 +68,8 @@ export type FilterOption = {
 /** Categories offered in navigation and filters: active AND with a published product. */
 export type CatalogFilters = {
   categories: FilterOption[]
+  /** At least one published piece is on sale, so the "On sale" filter is worth offering. */
+  hasSale: boolean
 }
 
 /** Public delivery city record (spec section 8 and 10). */

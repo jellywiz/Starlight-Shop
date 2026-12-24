@@ -107,10 +107,9 @@ export function HeroSlideshow({
   useEffect(() => {
     const el = rootRef.current
     if (el && typeof IntersectionObserver !== 'undefined') {
-      const observer = new IntersectionObserver(
-        ([entry]) => setInView(entry.isIntersecting),
-        { threshold: 0.1 },
-      )
+      const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
+        threshold: 0.1,
+      })
       observer.observe(el)
       return () => observer.disconnect()
     }
@@ -300,7 +299,12 @@ export function HeroSlideshow({
         <Link href={href(current)} className="font-semibold text-heading hover:underline">
           {current.name}
         </Link>
-        <Price amount={current.priceIqd} dict={dict} className="mt-2 block text-sm text-ink-soft" />
+        <Price
+          amount={current.priceIqd}
+          oldAmount={current.oldPriceIqd}
+          dict={dict}
+          className="mt-2 block text-sm text-ink-soft"
+        />
       </div>
     </div>
   )

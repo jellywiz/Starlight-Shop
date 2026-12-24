@@ -57,6 +57,13 @@ seconds; visitors can also flick through them or pause), and the Featured pieces
 it. Untick Featured and Publish to take it out again. A featured product without a photo is
 skipped by the tile.
 
+**Put a piece on sale.** Open the product. Under Price and availability, enter the new, lower
+price in **Price** and the price before the sale in **Price before the sale**, then Publish.
+The website shows the new price with the old one crossed out, an "On sale" label, and an
+"On sale" filter in the catalogue (the filter appears only while something is on sale). To
+end it, press **End the sale** on the product and Publish: the old price comes back. The
+**On sale** tab above the Products list shows every piece on sale.
+
 **Change a price or availability.** Open the product, change the value, then Publish. Save
 Draft alone does not change the public page. A fresh page load shows the new value.
 Availability and Featured are quicker from the Products list: tap the **Available /

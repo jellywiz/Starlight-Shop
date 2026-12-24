@@ -5,6 +5,7 @@ import { PhotoGrid as PhotoGrid_41c42b7326d8fd3ca2e53dff9e0e0792 } from '@/compo
 import { SuggestFromPhotos as SuggestFromPhotos_04d5dd24c1bb920174b2a565a9561f50 } from '@/components/admin/SuggestFromPhotos'
 import { PriceIqdCell as PriceIqdCell_1aaec7e750ec8631e83fadcb37e798bf } from '@/components/admin/PriceIqdCell'
 import { PriceIqdField as PriceIqdField_41e41064ad91e5adf463da783a1e9727 } from '@/components/admin/PriceIqdField'
+import { OldPriceField as OldPriceField_8eebaae6e6115a41e83e6910ef8bd590 } from '@/components/admin/OldPriceField'
 import { AvailableSwitchCell as AvailableSwitchCell_d988edceb8550dd724012d8d3c31d75b } from '@/components/admin/QuickSwitchCell'
 import { FeaturedSwitchCell as FeaturedSwitchCell_d988edceb8550dd724012d8d3c31d75b } from '@/components/admin/QuickSwitchCell'
 import { FeaturedPlaces as FeaturedPlaces_719b5ed75d4a30db0009626591095f8a } from '@/components/admin/FeaturedPlaces'
@@ -36,6 +37,7 @@ export const importMap = {
   "@/components/admin/SuggestFromPhotos#SuggestFromPhotos": SuggestFromPhotos_04d5dd24c1bb920174b2a565a9561f50,
   "@/components/admin/PriceIqdCell#PriceIqdCell": PriceIqdCell_1aaec7e750ec8631e83fadcb37e798bf,
   "@/components/admin/PriceIqdField#PriceIqdField": PriceIqdField_41e41064ad91e5adf463da783a1e9727,
+  "@/components/admin/OldPriceField#OldPriceField": OldPriceField_8eebaae6e6115a41e83e6910ef8bd590,
   "@/components/admin/QuickSwitchCell#AvailableSwitchCell": AvailableSwitchCell_d988edceb8550dd724012d8d3c31d75b,
   "@/components/admin/QuickSwitchCell#FeaturedSwitchCell": FeaturedSwitchCell_d988edceb8550dd724012d8d3c31d75b,
   "@/components/admin/FeaturedPlaces#FeaturedPlaces": FeaturedPlaces_719b5ed75d4a30db0009626591095f8a,

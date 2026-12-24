@@ -67,6 +67,14 @@ export function isValidIqd(value: unknown, options: { allowZero?: boolean } = {}
   )
 }
 
+/**
+ * A piece is on sale when it has an old price above its current price. The one rule shared
+ * by the admin form, the save hook and the website.
+ */
+export function isSalePrice(oldPriceIqd: unknown, priceIqd: unknown): oldPriceIqd is number {
+  return isValidIqd(oldPriceIqd) && isValidIqd(priceIqd) && oldPriceIqd > priceIqd
+}
+
 const groupingFormatter = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 0,
   minimumFractionDigits: 0,

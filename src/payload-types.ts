@@ -192,6 +192,10 @@ export interface Product {
    */
   priceIqd: number;
   /**
+   * Optional. To put this piece on sale, enter the price before the sale here and the new, lower price in the Price box. The old price is shown crossed out.
+   */
+  oldPriceIqd?: number | null;
+  /**
    * Available or Unavailable is a public label. Unavailable products stay visible; use Unpublish to hide a product.
    */
   isAvailable: boolean;
@@ -533,6 +537,7 @@ export interface ProductsSelect<T extends boolean = true> {
   madeToOrder?: T;
   photos?: T;
   priceIqd?: T;
+  oldPriceIqd?: T;
   isAvailable?: T;
   featured?: T;
   slug?: T;

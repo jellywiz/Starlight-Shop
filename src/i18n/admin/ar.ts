@@ -161,6 +161,13 @@ export const ar: AdminDictionary = {
     'سعر واحد مشترك لكل اللغات بالدينار العراقي دون كسور، مثل 25000. يُحفظ كما أُدخل تمامًا.',
   'products.price.invalid':
     'أدخل مبلغًا موجبًا بالدينار العراقي دون كسور (الحد الأقصى 999,999,999).',
+  'products.oldPrice.label': 'السعر قبل التخفيض (IQD)',
+  'products.oldPrice.help':
+    'اختياري. لعرض القطعة ضمن التخفيضات، أدخل هنا السعر قبل التخفيض، والسعر الجديد الأقل في خانة السعر. يظهر السعر القديم مشطوبًا.',
+  'products.oldPrice.none': 'ليست ضمن التخفيضات',
+  'products.oldPrice.onSale': 'ضمن التخفيضات: {old} مشطوب، ويدفع الزبون {price}',
+  'products.oldPrice.needsPrice': 'أدخل السعر الجديد في خانة السعر أيضًا.',
+  'products.oldPrice.end': 'إنهاء التخفيض (العودة إلى السعر القديم)',
   'products.available.label': 'متوفر',
   'products.available.help':
     'متوفر أو غير متوفر هي علامة تظهر للزوار. المنتجات غير المتوفرة تبقى ظاهرة؛ استخدم إلغاء النشر لإخفاء المنتج.',
@@ -184,6 +191,8 @@ export const ar: AdminDictionary = {
   'products.error.price': 'أدخل سعرًا موجبًا بالدينار العراقي دون كسور (من 1 إلى 999,999,999).',
   'products.error.priceDraft':
     'أدخل مبلغًا موجبًا بالدينار العراقي دون كسور (من 1 إلى 999,999,999).',
+  'products.error.oldPrice':
+    'يجب أن يكون السعر القديم أعلى من السعر الحالي. لإنهاء التخفيض، امسحه.',
   'products.error.availability': 'اختر صراحةً متوفر أو غير متوفر.',
 
   // ----- Publishing checklist (src/components/admin/PublishChecklist.tsx)
@@ -451,5 +460,6 @@ export const ar: AdminDictionary = {
   'products.filters.all': 'الكل',
   'products.filters.drafts': 'المسودات',
   'products.filters.unavailable': 'غير متوفر',
+  'products.filters.sale': 'تخفيضات',
   'products.filters.featured': 'المميزة',
 }

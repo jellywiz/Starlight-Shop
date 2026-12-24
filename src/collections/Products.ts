@@ -5,10 +5,7 @@ import { translatedField } from '@/fields/translated'
 import { adminLabel, adminText, requestLanguage } from '@/i18n/admin'
 import { DEFAULT_LOCALE } from '@/i18n/config'
 import { LIMITS, productBeforeChange, productBeforeValidate } from '@/hooks/products'
-import {
-  revalidateProductAfterChange,
-  revalidateProductAfterDelete,
-} from '@/hooks/revalidate'
+import { revalidateProductAfterChange, revalidateProductAfterDelete } from '@/hooks/revalidate'
 import { SIMPLE_DOCUMENT_VIEW } from '@/lib/admin'
 import { MAX_IQD, isValidIqd } from '@/lib/catalog/dinar'
 import { validateSlug } from '@/lib/slug'
@@ -215,6 +212,22 @@ export const Products: CollectionConfig = {
             description: adminLabel('products.price.help'),
             components: {
               Field: '@/components/admin/PriceIqdField#PriceIqdField',
+              Cell: '@/components/admin/PriceIqdCell#PriceIqdCell',
+            },
+          },
+        },
+        {
+          // The price before a sale: filled means "on sale". `priceIqd` stays what the
+          // customer pays, so sorting, price filters and Google need no special case.
+          name: 'oldPriceIqd',
+          type: 'number',
+          label: adminLabel('products.oldPrice.label'),
+          min: 1,
+          max: MAX_IQD,
+          admin: {
+            description: adminLabel('products.oldPrice.help'),
+            components: {
+              Field: '@/components/admin/OldPriceField#OldPriceField',
               Cell: '@/components/admin/PriceIqdCell#PriceIqdCell',
             },
           },
