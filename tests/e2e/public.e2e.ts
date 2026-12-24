@@ -384,8 +384,12 @@ test.describe('public catalogue journeys (A01, A07, A10, A11, A22, A24)', () => 
     )
     if (hasMouse) {
       await expect(second).toHaveCSS('opacity', '0')
-      await withSecond.hover()
-      await expect(second).toHaveCSS('opacity', '1')
+      // The page scrolls smoothly to the card, which can carry it out from under a pointer
+      // that does not move; a person's hand would, so point at it again.
+      await expect(async () => {
+        await withSecond.hover()
+        await expect(second).toHaveCSS('opacity', '1', { timeout: 1_000 })
+      }).toPass({ timeout: 10_000 })
     } else {
       await expect(second).toHaveCSS('display', 'none')
     }

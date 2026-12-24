@@ -1,4 +1,5 @@
 import { revalidatePath } from 'next/cache'
+import { after } from 'next/server'
 import type {
   CollectionAfterChangeHook,
   CollectionAfterDeleteHook,
@@ -10,11 +11,25 @@ import type {
  * group is part of the path Next.js keys its cache by). Product pages, About and Contact
  * are served from the cache (docs/decisions.md "Performance"): rendered once, kept by the
  * CDN, and thrown away here the moment any content they show could have changed, so the
- * next visit renders them fresh — nothing is ever served stale. The home page and the
+ * next visit renders them fresh. The home page and the
  * catalogue listing render on every request (they depend on the URL); invalidating them
  * too is harmless.
  */
 const SITE_LAYOUT = '/(site)/[locale]'
+
+/**
+ * A page that was already being rendered when the owner saved has read the old content, but
+ * is stored after the invalidation and so counts as fresh: it would stay for up to a day.
+ * The cache is therefore cleared once more, after such a render has had time to finish.
+ */
+export const SECOND_CLEAR_DELAY_MS = 5_000
+
+function clearPublicPages(): void {
+  revalidatePath(SITE_LAYOUT, 'layout')
+  // "/" (served by /start/home) lives outside the site layout and redirects to the
+  // default language, which is a setting.
+  revalidatePath('/start/home')
+}
 
 /**
  * Invalidates every cached public page. Coarse on purpose: a category rename changes the
@@ -25,10 +40,12 @@ const SITE_LAYOUT = '/(site)/[locale]'
  */
 export function revalidatePublicPages(): void {
   try {
-    revalidatePath(SITE_LAYOUT, 'layout')
-    // "/" (served by /start/home) lives outside the site layout and redirects to the
-    // default language, which is a setting.
-    revalidatePath('/start/home')
+    clearPublicPages()
+    // Runs once the save has been answered, so the owner never waits for it.
+    after(async () => {
+      await new Promise((resolve) => setTimeout(resolve, SECOND_CLEAR_DELAY_MS))
+      clearPublicPages()
+    })
   } catch (error) {
     // Outside a Next.js request (seed script, integration tests) there is no cache to
     // invalidate; the Local API keeps working.
@@ -43,7 +60,7 @@ export const revalidateAfterChange: CollectionAfterChangeHook = ({ doc, req }) =
   // Safe to call before Payload commits the save: Next.js only queues the invalidation
   // here and applies it once the request handler has returned (route-module
   // `resolvePendingRevalidations`, the action handler for server actions), which is after
-  // the commit. A visitor can therefore never re-cache the old version in between
+  // the commit. A page already being rendered at that moment is caught by the second clear
   // (verified against Next 16.4 / Payload 3.93; docs/improvements.md P1-2).
   if (!req.context?.disableRevalidate) {
     revalidatePublicPages()
@@ -63,8 +80,7 @@ export const revalidateProductAfterChange: CollectionAfterChangeHook = ({
   if (req.context?.disableRevalidate) {
     return doc
   }
-  const touchesPublic =
-    doc?._status === 'published' || previousDoc?._status === 'published'
+  const touchesPublic = doc?._status === 'published' || previousDoc?._status === 'published'
   if (touchesPublic) {
     revalidatePublicPages()
   }
@@ -87,11 +103,7 @@ export const revalidateProductAfterDelete: CollectionAfterDeleteHook = ({ doc, r
  * product or setting, so skip the full-site cache purge; updates (alt text / file swap)
  * and deletes still revalidate.
  */
-export const revalidateMediaAfterChange: CollectionAfterChangeHook = ({
-  doc,
-  operation,
-  req,
-}) => {
+export const revalidateMediaAfterChange: CollectionAfterChangeHook = ({ doc, operation, req }) => {
   if (!req.context?.disableRevalidate && operation !== 'create') {
     revalidatePublicPages()
   }
