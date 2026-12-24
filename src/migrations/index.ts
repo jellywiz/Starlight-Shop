@@ -8,6 +8,7 @@ import * as migration_20261119_063610_login_throttle from './20261119_063610_log
 import * as migration_20261202_113532_product_details from './20261202_113532_product_details';
 import * as migration_20261207_115900_enquiry_taps from './20261207_115900_enquiry_taps';
 import * as migration_20261224_215625_sale_prices from './20261224_215625_sale_prices';
+import * as migration_20261224_221808_happy_customers from './20261224_221808_happy_customers';
 
 export const migrations = [
   {
@@ -58,6 +59,11 @@ export const migrations = [
   {
     up: migration_20261224_215625_sale_prices.up,
     down: migration_20261224_215625_sale_prices.down,
-    name: '20261224_215625_sale_prices'
+    name: '20261224_215625_sale_prices',
+  },
+  {
+    up: migration_20261224_221808_happy_customers.up,
+    down: migration_20261224_221808_happy_customers.down,
+    name: '20261224_221808_happy_customers'
   },
 ];

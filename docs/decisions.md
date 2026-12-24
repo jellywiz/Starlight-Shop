@@ -61,6 +61,21 @@ schema; the old `dler` schema, if present in a local database, is simply left un
   piece is on sale. "Make a similar piece" starts at the full price.
 - Sales have no dates: the owner starts and ends them by hand.
 
+### Happy customers (25 December 2026)
+
+- Collection `customers`: a photo, a comment or both, plus an optional name and the piece
+  they bought. Written by the owner only, from messages the customer agreed to share;
+  visitors cannot post anything, so there is nothing to moderate.
+- One switch, `showCustomers` in the shop settings, hides or shows the whole section. It
+  sits above the Happy customers list, where the owner works on them, and is not repeated
+  in the Shop settings form. With no customer to show, nothing is rendered either way.
+- A comment needs only one language. Other languages show it as written, marked with its
+  own language and direction, because a customer's words are not the shop's text.
+- The home page shows the first 9, a product page 3 with that piece's own customers first;
+  the order comes from "Change order". An unpublished piece is never named or linked.
+- No star ratings and no review data for Google: these are chosen by the shop, and Google
+  does not accept a shop's own testimonials as reviews.
+
 ## Search
 
 - The product `searchText` holds every translation of the name and description; every
@@ -380,7 +395,8 @@ false` skips Payload's count query), and the pages load their independent parts 
   safety net; an empty `generateStaticParams` keeps the build away from the database while
   still allowing on-demand caching), and invalidated by `src/hooks/revalidate.ts` on any
   product, category, photo or settings change — one `revalidatePath` on the site layout,
-  coarse on purpose — so nothing is ever stale. A database failure is never frozen into
+  coarse on purpose. It runs again five seconds later (2026-12-25): a page already being
+  rendered during a save was stored afterwards with the old content and stayed. A database failure is never frozen into
   the cache either, see "Outages on the serverless host" below. Since 2026-12-02 the home
   page and the "/" redirect are cached too (below); the catalogue listing (filters) stays
   per-request. The owner's preview

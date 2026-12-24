@@ -4,7 +4,8 @@
  * fees are invented placeholders, never real shop inventory or real delivery charges
  * (spec section 8 "Content standards").
  *
- *   pnpm seed:dev            adds sample categories, images, products and two cities
+ *   pnpm seed:dev            adds sample categories, images, products, two cities and
+ *                            three happy customers
  *   pnpm seed:dev --owner    also creates a dev owner (dev@example.com / Dev-password-1)
  */
 import './lib/load-env'
@@ -142,6 +143,28 @@ const CITIES: { name: L; feeIqd: number; sortOrder: number }[] = [
     feeIqd: 0,
     sortOrder: 2,
   },
+]
+
+/** Invented customers: a photo with a comment, a comment only, a photo only. */
+const CUSTOMERS: {
+  name?: string
+  comment?: Partial<L>
+  photoColor?: string
+  product?: string
+}[] = [
+  {
+    name: 'Sample customer 1',
+    comment: {
+      ckb: 'لێدوانی نموونە: زۆر جوانە و زوو گەیشت.',
+      ar: 'تعليق تجريبي: جميل جدًا ووصل بسرعة.',
+      en: 'SAMPLE comment: beautiful, and it arrived quickly.',
+    },
+    photoColor: '#78467a',
+    product: 'star-necklace',
+  },
+  // Written in Kurdish only: the other pages show it as it is.
+  { name: 'Sample customer 2', comment: { ckb: 'لێدوانی نموونە بە کوردی: زۆر سوپاس!' } },
+  { photoColor: '#9a6b9b' },
 ]
 
 function assertLocalDatabase() {
@@ -285,6 +308,44 @@ async function main() {
       })
       process.stdout.write(`Activated sample city ${city.name.en} (fee ${city.feeIqd})\n`)
     }
+  }
+
+  const existingCustomers = await payload.count({ collection: 'customers', overrideAccess: true })
+  if (existingCustomers.totalDocs === 0) {
+    for (const customer of CUSTOMERS) {
+      let photo: number | undefined
+      if (customer.photoColor) {
+        const data = await sampleImage(customer.photoColor, 'Sample customer photo')
+        const media = await payload.create({
+          collection: 'media',
+          data: {},
+          file: { data, mimetype: 'image/jpeg', name: 'sample.jpg', size: data.length },
+          overrideAccess: true,
+        })
+        photo = media.id
+      }
+      const piece = customer.product
+        ? await payload.find({
+            collection: 'products',
+            where: { slug: { equals: `sample-${customer.product}` } },
+            depth: 0,
+            limit: 1,
+            overrideAccess: true,
+          })
+        : null
+      await payload.create({
+        collection: 'customers',
+        data: {
+          name: customer.name,
+          comment: customer.comment,
+          photo,
+          product: piece?.docs[0]?.id,
+          isActive: true,
+        },
+        overrideAccess: true,
+      })
+    }
+    process.stdout.write(`Added ${CUSTOMERS.length} sample happy customers\n`)
   }
 
   const settings = await payload.findGlobal({ slug: 'shop-settings', overrideAccess: true })

@@ -18,6 +18,7 @@ import { ActiveCell as ActiveCell_bb0038e2acbf6841e70f210b21d59171 } from '@/com
 import { ReorderList as ReorderList_948b7e5aa732cfc1b93fd8e35f143427 } from '@/components/admin/ReorderList'
 import { FeeIqdCell as FeeIqdCell_78c60ecc295f8cc40552bc098790780c } from '@/components/admin/FeeIqdCell'
 import { FeeIqdField as FeeIqdField_1f7f35c84fb2b7ae9e60f7d42e8669bf } from '@/components/admin/FeeIqdField'
+import { CustomersSection as CustomersSection_5d23bd81ef0f659071d48eb964126cee } from '@/components/admin/CustomersSection'
 import { MediaCardCell as MediaCardCell_cb741e5d62119e7ee8bb928f706faddf } from '@/components/admin/MediaCardCell'
 import { PhotoPrep as PhotoPrep_2d0c0a1616999fbc6c043d4785ef9490 } from '@/components/admin/PhotoPrep'
 import { Icon as Icon_a44df17d0fc3dcd873dae43dc3bf66bd } from '@/components/admin/Logo'
@@ -50,6 +51,7 @@ export const importMap = {
   "@/components/admin/ReorderList#ReorderList": ReorderList_948b7e5aa732cfc1b93fd8e35f143427,
   "@/components/admin/FeeIqdCell#FeeIqdCell": FeeIqdCell_78c60ecc295f8cc40552bc098790780c,
   "@/components/admin/FeeIqdField#FeeIqdField": FeeIqdField_1f7f35c84fb2b7ae9e60f7d42e8669bf,
+  "@/components/admin/CustomersSection#CustomersSection": CustomersSection_5d23bd81ef0f659071d48eb964126cee,
   "@/components/admin/MediaCardCell#MediaCardCell": MediaCardCell_cb741e5d62119e7ee8bb928f706faddf,
   "@/components/admin/PhotoPrep#PhotoPrep": PhotoPrep_2d0c0a1616999fbc6c043d4785ef9490,
   "@/components/admin/Logo#Icon": Icon_a44df17d0fc3dcd873dae43dc3bf66bd,

@@ -10,15 +10,18 @@ import {
   getRelatedProducts,
   getShopSettings,
   listDeliveryCities,
+  listHappyCustomers,
   resolveRedirect,
 } from '@/lib/catalog/queries'
 import {
   type CatalogItem,
   CatalogUnavailableError,
   type DeliveryCity,
+  type HappyCustomer,
   type ProductDetail,
 } from '@/lib/catalog/types'
 import { settle } from '@/lib/settle'
+import { customersForPiece } from '@/lib/site/customers'
 import { dropFromCacheAfterResponse } from '@/lib/site/outage'
 import { SLUG_RE, productMetadata } from '@/lib/site/product'
 
@@ -78,10 +81,11 @@ export default async function ProductPage({ params }: Props) {
   const dict: Dictionary = getDictionary(locale)
   // The product, the settings and the delivery cities are independent (and the settings
   // are shared with the layout), so they load together.
-  const [loaded, { settings, fromFallback }, delivery] = await Promise.all([
+  const [loaded, { settings, fromFallback }, delivery, happy] = await Promise.all([
     load(locale, slug),
     getShopSettings(locale),
     settle(listDeliveryCities(locale)),
+    settle(listHappyCustomers(locale)),
   ])
   if (loaded === null) {
     notFound()
@@ -114,6 +118,13 @@ export default async function ProductPage({ params }: Props) {
     throw delivery.error
   }
 
+  let customers: HappyCustomer[] = []
+  if (happy.ok) {
+    customers = settings.showCustomers ? customersForPiece(happy.value, product.slug) : []
+  } else {
+    dropFromCacheAfterResponse(path)
+  }
+
   let related: CatalogItem[] = []
   try {
     related = await getRelatedProducts(product, locale)
@@ -127,6 +138,7 @@ export default async function ProductPage({ params }: Props) {
       related={related}
       cities={cities}
       citiesFailed={citiesFailed}
+      customers={customers}
       settings={settings}
       locale={locale}
       dict={dict}

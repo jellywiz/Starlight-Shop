@@ -921,7 +921,39 @@ html[data-theme='dark'] .sl-badge--good {
   transform: translateX(-12px);
 }
 
-/* ---------- Change order of categories and cities (src/components/admin/ReorderList.tsx, A11) ---------- */
+/* ---------- Show / hide the Happy customers section (src/components/admin/CustomersSection.tsx) ---------- */
+.sl-section-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  margin: 0 0 calc(var(--base) * 0.8);
+  padding: 0.9rem 1rem;
+  border-radius: 18px;
+  border: 1px solid var(--sl-line);
+  background: var(--sl-surface);
+}
+
+.sl-section-switch__text {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.sl-section-switch__title {
+  margin: 0 0 0.2rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--sl-heading);
+}
+
+.sl-section-switch__hint {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--sl-text-muted);
+}
+
+/* ---------- Change order of categories, cities and customers (src/components/admin/ReorderList.tsx, A11) ---------- */
 .sl-reorder {
   margin: 0 0 calc(var(--base) * 0.8);
 }

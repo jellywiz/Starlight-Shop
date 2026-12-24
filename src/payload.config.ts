@@ -13,6 +13,7 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 
 import { Categories } from '@/collections/Categories'
+import { Customers } from '@/collections/Customers'
 import { DeliveryCities } from '@/collections/DeliveryCities'
 import { LoginThrottle } from '@/collections/LoginThrottle'
 import { Media, MAX_UPLOAD_BYTES } from '@/collections/Media'
@@ -117,6 +118,7 @@ export default buildConfig({
     Products,
     Categories,
     DeliveryCities,
+    Customers,
     Media,
     Redirects,
     Users,

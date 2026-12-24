@@ -128,8 +128,8 @@ async function sanitizeUpload(req: PayloadRequest): Promise<void> {
 type Reference = { collection: string; label: string }
 
 /**
- * Returns every product and setting that uses this file now: a product's published
- * content, its latest saved draft, and the shop logo. Older saved copies of a product do
+ * Returns everything that uses this file now: a product's published content, its latest
+ * saved draft, a happy customer, and the shop logo. Older saved copies of a product do
  * not block deletion (P2-15): the database drops their link to the photo on its own
  * (`_products_v_rels` ON DELETE CASCADE), so a photo she removed from a piece can be
  * deleted without leaving anything broken on the site.
@@ -177,6 +177,23 @@ async function findReferences(
     refs.push({
       collection: 'products',
       label: adminText(lang, 'media.ref.product', { name: label }),
+    })
+  }
+
+  const customers = await payload.find({
+    collection: 'customers',
+    where: { photo: { equals: mediaId } },
+    depth: 0,
+    limit: 5,
+    pagination: false,
+    overrideAccess: true,
+    select: { adminTitle: true },
+    req,
+  })
+  for (const doc of customers.docs) {
+    refs.push({
+      collection: 'customers',
+      label: adminText(lang, 'media.ref.customer', { name: doc.adminTitle || `id ${doc.id}` }),
     })
   }
 

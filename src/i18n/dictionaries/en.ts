@@ -90,6 +90,14 @@ export const en = {
     howTo3Title: 'We deliver to you',
     howTo3Text: 'We confirm the piece and the delivery fee with you, then deliver it to your city.',
   },
+  customers: {
+    heading: 'Happy customers',
+    intro: 'Photos and words from people who bought from us.',
+    photoFrom: 'Photo from {name}',
+    photo: 'Photo from a customer',
+    piece: 'Piece:',
+    thisPiece: 'Bought this piece',
+  },
   delivery: {
     heading: 'Delivery fees',
     intro:

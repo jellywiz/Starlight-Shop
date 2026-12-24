@@ -16,7 +16,13 @@ import { FEATURED_ON_HOME } from '@/lib/catalog/featured'
 
 import { escapeLike, tokenize } from './normalize'
 import type { CatalogQuery } from './params'
-import { toCatalogItem, toDeliveryCity, toProductDetail, toPublicImage } from './projection'
+import {
+  toCatalogItem,
+  toDeliveryCity,
+  toHappyCustomer,
+  toProductDetail,
+  toPublicImage,
+} from './projection'
 import { sortByRelevance } from './ranking'
 import {
   CatalogUnavailableError,
@@ -25,6 +31,7 @@ import {
   type CatalogItem,
   type CatalogResult,
   type DeliveryCity,
+  type HappyCustomer,
   type ProductDetail,
   type PublicImage,
 } from './types'
@@ -503,6 +510,31 @@ export const listDeliveryCities = cache(async function listDeliveryCities(
   })
 })
 
+/**
+ * Happy customers the owner shows, in the owner's order. Whether the section appears at all is
+ * `settings.showCustomers`; callers check it.
+ */
+export const listHappyCustomers = cache(async function listHappyCustomers(
+  locale: Locale,
+): Promise<HappyCustomer[]> {
+  return guard(async () => {
+    const payload = await getPayloadClient()
+    const result = await payload.find({
+      collection: 'customers',
+      where: { isActive: { equals: true } },
+      sort: ['sortOrder', 'id'],
+      depth: 1,
+      pagination: false,
+      limit: 0,
+      overrideAccess: false,
+      populate: { products: { slug: true, name: true } },
+    })
+    return result.docs
+      .map((doc) => toHappyCustomer(doc, locale))
+      .filter((c): c is HappyCustomer => c !== null)
+  })
+})
+
 export type ShopSettingsResult = { settings: PublicShopSettings; fromFallback: boolean }
 
 function fallbackSettings(): PublicShopSettings {
@@ -514,6 +546,7 @@ function fallbackSettings(): PublicShopSettings {
     aboutText: null,
     logo: null,
     defaultLocale: 'ckb',
+    showCustomers: false,
   }
 }
 
@@ -559,6 +592,7 @@ export const getShopSettings = cache(async function getShopSettings(
           ? { url: logoImage.src, width: logoImage.width, height: logoImage.height }
           : null,
         defaultLocale,
+        showCustomers: doc.showCustomers !== false,
       },
     }
   } catch (error) {

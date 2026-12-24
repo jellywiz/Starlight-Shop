@@ -61,6 +61,7 @@ describe('the generated REST API is closed to visitors (P2-12)', () => {
       `/api/media/${draftPhoto.id}`,
       '/api/categories',
       '/api/cities',
+      '/api/customers',
       '/api/redirects',
       '/api/users',
       '/api/globals/shop-settings',

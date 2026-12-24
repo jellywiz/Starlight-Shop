@@ -10,6 +10,7 @@ import {
   ArrowIcon,
   GemIcon,
   GlobeIcon,
+  HeartIcon,
   PhotoIcon,
   PinIcon,
   PlusIcon,
@@ -32,13 +33,26 @@ export async function Home(props: AdminViewServerProps) {
   const lang = requestLanguage(req)
   const t = (key: AdminKey, vars?: Record<string, number | string>) => adminText(lang, key, vars)
 
-  const count = (collection: 'categories' | 'cities' | 'media' | 'products', where?: Where) =>
+  const count = (
+    collection: 'categories' | 'cities' | 'customers' | 'media' | 'products',
+    where?: Where,
+  ) =>
     payload
       .count({ collection, where, overrideAccess: true })
       .then((r) => r.totalDocs)
       .catch(() => null)
 
-  const [published, drafts, unavailable, photos, categories, cities, featured] = await Promise.all([
+  const [
+    published,
+    drafts,
+    unavailable,
+    photos,
+    categories,
+    cities,
+    featured,
+    customers,
+    customersShown,
+  ] = await Promise.all([
     count('products', { _status: { equals: 'published' } }),
     // Waiting to be published: new drafts and unpublished changes to live pieces alike (the
     // latest save of each product is a draft; P3-9).
@@ -61,6 +75,11 @@ export async function Home(props: AdminViewServerProps) {
     count('products', {
       and: [{ _status: { equals: 'published' } }, { featured: { equals: true } }],
     }),
+    count('customers', { isActive: { equals: true } }),
+    payload
+      .findGlobal({ slug: 'shop-settings', depth: 0, overrideAccess: true })
+      .then((settings) => settings.showCustomers !== false)
+      .catch(() => true),
   ])
 
   const n = (value: number | null) => (value === null ? '–' : value.toLocaleString('en-US'))
@@ -135,6 +154,15 @@ export async function Home(props: AdminViewServerProps) {
           <span className="sl-tile__label">{t('cities.plural')}</span>
           <span className="sl-tile__count">{n(cities)}</span>
           <span className="sl-tile__note">{t('home.citiesNote')}</span>
+          <ArrowIcon className="sl-tile__arrow" />
+        </Link>
+        <Link className="sl-tile" href={`${admin}/collections/customers`}>
+          <HeartIcon className="sl-tile__icon" />
+          <span className="sl-tile__label">{t('customers.plural')}</span>
+          <span className="sl-tile__count">{n(customers)}</span>
+          <span className="sl-tile__note">
+            {t(customersShown ? 'home.customersNote' : 'home.customersHidden')}
+          </span>
           <ArrowIcon className="sl-tile__arrow" />
         </Link>
         <Link className="sl-tile" href={`${admin}/globals/shop-settings`}>

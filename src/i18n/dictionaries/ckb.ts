@@ -91,6 +91,14 @@ export const ckb: Dictionary = {
     howTo3Title: 'بۆت دەگەیەنین',
     howTo3Text: 'پارچەکە و کرێی گەیاندن لەگەڵت پشتڕاست دەکەینەوە، پاشان دەیگەیەنینە شارەکەت.',
   },
+  customers: {
+    heading: 'کڕیارە دڵخۆشەکانمان',
+    intro: 'وێنە و قسەی ئەو کەسانەی لە ئێمەیان کڕیوە.',
+    photoFrom: 'وێنە لەلایەن {name}',
+    photo: 'وێنە لەلایەن کڕیارێک',
+    piece: 'پارچە:',
+    thisPiece: 'ئەم پارچەیەی کڕیوە',
+  },
   delivery: {
     heading: 'کرێی گەیاندن',
     intro:

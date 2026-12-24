@@ -113,6 +113,14 @@ export const ShopSettings: GlobalConfig = {
       ],
     },
     {
+      // Shows or hides the whole "Happy customers" section. Hidden here: its switch is above
+      // the Happy customers list (src/components/admin/CustomersSection.tsx).
+      name: 'showCustomers',
+      type: 'checkbox',
+      defaultValue: true,
+      admin: { hidden: true },
+    },
+    {
       name: 'updatedBy',
       type: 'relationship',
       relationTo: 'users',

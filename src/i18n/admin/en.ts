@@ -286,6 +286,33 @@ export const en = {
   'dinar.shownAs': 'Shown on the website as {amount}',
   'dinar.none': 'No amount stored yet',
 
+  // ----- Happy customers (src/collections/Customers.ts, src/components/admin/CustomersSection.tsx)
+  'customers.singular': 'Happy customer',
+  'customers.plural': 'Happy customers',
+  'customers.help':
+    'Photos and short comments from customers, for the home page and the product pages. Only add what the customer agreed to share.',
+  'customers.photo.label': 'Photo (optional)',
+  'customers.photo.help': 'Add a photo, a comment or both.',
+  'customers.comment.label': 'Comment (optional)',
+  'customers.comment.help':
+    'What the customer said. One language is enough: visitors in the other languages see it as it was written.',
+  'customers.name.label': 'Name (optional)',
+  'customers.name.help':
+    'Shown under the comment, for example “Shilan, Erbil”. Leave it empty to keep the customer anonymous.',
+  'customers.product.label': 'Piece they bought (optional)',
+  'customers.product.help': 'Linked under the comment, and shown first on that piece’s page.',
+  'customers.active.label': 'Show on the website',
+  'customers.active.help': 'Untick to hide this one without deleting it.',
+  'customers.error.empty': 'Add a photo or a comment first.',
+  'customers.section.title': 'Happy customers section',
+  'customers.section.on': 'Shown on the website',
+  'customers.section.off': 'Hidden from the website',
+  'customers.section.hintOn':
+    'The home page shows the first {home} and each product page {product}. Use Change order to choose which.',
+  'customers.section.hintEmpty':
+    'Nothing shows yet. The section appears once there is a customer to show.',
+  'customers.section.hintOff': 'Visitors do not see this section. The customers below are kept.',
+
   // ----- Photos
   'media.singular': 'Photo',
   'media.plural': 'Photos',
@@ -309,10 +336,11 @@ export const en = {
     'This image is still used by {list}. Remove it from those records first, then delete it.',
   'media.ref.product': 'product "{name}"',
   'media.ref.logo': 'the shop logo',
+  'media.ref.customer': 'happy customer "{name}"',
   'media.card.noDescription': 'No description',
   'media.preview.label': 'Photo',
 
-  // ----- Change order of categories and cities (src/components/admin/ReorderList.tsx)
+  // ----- Change order of categories, cities and customers (src/components/admin/ReorderList.tsx)
   'reorder.open': 'Change order',
   'reorder.title': 'Change the order',
   'reorder.hint':
@@ -446,6 +474,8 @@ export const en = {
   'home.categoriesNote': 'Active categories',
   'home.citiesNote': 'Cities with a delivery fee shown',
   'home.settingsNote': 'Name, logo, Instagram link and the introduction text',
+  'home.customersNote': 'Shown on the website',
+  'home.customersHidden': 'The section is hidden from the website',
   'home.viewSite': 'View the website',
   'home.viewSiteNote': 'Opens the public shop in a new tab',
   'home.tipsAria': 'How publishing works',

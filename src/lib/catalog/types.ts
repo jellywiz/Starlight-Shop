@@ -80,6 +80,18 @@ export type DeliveryCity = {
   currency: 'IQD'
 }
 
+/** A happy customer: a photo, a comment or both, plus what the owner chose to add. */
+export type HappyCustomer = {
+  id: number
+  name: string | null
+  /** In the page's language when written, else as the customer wrote it. */
+  comment: { text: string; locale: Locale } | null
+  /** `alt` is empty when the photo has no description of its own. */
+  photo: PublicImage | null
+  /** The piece they bought, while it is on the site. */
+  piece: { slug: string; name: string } | null
+}
+
 export type LocalizedName = Record<Locale, string>
 
 /** Digest of CatalogUnavailableError as the client error boundary receives it. */

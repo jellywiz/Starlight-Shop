@@ -74,6 +74,12 @@ must be kept; plural entries list one line per form.
 | `home.howTo2Text` | Tap “Enquire on Instagram”: the piece’s link is copied, so just paste it into your message. | دوگمەی «لە ئینستاگرام پرسیار بکە» دابگرە: لینکی پارچەکە کۆپی دەکرێت، تەنها لە نامەکەتدا دایبنێ. | اضغط «استفسر عبر إنستغرام»: يُنسخ رابط القطعة، فقط ألصقه في رسالتك. | ☐ |
 | `home.howTo3Title` | We deliver to you | بۆت دەگەیەنین | نوصلها إليك | ☐ |
 | `home.howTo3Text` | We confirm the piece and the delivery fee with you, then deliver it to your city. | پارچەکە و کرێی گەیاندن لەگەڵت پشتڕاست دەکەینەوە، پاشان دەیگەیەنینە شارەکەت. | نؤكد معك القطعة وأجرة التوصيل، ثم نوصلها إلى مدينتك. | ☐ |
+| `customers.heading` | Happy customers | کڕیارە دڵخۆشەکانمان | زبائننا السعداء | ☐ |
+| `customers.intro` | Photos and words from people who bought from us. | وێنە و قسەی ئەو کەسانەی لە ئێمەیان کڕیوە. | صور وكلمات من أشخاص اشتروا منا. | ☐ |
+| `customers.photoFrom` | Photo from {name} | وێنە لەلایەن {name} | صورة من {name} | ☐ |
+| `customers.photo` | Photo from a customer | وێنە لەلایەن کڕیارێک | صورة من أحد الزبائن | ☐ |
+| `customers.piece` | Piece: | پارچە: | القطعة: | ☐ |
+| `customers.thisPiece` | Bought this piece | ئەم پارچەیەی کڕیوە | من زبائن هذه القطعة | ☐ |
 | `delivery.heading` | Delivery fees | کرێی گەیاندن | أجور التوصيل | ☐ |
 | `delivery.intro` | Choose your city to see the current delivery fee. Fees are information only and are never added to product prices. | شارەکەت هەڵبژێرە بۆ بینینی کرێی گەیاندنی ئێستا. کرێیەکان تەنها بۆ زانیارین و هەرگیز لەسەر نرخی بەرهەمەکان زیاد ناکرێن. | اختر مدينتك لمعرفة أجرة التوصيل الحالية. الأجور للعلم فقط ولا تُضاف أبدًا إلى أسعار المنتجات. | ☐ |
 | `delivery.cityLabel` | Your city | شارەکەت | مدينتك | ☐ |
@@ -250,4 +256,4 @@ must be kept; plural entries list one line per form.
 | `footer.tagline` | Handmade jewellery and accessories. | خشڵ و ئەکسسواری دەستکرد. | مجوهرات وإكسسوارات مصنوعة يدويًا. | ☐ |
 | `footer.rights` | © {year} Starlight Jewellery. All rights reserved. | © {year} ستارلایت جوێلەری. هەموو مافەکان پارێزراون. | © {year} ستارلايت جوليري. جميع الحقوق محفوظة. | ☐ |
 
-242 strings.
+248 strings.

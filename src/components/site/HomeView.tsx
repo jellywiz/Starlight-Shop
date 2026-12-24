@@ -10,20 +10,24 @@ import {
   getFeaturedProducts,
   getShopSettings,
   listDeliveryCities,
+  listHappyCustomers,
 } from '@/lib/catalog/queries'
 import {
   type CatalogFilters,
   type CatalogItem,
   CatalogUnavailableError,
   type DeliveryCity,
+  type HappyCustomer,
   type PublicImage,
 } from '@/lib/catalog/types'
 import { settle } from '@/lib/settle'
+import { CUSTOMERS_ON_HOME } from '@/lib/site/customers'
 import { dropFromCacheAfterResponse } from '@/lib/site/outage'
 
 import { BackToTop } from './BackToTop'
 import { CatalogUnavailable } from './CatalogUnavailable'
 import { DeliveryFees } from './DeliveryFees'
+import { HappyCustomers } from './HappyCustomers'
 import { Reveal } from './Reveal'
 import { InstagramLink } from './InstagramLink'
 import { LinkDot } from './LinkPending'
@@ -49,10 +53,11 @@ export async function HomeView({ locale, cityId }: { locale: Locale; cityId: num
   // and the delivery fees are independent, and each round trip to the database is paid
   // in full on the serverless host. Delivery fees fail independently of products
   // (spec section 8).
-  const [{ settings, fromFallback }, catalog, delivery] = await Promise.all([
+  const [{ settings, fromFallback }, catalog, delivery, happy] = await Promise.all([
     getShopSettings(locale),
     settle(Promise.all([getFeaturedProducts(locale), getCatalogFilters(locale)])),
     settle(listDeliveryCities(locale)),
+    settle(listHappyCustomers(locale)),
   ])
 
   if (fromFallback) {
@@ -100,6 +105,17 @@ export async function HomeView({ locale, cityId }: { locale: Locale; cityId: num
   } else {
     throw delivery.error
   }
+
+  // The section shows only while the owner's switch is on and there is a customer to show.
+  let customers: HappyCustomer[] = []
+  if (happy.ok) {
+    customers = settings.showCustomers ? happy.value.slice(0, CUSTOMERS_ON_HOME) : []
+  } else if (happy.error instanceof CatalogUnavailableError) {
+    dropFromCacheAfterResponse(path)
+  } else {
+    throw happy.error
+  }
+
   const initialCity = cityId !== null ? (cities.find((c) => c.id === cityId) ?? null) : null
   const initialNotListed = cityId !== null && !citiesFailed && initialCity === null
 
@@ -246,6 +262,17 @@ export async function HomeView({ locale, cityId }: { locale: Locale; cityId: num
               <ProductGrid items={featured} locale={locale} dict={dict} />
             </div>
           </section>
+        </Reveal>
+      ) : null}
+
+      {customers.length > 0 ? (
+        <Reveal>
+          <HappyCustomers
+            customers={customers}
+            locale={locale}
+            dict={dict}
+            headingId="home-customers"
+          />
         </Reveal>
       ) : null}
 

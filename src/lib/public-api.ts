@@ -31,13 +31,14 @@ export function isPublicApiRequest(req: Pick<PayloadRequest, 'payloadAPI' | 'use
 /**
  * Photos a visitor may download through Payload's own file route (`/api/media/file/…`,
  * used when photos are stored on disk: development, tests, a local `pnpm start`). Only
- * files of published products and the shop logo; a photo that belongs only to a draft or
- * an unpublished product stays private. In production photos come straight from the
- * storage bucket under random names, so this route is not used by the site.
+ * files of published products, happy customers on the site and the shop logo; a photo that
+ * belongs only to a draft or an unpublished product stays private. In production photos
+ * come straight from the storage bucket under random names, so this route is not used by
+ * the site.
  */
 export async function publicMediaWhere(req: PayloadRequest): Promise<Where | false> {
   const { payload } = req
-  const [products, settings] = await Promise.all([
+  const [products, customers, settings] = await Promise.all([
     payload.find({
       collection: 'products',
       where: { _status: { equals: 'published' } },
@@ -47,6 +48,16 @@ export async function publicMediaWhere(req: PayloadRequest): Promise<Where | fal
       pagination: false,
       overrideAccess: true,
       select: { photos: true },
+      req,
+    }),
+    payload.find({
+      collection: 'customers',
+      where: { isActive: { equals: true } },
+      depth: 0,
+      limit: 0,
+      pagination: false,
+      overrideAccess: true,
+      select: { photo: true },
       req,
     }),
     payload.findGlobal({ slug: 'shop-settings', depth: 0, overrideAccess: true, req }),
@@ -61,6 +72,11 @@ export async function publicMediaWhere(req: PayloadRequest): Promise<Where | fal
   for (const doc of products.docs) {
     for (const photo of doc.photos ?? []) {
       add(photo)
+    }
+  }
+  if (settings?.showCustomers !== false) {
+    for (const doc of customers.docs) {
+      add(doc.photo)
     }
   }
   add(settings?.logo)

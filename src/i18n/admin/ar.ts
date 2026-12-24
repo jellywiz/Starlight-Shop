@@ -274,6 +274,31 @@ export const ar: AdminDictionary = {
   'dinar.shownAs': 'يظهر على الموقع هكذا: {amount}',
   'dinar.none': 'لم يُحفظ أي مبلغ بعد',
 
+  // ----- Happy customers (src/collections/Customers.ts, src/components/admin/CustomersSection.tsx)
+  'customers.singular': 'زبون سعيد',
+  'customers.plural': 'زبائن سعداء',
+  'customers.help':
+    'صور وتعليقات قصيرة من الزبائن، للصفحة الرئيسية وصفحات المنتجات. أضف فقط ما وافق الزبون على نشره.',
+  'customers.photo.label': 'الصورة (اختياري)',
+  'customers.photo.help': 'أضف صورة أو تعليقًا أو كليهما.',
+  'customers.comment.label': 'التعليق (اختياري)',
+  'customers.comment.help': 'ما قاله الزبون. تكفي لغة واحدة: يراه زوار اللغات الأخرى كما كُتب.',
+  'customers.name.label': 'الاسم (اختياري)',
+  'customers.name.help':
+    'يظهر تحت التعليق، مثل "شيلان، أربيل". اتركه فارغًا لإبقاء الزبون مجهول الاسم.',
+  'customers.product.label': 'القطعة المشتراة (اختياري)',
+  'customers.product.help': 'يظهر رابطها تحت التعليق، ويظهر التعليق أولًا في صفحة تلك القطعة.',
+  'customers.active.label': 'إظهار على الموقع',
+  'customers.active.help': 'أزل العلامة لإخفائه دون حذفه.',
+  'customers.error.empty': 'أضف صورة أو تعليقًا أولًا.',
+  'customers.section.title': 'قسم الزبائن السعداء',
+  'customers.section.on': 'ظاهر على الموقع',
+  'customers.section.off': 'مخفي عن الموقع',
+  'customers.section.hintOn':
+    'تعرض الصفحة الرئيسية أول {home} وتعرض كل صفحة منتج {product}. استخدم "تغيير الترتيب" لاختيارهم.',
+  'customers.section.hintEmpty': 'لا يظهر شيء بعد. يظهر القسم عندما يكون هناك زبون لعرضه.',
+  'customers.section.hintOff': 'لا يرى الزوار هذا القسم. الزبائن أدناه محفوظون.',
+
   // ----- Photos
   'media.singular': 'صورة',
   'media.plural': 'الصور',
@@ -294,10 +319,11 @@ export const ar: AdminDictionary = {
   'media.error.inUse': 'هذه الصورة ما زالت مستخدمة في {list}. أزلها من هناك أولًا، ثم احذفها.',
   'media.ref.product': 'المنتج "{name}"',
   'media.ref.logo': 'شعار المتجر',
+  'media.ref.customer': 'الزبون السعيد "{name}"',
   'media.card.noDescription': 'بلا وصف',
   'media.preview.label': 'الصورة',
 
-  // ----- Change order of categories and cities (src/components/admin/ReorderList.tsx)
+  // ----- Change order of categories, cities and customers (src/components/admin/ReorderList.tsx)
   'reorder.open': 'تغيير الترتيب',
   'reorder.title': 'تغيير الترتيب',
   'reorder.hint':
@@ -429,6 +455,8 @@ export const ar: AdminDictionary = {
   'home.categoriesNote': 'الفئات المفعّلة',
   'home.citiesNote': 'المدن التي تظهر أجرة توصيلها',
   'home.settingsNote': 'الاسم والشعار ورابط Instagram ونص التعريف',
+  'home.customersNote': 'ظاهرون على الموقع',
+  'home.customersHidden': 'القسم مخفي عن الموقع',
   'home.viewSite': 'عرض الموقع',
   'home.viewSiteNote': 'يفتح المتجر في علامة تبويب جديدة',
   'home.tipsAria': 'كيف يعمل النشر',

@@ -284,6 +284,34 @@ export const ckb: AdminDictionary = {
   'dinar.shownAs': 'لە ماڵپەڕ وا پیشان دەدرێت: {amount}',
   'dinar.none': 'هێشتا هیچ بڕێک هەڵنەگیراوە',
 
+  // ----- Happy customers (src/collections/Customers.ts, src/components/admin/CustomersSection.tsx)
+  'customers.singular': 'کڕیاری دڵخۆش',
+  'customers.plural': 'کڕیارە دڵخۆشەکان',
+  'customers.help':
+    'وێنە و لێدوانی کورتی کڕیاران، بۆ پەڕەی سەرەکی و پەڕەکانی بەرهەم. تەنها ئەوە زیاد بکە کە کڕیارەکە ڕازی بووە بڵاو بکرێتەوە.',
+  'customers.photo.label': 'وێنە (ئارەزوومەندانە)',
+  'customers.photo.help': 'وێنەیەک، لێدوانێک یان هەردووکیان زیاد بکە.',
+  'customers.comment.label': 'لێدوان (ئارەزوومەندانە)',
+  'customers.comment.help':
+    'ئەوەی کڕیارەکە وتوویەتی. یەک زمان بەسە: سەردانکەرانی زمانەکانی تر وەک خۆی دەیبینن.',
+  'customers.name.label': 'ناو (ئارەزوومەندانە)',
+  'customers.name.help':
+    'لە ژێر لێدوانەکە پیشان دەدرێت، بۆ نموونە «شیلان، هەولێر». بە بەتاڵی جێی بهێڵە ئەگەر نابێت ناوی کڕیارەکە دەربکەوێت.',
+  'customers.product.label': 'ئەو پارچەیەی کڕیویەتی (ئارەزوومەندانە)',
+  'customers.product.help':
+    'لینکەکەی لە ژێر لێدوانەکە دەردەکەوێت، و لە پەڕەی ئەو پارچەیەدا یەکەم پیشان دەدرێت.',
+  'customers.active.label': 'پیشاندان لە ماڵپەڕ',
+  'customers.active.help': 'نیشانەکە لابە بۆ شاردنەوەی بەبێ سڕینەوە.',
+  'customers.error.empty': 'سەرەتا وێنەیەک یان لێدوانێک زیاد بکە.',
+  'customers.section.title': 'بەشی کڕیارە دڵخۆشەکان',
+  'customers.section.on': 'لە ماڵپەڕ پیشان دەدرێت',
+  'customers.section.off': 'لە ماڵپەڕ شاراوەیە',
+  'customers.section.hintOn':
+    'پەڕەی سەرەکی {home}ی یەکەم پیشان دەدات و هەر پەڕەیەکی بەرهەم {product}. بۆ هەڵبژاردنیان «گۆڕینی ڕیزبەندی» بەکاربهێنە.',
+  'customers.section.hintEmpty':
+    'هێشتا هیچ پیشان نادرێت. بەشەکە دەردەکەوێت کاتێک کڕیارێک هەبێت بۆ پیشاندان.',
+  'customers.section.hintOff': 'سەردانکەران ئەم بەشە نابینن. کڕیارەکانی خوارەوە پارێزراون.',
+
   // ----- Photos
   'media.singular': 'وێنە',
   'media.plural': 'وێنەکان',
@@ -305,10 +333,11 @@ export const ckb: AdminDictionary = {
   'media.error.inUse': 'ئەم وێنەیە هێشتا لە {list} بەکاردێت. سەرەتا لەوێ لایببە، ئینجا بیسڕەوە.',
   'media.ref.product': 'بەرهەمی «{name}»',
   'media.ref.logo': 'لۆگۆی فرۆشگا',
+  'media.ref.customer': 'کڕیاری دڵخۆش «{name}»',
   'media.card.noDescription': 'بێ وەسف',
   'media.preview.label': 'وێنە',
 
-  // ----- Change order of categories and cities (src/components/admin/ReorderList.tsx)
+  // ----- Change order of categories, cities and customers (src/components/admin/ReorderList.tsx)
   'reorder.open': 'گۆڕینی ڕیزبەندی',
   'reorder.title': 'گۆڕینی ڕیزبەندی',
   'reorder.hint':
@@ -445,6 +474,8 @@ export const ckb: AdminDictionary = {
   'home.categoriesNote': 'پۆلە چالاکەکان',
   'home.citiesNote': 'ئەو شارانەی کرێی گەیاندنیان پیشان دەدرێت',
   'home.settingsNote': 'ناو، لۆگۆ، لینکی Instagram و دەقی ناساندن',
+  'home.customersNote': 'لە ماڵپەڕ پیشان دەدرێن',
+  'home.customersHidden': 'بەشەکە لە ماڵپەڕ شاراوەیە',
   'home.viewSite': 'بینینی ماڵپەڕ',
   'home.viewSiteNote': 'فرۆشگا گشتییەکە لە تابێکی نوێ دەکاتەوە',
   'home.tipsAria': 'بڵاوکردنەوە چۆن کار دەکات',

@@ -163,14 +163,22 @@ Active (or delete it after confirming). A fee of `0` must be confirmed with the 
 delivery" checkbox before the city can be activated; the site then shows "Free delivery".
 Fees are information only: they are never added to product prices and no total is shown.
 
+**Happy customers.** Happy customers → Create new: add a photo, a comment or both, and if you
+like a name and the piece they bought, then Save. Only add what the customer agreed to share.
+A comment in one language is enough; use Translate if you want the other two. They appear on
+the home page (the first 9) and on product pages (3, that piece's own customers first);
+**Change order** above the list decides which come first. The switch above the list shows or
+hides the whole section on the website; hiding it keeps your customers. With no customers the
+section does not appear. To hide one customer, untick **Show on the website** on it.
+
 **Shop settings.** Administration → Shop settings: public name, optional logo replacement,
 the Instagram profile URL (must be an HTTPS `instagram.com` address; the handle shown on the
 site is taken from it), the introduction text in all three languages and the default
 language. Test the public Instagram link on a phone and on a desktop after saving.
 
 **Difference between products and everything else.** Products have drafts: nothing changes
-publicly until Publish. Categories, delivery cities and shop settings have no drafts: Save
-is live on the next page request.
+publicly until Publish. Categories, delivery cities, happy customers and shop settings have
+no drafts: Save is live on the next page request.
 
 **Light and dark mode.** The admin follows the phone's or computer's setting until you
 choose otherwise: open the menu (☰) and under **Appearance** pick Light, Dark or Auto
@@ -218,7 +226,7 @@ Plain `./scripts/backup.sh` backs up the local development database and `media/`
 instead.
 
 Creates `backups/<timestamp>/db.dump` (schema `starlight`, custom format: products,
-categories, delivery cities, settings and administrator records) and
+categories, delivery cities, happy customers, settings and administrator records) and
 `backups/<timestamp>/storage/` (every image plus `manifest.json`). Move the folder to an
 encrypted, owner-controlled location outside the repository. Keep the last seven session
 backups and one monthly copy. The dump contains administrator password hashes: treat it as

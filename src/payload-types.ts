@@ -70,6 +70,7 @@ export interface Config {
     products: Product;
     categories: Category;
     cities: City;
+    customers: Customer;
     media: Media;
     redirects: Redirect;
     users: User;
@@ -85,6 +86,7 @@ export interface Config {
     products: ProductsSelect<false> | ProductsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     cities: CitiesSelect<false> | CitiesSelect<true>;
+    customers: CustomersSelect<false> | CustomersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -366,6 +368,44 @@ export interface City {
   createdAt: string;
 }
 /**
+ * Photos and short comments from customers, for the home page and the product pages. Only add what the customer agreed to share.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "customers".
+ */
+export interface Customer {
+  id: number;
+  /**
+   * Add a photo, a comment or both.
+   */
+  photo?: (number | null) | Media;
+  /**
+   * What the customer said. One language is enough: visitors in the other languages see it as it was written.
+   */
+  comment?: {
+    ckb?: string | null;
+    ar?: string | null;
+    en?: string | null;
+  };
+  /**
+   * Shown under the comment, for example “Shilan, Erbil”. Leave it empty to keep the customer anonymous.
+   */
+  name?: string | null;
+  /**
+   * Linked under the comment, and shown first on that piece’s page.
+   */
+  product?: (number | null) | Product;
+  /**
+   * Untick to hide this one without deleting it.
+   */
+  isActive?: boolean | null;
+  sortOrder?: number | null;
+  updatedBy?: (number | null) | User;
+  adminTitle?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Old product addresses that redirect to the current product.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -438,6 +478,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'cities';
         value: number | City;
+      } | null)
+    | ({
+        relationTo: 'customers';
+        value: number | Customer;
       } | null)
     | ({
         relationTo: 'media';
@@ -596,6 +640,28 @@ export interface CitiesSelect<T extends boolean = true> {
         ar?: T;
         en?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "customers_select".
+ */
+export interface CustomersSelect<T extends boolean = true> {
+  photo?: T;
+  comment?:
+    | T
+    | {
+        ckb?: T;
+        ar?: T;
+        en?: T;
+      };
+  name?: T;
+  product?: T;
+  isActive?: T;
+  sortOrder?: T;
+  updatedBy?: T;
+  adminTitle?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -780,6 +846,7 @@ export interface ShopSetting {
     ar?: string | null;
     en?: string | null;
   };
+  showCustomers?: boolean | null;
   updatedBy?: (number | null) | User;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -800,6 +867,7 @@ export interface ShopSettingsSelect<T extends boolean = true> {
         ar?: T;
         en?: T;
       };
+  showCustomers?: T;
   updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;

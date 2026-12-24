@@ -90,6 +90,14 @@ export const ar: Dictionary = {
     howTo3Title: 'نوصلها إليك',
     howTo3Text: 'نؤكد معك القطعة وأجرة التوصيل، ثم نوصلها إلى مدينتك.',
   },
+  customers: {
+    heading: 'زبائننا السعداء',
+    intro: 'صور وكلمات من أشخاص اشتروا منا.',
+    photoFrom: 'صورة من {name}',
+    photo: 'صورة من أحد الزبائن',
+    piece: 'القطعة:',
+    thisPiece: 'من زبائن هذه القطعة',
+  },
   delivery: {
     heading: 'أجور التوصيل',
     intro:

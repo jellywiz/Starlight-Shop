@@ -8,7 +8,7 @@ const NO_STORE = { 'Cache-Control': 'no-store' }
 const MAX_ITEMS = 500
 
 /**
- * POST /api/categories/reorder and /api/cities/reorder  {"ids": [3, 1, 2, …]}
+ * POST /api/<categories|cities|customers>/reorder  {"ids": [3, 1, 2, …]}
  * Saves the order arranged in the admin list (A11). Owner only; one transaction. The list
  * must name every document exactly once, otherwise 409 (it changed meanwhile).
  */

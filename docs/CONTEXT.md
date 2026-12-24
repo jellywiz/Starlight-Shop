@@ -43,7 +43,7 @@ src/app/(site)/[locale]/   public pages: home, products, product, about, contact
 src/app/(payload)/         Payload admin + REST routes (wrapped with /api rate limit), admin theme
 src/app/(root)/            "/" cached redirect to the default language, cache-drop route
 src/proxy.ts               request routing: "/" rewrite, ?city= rewrite, bare sections -> 308, unknown -> 404
-src/collections/           Products, Categories, DeliveryCities ("cities"), Media, Users, LoginThrottle, EnquiryTaps
+src/collections/           Products, Categories, DeliveryCities ("cities"), Customers, Media, Users, LoginThrottle, EnquiryTaps
 src/globals/ShopSettings.ts shop name, logo, Instagram URL, intro text, default language
 src/endpoints/             custom API: /api/catalog, /api/delivery-cities, /api/favourites, /api/enquiry, AI helpers
 src/hooks/                 publication rules, slugs, cache revalidation
@@ -101,6 +101,9 @@ browser job that seeds a database, builds, serves and runs every Playwright jour
   and comma grouping (`IQD 25,000`) in every language.
 - Sale prices: the optional `oldPriceIqd` is shown crossed out beside `priceIqd` (what the
   customer pays); it must be higher. `?sale=1` filters the catalogue.
+- Happy customers: `customers` holds a photo and/or a comment with an optional name and
+  piece. The section on the home and product pages is hidden when there are none, or when
+  `showCustomers` (shop settings; the switch is above the admin list) is off.
 - Translations are edited on one form (a `ckb`/`ar`/`en` group per field), not through
   Payload locales. Publishing needs all three languages.
 - Slugs are generated from the English name, hidden from the admin, and frozen once the
@@ -132,8 +135,9 @@ browser job that seeds a database, builds, serves and runs every Playwright jour
 PRs #1–#15, the security review fixes and Product Owner Roadmap Waves 1–7 are on `main`.
 PR #16 makes sign-in and usage limits atomic without a migration. Sale prices (25 December)
 use migration `20261224_215625_sale_prices`, applied to the live database the same day.
-Merging does not prove a production deploy was published; check Netlify before calling a
-change live.
+Happy customers (25 December) need migration `20261224_221808_happy_customers` on the live
+database BEFORE the next deploy. Merging does not prove a production deploy was published;
+check Netlify before calling a change live.
 
 ## Open backlog (docs/improvements.md & docs/roadmap.md)
 

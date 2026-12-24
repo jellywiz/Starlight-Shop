@@ -72,18 +72,31 @@ export function missingLocales(
 }
 
 /**
+ * The value for a page language, else the first language that has one, with the language
+ * it is written in (so the page can mark up the text's language and direction).
+ */
+export function pickTranslationWithLocale(
+  value: unknown,
+  locale: Locale,
+): { text: string; locale: Locale } | null {
+  if (!isTranslations(value)) {
+    return null
+  }
+  for (const code of [locale, ...LOCALES]) {
+    const text = value[code]
+    if (typeof text === 'string' && text.trim()) {
+      return { text: text.trim(), locale: code }
+    }
+  }
+  return null
+}
+
+/**
  * The value for a page language. Published content is complete in every language; the
  * fallback to another language only matters for owner previews of unfinished drafts.
  */
 export function pickTranslation(value: unknown, locale: Locale): string | null {
-  if (!isTranslations(value)) {
-    return null
-  }
-  const own = value[locale]
-  if (typeof own === 'string' && own.trim()) {
-    return own.trim()
-  }
-  return translationValues(value)[0] ?? null
+  return pickTranslationWithLocale(value, locale)?.text ?? null
 }
 
 /**

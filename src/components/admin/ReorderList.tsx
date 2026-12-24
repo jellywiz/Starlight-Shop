@@ -12,7 +12,7 @@ import { useAdminText } from './useAdminText'
 type Item = { id: number; title: string; active: boolean }
 
 /**
- * "Change order" above the Categories and Cities lists (A11): the whole list as large rows
+ * "Change order" above the Categories, Cities and Happy customers lists (A11): the whole list as large rows
  * to drag (on an iPad: hold, then drag) or move with the arrows, saved in one go
  * (src/endpoints/reorder.ts). Replaces typing sort-order numbers.
  */

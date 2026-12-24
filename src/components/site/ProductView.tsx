@@ -6,6 +6,7 @@ import { BeforeYouMessage } from '@/components/site/BeforeYouMessage'
 import { CopyButton } from '@/components/site/CopyButton'
 import { DeliveryFees } from '@/components/site/DeliveryFees'
 import { EnquireLink } from '@/components/site/EnquireLink'
+import { HappyCustomers } from '@/components/site/HappyCustomers'
 import { FavouriteButton } from '@/components/site/FavouriteButton'
 import { Price } from '@/components/site/Price'
 import { ProductGallery } from '@/components/site/ProductGallery'
@@ -18,7 +19,7 @@ import type { Dictionary } from '@/i18n/dictionary'
 import { canonicalProductUrl } from '@/lib/catalog/links'
 import { photoTransitionName } from '@/lib/site/transitions'
 import { catalogPath } from '@/lib/catalog/params'
-import type { CatalogItem, DeliveryCity, ProductDetail } from '@/lib/catalog/types'
+import type { CatalogItem, DeliveryCity, HappyCustomer, ProductDetail } from '@/lib/catalog/types'
 import { jsonLdScript } from '@/lib/site/metadata'
 import { productBreadcrumbJsonLd, productJsonLd } from '@/lib/site/structured-data'
 import type { PublicShopSettings } from '@/lib/shop'
@@ -32,6 +33,7 @@ export function ProductView({
   related,
   cities,
   citiesFailed = false,
+  customers = [],
   settings,
   locale,
   dict,
@@ -41,6 +43,7 @@ export function ProductView({
   related: CatalogItem[]
   cities: DeliveryCity[]
   citiesFailed?: boolean
+  customers?: HappyCustomer[]
   settings: PublicShopSettings
   locale: Locale
   dict: Dictionary
@@ -289,6 +292,14 @@ export function ProductView({
         </h2>
         <p className="prose-plain mt-4 leading-relaxed text-ink-soft">{product.description}</p>
       </section>
+
+      <HappyCustomers
+        customers={customers}
+        locale={locale}
+        dict={dict}
+        headingId="product-customers"
+        currentSlug={product.slug}
+      />
 
       {related.length > 0 ? (
         <section aria-labelledby="product-related">

@@ -26,6 +26,8 @@ export type PublicShopSettings = {
   aboutText: string | null
   logo: { url: string; width: number; height: number } | null
   defaultLocale: Locale
+  /** The owner's switch for the "Happy customers" section. */
+  showCustomers: boolean
 }
 
 const INSTAGRAM_HOSTS = new Set(['instagram.com', 'www.instagram.com'])

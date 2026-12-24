@@ -1,10 +1,17 @@
-import { pickTranslation } from '@/hooks/localized'
+import { pickTranslation, pickTranslationWithLocale } from '@/hooks/localized'
 import type { Locale } from '@/i18n/config'
 import { isBlurPreview } from '@/lib/media-preview'
-import type { Category, City as DeliveryCityDoc, Media, Product } from '@/payload-types'
+import type { Category, City as DeliveryCityDoc, Customer, Media, Product } from '@/payload-types'
 
 import { isSalePrice } from './dinar'
-import type { CatalogItem, DeliveryCity, ProductDetail, PublicCategory, PublicImage } from './types'
+import type {
+  CatalogItem,
+  DeliveryCity,
+  HappyCustomer,
+  ProductDetail,
+  PublicCategory,
+  PublicImage,
+} from './types'
 
 /**
  * Public projections (spec section 10). Only display data leaves the server: no
@@ -143,4 +150,30 @@ export function toDeliveryCity(doc: DeliveryCityDoc, locale: Locale): DeliveryCi
     return null
   }
   return { id: doc.id, name, feeIqd: doc.feeIqd, currency: 'IQD' }
+}
+
+/** The linked piece, only when the reader may see it (an unpublished one stays a bare id). */
+function toPiece(value: unknown, locale: Locale): HappyCustomer['piece'] {
+  if (typeof value !== 'object' || value === null) {
+    return null
+  }
+  const { slug, name } = value as Partial<Product>
+  const label = pickTranslation(name, locale)
+  return slug && label ? { slug, name: label } : null
+}
+
+/** Public projection of a happy customer; null when nothing is left to show. */
+export function toHappyCustomer(doc: Customer, locale: Locale): HappyCustomer | null {
+  const comment = pickTranslationWithLocale(doc.comment, locale)
+  const photo = toPublicImage(doc.photo, '')
+  if (!comment && !photo) {
+    return null
+  }
+  return {
+    id: doc.id,
+    name: doc.name?.trim() || null,
+    comment,
+    photo,
+    piece: toPiece(doc.product, locale),
+  }
 }
